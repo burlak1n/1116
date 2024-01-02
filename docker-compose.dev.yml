@@ -1,0 +1,27 @@
+version: '3'
+
+services:
+  web:
+    build: ./backend
+    command: python manage.py runserver 0.0.0.0:8000
+    env_file: .env.dependencies
+    volumes:
+      - ./README.md:/app/docs/README.md
+      - ./backend:/app
+    ports:
+      - '8000:8000'
+    depends_on:
+      - db
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8000" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+  db:
+    image: ${POSTGRES_IMAGE:-postgres:15.2-alpine}
+    restart: unless-stopped
+    env_file: .env.dependencies
+    ports:
+      - 5432:5432
+
+

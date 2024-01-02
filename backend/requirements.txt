@@ -1,0 +1,9 @@
+Django
+psycopg2
+gunicorn
+django-environ
+pytest
+pytest-django
+sphinx
+sphinx-markdown-tables
+recommonmark
