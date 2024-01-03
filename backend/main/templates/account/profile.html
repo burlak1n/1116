@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-header">
+        <div class="hse-logo"></div>
+        <h1>Welcome, {{ user.get_full_name|default:user.username }}</h1>
+    </div>
+    <div class="profile-body">
+        <p><strong>Email:</strong> {{ user.email }}</p>
+        <p><strong>Joined:</strong> {{ user.date_joined|date:"Y-m-d" }}</p>
+        <!-- Add more user fields if necessary -->
+    </div>
+    <div class="profile-footer">
+        <a href="{% url 'account_logout' %}" class="logout-button">Logout</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/hse.css' %}">
+<style>
+    .profile-container {
+        max-width: 400px;
+        margin: 2rem auto;
+        padding: 2rem;
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        text-align: center;
+    }
+
+    .profile-header {
+        margin-bottom: 2rem;
+    }
+
+    .hse-logo {
+        background-image: url("https://www.wearefreemovers.com/wp-content/uploads/2020/10/HSE-University-logo.png");
+        background-size: contain;
+        background-repeat: no-repeat;
+        height: 60px;
+        margin: 0 auto 1rem;
+    }
+
+    .profile-body p {
+        font-size: 1.1rem;
+        color: #333;
+        margin-bottom: 0.5rem;
+    }
+
+    .logout-button {
+        display: inline-block;
+        text-decoration: none;
+        background-color: #0033A0;
+        color: #fff;
+        padding: 10px 15px;
+        border-radius: 5px;
+        transition: background-color 0.3s;
+    }
+
+    .logout-button:hover {
+        background-color: #002875;
+    }
+
+    .profile-footer {
+        margin-top: 2rem;
+    }
+</style>
+{% endblock %}

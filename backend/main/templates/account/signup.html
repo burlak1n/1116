@@ -1,0 +1,91 @@
+<!-- templates/account/signup.html -->
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block content %}
+<div class="auth-container">
+    <form method="post" action="{% url 'account_signup' %}" class="auth-form">
+        {% csrf_token %}
+        <div class="hse-logo"></div> <!-- Make sure to set the background-image in CSS -->
+        <h2>Sign Up</h2>
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            <div class="form-field">
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.help_text %}
+                    <p class="help-text">{{ field.help_text }}</p>
+                {% endif %}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        <button type="submit" class="auth-button">Sign Up</button>
+        <p class="auth-footer">
+            Already have an account? <a href="{% url 'account_login' %}">Log in</a>
+        </p>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+    body, html {
+        height: 100%;
+        margin: 0;
+    }
+    body {
+        background-color: #0033A0; /* HSE Blue */
+        color: white;
+        font-family: 'Arial', sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .auth-container {
+        background-color: white;
+        padding: 2em;
+        border-radius: 5px;
+        box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+        color: #0033A0;
+        width: 300px;
+        text-align: center;
+    }
+    .hse-logo {
+        background-image: url("https://www.wearefreemovers.com/wp-content/uploads/2020/10/HSE-University-logo.png");
+        background-size: contain;
+        background-repeat: no-repeat;
+        height: 50px; /* Adjust as necessary */
+        margin-bottom: 1em;
+    }
+    .form-field {
+        margin-bottom: 1em;
+    }
+    .form-field input, .form-field textarea, .form-field select {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        margin-top: 5px;
+    }
+    .auth-button {
+        background-color: #0033A0;
+        color: white;
+        padding: 10px 15px;
+        border: none;
+        border-radius: 3px;
+        cursor: pointer;
+        width: 100%;
+    }
+    .auth-button:hover {
+        background-color: #002875;
+    }
+    .auth-footer {
+        margin-top: 1em;
+    }
+    .auth-footer a {
+        color: #0033A0;
+        text-decoration: none;
+    }
+</style>
+{% endblock %}

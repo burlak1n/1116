@@ -2,4 +2,4 @@ Backend application
 ============================
 
 .. automodule:: main.views
-   :members: home
+   :members: home, user_profile

@@ -4,6 +4,7 @@ gunicorn
 django-environ
 pytest
 pytest-django
+django-allauth
 sphinx
 sphinx-markdown-tables
 recommonmark
