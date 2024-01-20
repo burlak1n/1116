@@ -12,7 +12,7 @@ Welcome to Разработка веб-приложения для отрабо�
 
    README.md
    usage
-
+   contributing
 
 
 Indices and tables
