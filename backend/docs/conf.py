@@ -6,41 +6,45 @@
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
-project = 'Веб-приложение для отработки построения студентами эмпирических моделей'
-copyright = '2024, Максим Ликсаков, Ильяс Гасанов'
-author = 'Максим Ликсаков, Ильяс Гасанов'
-release = '0.1.0'
+
+import sys
+import os
+
+from recommonmark.parser import CommonMarkParser
+import django
+
+project = "Веб-приложение для отработки построения студентами эмпирических моделей"
+copyright = "2024, Максим Ликсаков, Ильяс Гасанов"
+author = "Максим Ликсаков, Ильяс Гасанов"
+release = "0.1.0"
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
 
-templates_path = ['_templates']
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
+templates_path = ["_templates"]
+exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 
-language = 'ru'
+language = "ru"
 
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
-html_theme = 'alabaster'
-html_static_path = ['_static']
+html_theme = "alabaster"
+html_static_path = ["_static"]
 
-import sys
-import os
-from recommonmark.parser import CommonMarkParser
 
-sys.path.insert(0, os.path.abspath('/app'))
-os.environ['DJANGO_SETTINGS_MODULE'] = 'backend.settings'
-import django
+sys.path.insert(0, os.path.abspath("/app"))
+os.environ["DJANGO_SETTINGS_MODULE"] = "backend.settings"
+
 django.setup()
 
 extensions = [
-    'recommonmark',
-    'sphinx_markdown_tables',
-    'sphinx.ext.autodoc',
+    "recommonmark",
+    "sphinx_markdown_tables",
+    "sphinx.ext.autodoc",
 ]
 
 source_parsers = {
-    '.md': CommonMarkParser,
+    ".md": CommonMarkParser,
 }
-source_suffix = ['.rst', '.md']
+source_suffix = [".rst", ".md"]

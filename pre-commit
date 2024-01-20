@@ -1,0 +1,10 @@
+#!/bin/sh
+
+# Run the format and lint script
+sh ./backend/format_and_lint.sh
+
+# Check if lint and format were successful
+if [ $? -ne 0 ]; then
+  echo "Linting % Formatting failed. Aborting commit."
+  exit 1
+fi

@@ -1,10 +1,19 @@
+# core
 Django
 psycopg2
 gunicorn
 django-environ
+django-allauth
+
+# tests
 pytest
 pytest-django
-django-allauth
+
+# docs
 sphinx
 sphinx-markdown-tables
 recommonmark
+
+# linters, formaters
+ruff
+black

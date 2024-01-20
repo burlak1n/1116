@@ -20,4 +20,4 @@ def user_profile(request):
 
     :template:`account/profile.html`
     """
-    return render(request, 'account/profile.html', {'user': request.user})
+    return render(request, "account/profile.html", {"user": request.user})

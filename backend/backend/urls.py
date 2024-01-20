@@ -20,9 +20,9 @@ from django.views.generic.base import RedirectView
 from main import views as main_views
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('home/', main_views.home, name='home'),
-    path('', RedirectView.as_view(url='/accounts/signup', permanent=True)),
-    path('accounts/profile/', main_views.user_profile, name='profile'),
-    path('accounts/', include('allauth.urls')),
+    path("admin/", admin.site.urls),
+    path("home/", main_views.home, name="home"),
+    path("", RedirectView.as_view(url="/accounts/signup", permanent=True)),
+    path("accounts/profile/", main_views.user_profile, name="profile"),
+    path("accounts/", include("allauth.urls")),
 ]
