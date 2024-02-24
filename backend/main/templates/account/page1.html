@@ -167,6 +167,27 @@ input[type="submit"]:hover {
 .dashboard {
   background: #f9f9f9;
 }
+
+
+.navigation-sliders {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+}
+
+.prev-button, .next-button {
+  padding: 10px 20px;
+  color: white;
+  background-color: #0033A0;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.prev-button:hover, .next-button:hover {
+  background-color: #002875;
+}
 </style>
 </head>
 <body>
@@ -265,7 +286,22 @@ input[type="submit"]:hover {
   </div>
 </div>
 </div>
+
+<div class="navigation-sliders">
+  <button type="button" onclick="goToPreviousPage()" class="prev-button">Предыдущая страница</button>
+  <button type="button" onclick="goToNextPage()" class="next-button">Следующая страница</button>
 </div>
+<script>
+    function goToPreviousPage() {
+  // Logic to go to the previous page
+  window.location.href = '/accounts/profile/';
+}
+
+function goToNextPage() {
+  // Logic to go to the next page
+   window.location.href = '/accounts/page2/';
+}
+</script>
 
 </body>
 </html>

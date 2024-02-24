@@ -84,4 +84,3 @@ def page3(request):
         "user": request.user,
     }
     return render(request, "account/page3.html", context)
-
