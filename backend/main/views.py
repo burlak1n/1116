@@ -63,3 +63,25 @@ def page2(request):
         "user": request.user,
     }
     return render(request, "account/page2.html", context)
+
+
+@login_required
+def page3(request):
+    """
+    Render account/page3.html with user data.
+
+    Requires the user to be authenticated. Redirects to the login page if the user is not authenticated.
+
+    **Template:**
+
+    :template:`account/page3.html`
+
+    :param HttpRequest request: The HTTP request object.
+    :return: Rendered page3.html with user data.
+    :rtype: HttpResponse
+    """
+    context = {
+        "user": request.user,
+    }
+    return render(request, "account/page3.html", context)
+

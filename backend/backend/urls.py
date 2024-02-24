@@ -26,5 +26,6 @@ urlpatterns = [
     path("accounts/profile/", main_views.user_profile, name="profile"),
     path("accounts/page1/", main_views.page1, name="page1"),
     path("accounts/page2/", main_views.page2, name="page2"),
+    path("accounts/page3/", main_views.page3, name="page3"),
     path("accounts/", include("allauth.urls")),
 ]

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Горизонтальные блоки с формой</title>
+<style>
+  .container {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  margin-top: 20px;
+}
+.block, .left-panel {
+  width: 45%;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+.input-group {
+  margin-bottom: 10px;
+}
+.input-group label, .input-group input {
+  display: block;
+}
+.input-group input {
+  margin-bottom: 5px; /* Отступ между элементами ввода */
+}
+.form-actions {
+  margin-top: 10px;
+}
+.submit-button, .logout-button {
+  display: inline-block;
+  margin-right: 10px;
+}
+
+.profile-container {
+  max-width: 600px;
+  margin: 2rem auto;
+  padding: 2rem;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+
+.profile-header {
+    margin-bottom: 2rem;
+}
+
+.hse-logo {
+    background-image: url("<https://www.wearefreemovers.com/wp-content/uploads/2020/10/HSE-University-logo.png>");
+    background-size: contain;
+    background-repeat: no-repeat;
+    height: 60px;
+    margin: 0 auto 1rem;
+}
+
+.profile-body p, .profile-body h2 {
+    font-size: 1.1rem;
+    {#color: #333;#}
+    margin-bottom: 0.5rem;
+}
+
+table {
+    width: 100%;
+    margin-bottom: 1rem;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+input[type="text"] {
+    width: 100%;
+    padding: 5px;
+    margin-top: 5px;
+    margin-bottom: 5px;
+    box-sizing: border-box;
+}
+
+input[type="submit"] {
+    display: inline-block;
+    text-decoration: none;
+    background-color: #0033A0;
+    color: #fff;
+    padding: 10px 15px;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+}
+
+input[type="submit"]:hover {
+    background-color: #002875;
+}
+
+.logout-button {
+    display: inline-block;
+    text-decoration: none;
+    background-color: #0033A0;
+    color: #fff;
+    padding: 10px 15px;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+}
+
+.logout-button:hover {
+    background-color: #002875;
+}
+
+.profile-footer {
+    margin-top: 2rem;
+}
+
+.chat-bot-window {
+  display: flex;
+  flex-direction: column;
+  height: 100%; /* Задаем высоту, чтобы соответствовать высоте левого блока */
+  border-radius: 15px; /* Закругление углов */
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Небольшая тень для визуального выделения */
+  overflow: hidden; /* Убираем содержимое за пределами закругленных границ */
+}
+
+.chat-dialogue {
+  flex-grow: 1;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.chat-input {
+  display: flex;
+  border-top: 1px solid #ddd; /* Линия для визуального разделения от диалогового окна */
+}
+
+.chat-input input, .chat-input button {
+  border-radius: 5px; /* Закругление для поля ввода и кнопки */
+}
+
+.chat-input input {
+  flex-grow: 1;
+  margin-right: 10px;
+  padding: 5px; /* Внутренний отступ для поля ввода */
+}
+
+.chat-input button {
+  padding: 5px 10px;
+}
+
+.right-panel {
+  display: flex;
+  flex-direction: column;
+  width: 45%;
+}
+
+.chat-bot-window, .dashboard {
+  margin-bottom: 20px;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.dashboard {
+  background: #f9f9f9;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="left-panel">
+    <div class="profile-container">
+      <div class="profile-header">
+        <div class="hse-logo"></div>
+        <h1>Задание 3: Задание модели</h1>
+      </div>
+      <div class="profile-body">
+        <h2>Внесите необходимые данные в ячейки</h2>
+        <form action="#" method="post">
+            <div class="input-group">
+                <label for="num_experiments">Чему равно число экспериментов?</label>
+                <input type="number" id="num_experiments" name="num_experiments" value="" placeholder="8"/>
+            </div>
+            <div class="input-group">
+                <label for="num_parallel_experiments">Чему равно число параллельных опытов?</label>
+                <input type="number" id="num_parallel_experiments" name="num_parallel_experiments" value="" placeholder="4"/>
+            </div>
+            <div class="input-group">
+                <label for="model_definition">Задайте модель так, чтобы число степеней свободы была равна 3-м:</label>
+                <input type="text" id="model_definition" name="model_definition" value="" placeholder="Введите модель"/>
+            </div>
+            <div class="form-actions">
+                <input type="submit" value="Проверить" class="submit-button"/>
+                <button type="button" class="next-button">Далее</button>
+            </div>
+        </form>
+    </div>
+    </div>
+  </div>
+  <div class="block chat-bot-window">
+  <div class="chat-dialogue">
+    <p>Привет! Я чат-бот. Как я могу помочь вам?</p>
+    <!-- Сообщения чата -->
+  </div>
+  <div class="chat-input">
+    <input type="text" placeholder="Введите ваш запрос здесь..." id="chatInput">
+    <button onclick="sendMessage()">Отправить</button>
+  </div>
+  <!-- Макет дашборда -->
+  <div class="dashboard">
+    <h2>Дашборд активности</h2>
+    <canvas id="activityChart"></canvas>
+      <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+  const ctx = document.getElementById('activityChart').getContext('2d');
+  const activityChart = new Chart(ctx, {
+    type: 'line', // Тип графика - линейный
+    data: {
+      labels: ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'], // Подписи по оси X
+      datasets: [{
+        label: 'Количество заполненных форм за неделю', // Подпись данных
+        data: [12, 19, 3, 5, 2, 3, 9], // Моковые данные
+        backgroundColor: 'rgba(255, 99, 132, 0.2)', // Цвет заливки под линией
+        borderColor: 'rgba(255, 99, 132, 1)', // Цвет линии
+        borderWidth: 1 // Толщина линии
+      }]
+    },
+    options: {
+      scales: {
+        y: {
+          beginAtZero: true // Начало шкалы Y с 0
+        }
+      }
+    }
+  });
+</script>
+  </div>
+</div>
+</div>
+</div>
+
+</body>
+</html>
+
+
