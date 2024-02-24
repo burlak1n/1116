@@ -21,3 +21,24 @@ def user_profile(request):
     :template:`account/profile.html`
     """
     return render(request, "account/profile.html", {"user": request.user})
+
+
+@login_required
+def page1(request):
+    """
+    Render account/page1.html with user data.
+
+    Requires the user to be authenticated. Redirects to the login page if the user is not authenticated.
+
+    **Template:**
+
+    :template:`account/page1.html`
+
+    :param HttpRequest request: The HTTP request object.
+    :return: Rendered page1.html with user data.
+    :rtype: HttpResponse
+    """
+    context = {
+        'user': request.user,
+    }
+    return render(request, "account/page1.html", context)

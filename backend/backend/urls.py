@@ -24,5 +24,6 @@ urlpatterns = [
     path("home/", main_views.home, name="home"),
     path("", RedirectView.as_view(url="/accounts/signup", permanent=True)),
     path("accounts/profile/", main_views.user_profile, name="profile"),
+    path("accounts/page1/", main_views.page1, name="page1"),
     path("accounts/", include("allauth.urls")),
 ]
