@@ -9,19 +9,12 @@ class ExperimentPlannings(models.Model):
         db_table = "experiment_plannings"
 
 
-class CentralValues(models.Model):
+class Factors(models.Model):
     experiment_planning = models.ForeignKey(to=ExperimentPlannings, on_delete=models.CASCADE)
-    variable_name = models.CharField(max_length=20)
-    variable_value = models.DecimalField(max_digits=18, decimal_places=8)
-
-    class Meta:
-        db_table = "central_values"
-
-
-class VariationIntervals(models.Model):
-    experiment_planning = models.ForeignKey(to=ExperimentPlannings, on_delete=models.CASCADE)
+    factor_name = models.CharField(max_length=20)
+    factor_value = models.DecimalField(max_digits=18, decimal_places=8)
     delta_name = models.CharField(max_length=20)
     delta_value = models.DecimalField(max_digits=18, decimal_places=8)
 
     class Meta:
-        db_table = "variation_intervals"
+        db_table = "factors"
