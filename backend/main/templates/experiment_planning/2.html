@@ -1,12 +1,6 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Планирование эксперимента</title>
-  {% load static %}
-  <link rel="stylesheet" type="text/css" href="{% static 'app/css/styles.css' %}">
-</head>
+<html lang="en" xmlns="http://www.w3.org/1999/html">
+{% include 'head.html' %}
 
 <body class="bg-bg text-text">
   {% include 'menu.html' %}
@@ -17,53 +11,58 @@
         кодирования</h1>
       <hr class="mt-4 border-[1.5px] border-cellbg-cell2">
       <h2 class="flex justify-center text-2xl my-5">Внесите матричные данные для проверки</h2>
+      <br><br>
       <style>
         td {
            padding: 0.3rem;
         }
       </style>
-      <div class="flex items-center justify-center h-1/2">
-        <table class="flex justify-center font-semibold">
-          <tbody>
-            <tr>
-              <td></td>
-              <td class="text-center items-center">x1</td>
-              <td class="text-center items-center">x2</td>
-              <td class="text-center items-center">x3</td>
-            </tr>
-            <tr>
-              <td class="px-2">Центральный</td>
-              <td><input class="input2" type="number"></td>
-              <td><input class="input2" type="number"></td>
-              <td><input class="input2" type="number"></td>
-            </tr>
-            <tr>
-              <td class="px-2">Интервал варьирования</td>
-              <td><input class="input2" type="number"></td>
-              <td><input class="input2" type="number"></td>
-              <td><input class="input2" type="number"></td>
-            </tr>
-            <tr>
-              <td class="px-2">Уровень +1</td>
-              <td><input class="input2" type="number"></td>
-              <td><input class="input2" type="number"></td>
-              <td><input class="input2" type="number"></td>
-            </tr>
-            <tr>
-              <td class="px-2">Уровень +1</td>
-              <td><input class="input2" type="number"></td>
-              <td><input class="input2" type="number"></td>
-              <td><input class="input2" type="number"></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <form action="{% url 'experiment_planning_2' %}" method="post">
+        {% csrf_token %}
+        <div class="flex items-center justify-center h-1/2">
+          <table class="flex justify-center font-semibold">
+            <tbody>
+              <tr>
+                <td></td>
+                <td class="text-center items-center">x1</td>
+                <td class="text-center items-center">x2</td>
+                <td class="text-center items-center">x3</td>
+              </tr>
+              <tr>
+                <td class="px-2">Центральный</td>
+                <td><input name="central" class="input2" type="number"></td>
+                <td><input name="central" class="input2" type="number"></td>
+                <td><input name="central" class="input2" type="number"></td>
+              </tr>
+              <tr>
+                <td class="px-2">Интервал варьирования</td>
+                <td><input name="variation_interval" class="input2" type="number"></td>
+                <td><input name="variation_interval" class="input2" type="number"></td>
+                <td><input name="variation_interval" class="input2" type="number"></td>
+              </tr>
+              <tr>
+                <td class="px-2">Уровень +1</td>
+                <td><input name="positive_level" class="input2" type="number"></td>
+                <td><input name="positive_level" class="input2" type="number"></td>
+                <td><input name="positive_level" class="input2" type="number"></td>
+              </tr>
+              <tr>
+                <td class="px-2">Уровень +1</td>
+                <td><input name="negative_level" class="input2" type="number"></td>
+                <td><input name="negative_level" class="input2" type="number"></td>
+                <td><input name="negative_level" class="input2" type="number"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       
-      <div class="flex items-center justify-center absolute bottom-5 w-full">
-        <button
-          class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
-      </div>
+        <div class="flex items-center justify-center absolute bottom-5 w-full">
+          <button
+            class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
+        </div>
+      </form>
     </div>
+
   </main>
   <div class="flex items-center justify-between w-screen mt-10 px-40">
     <a href="{% url 'experiment_planning_1' %}"
