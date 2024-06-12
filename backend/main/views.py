@@ -5,7 +5,8 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 
 from main.decorators import check_variant_number
-from main.models import Factors
+from main.models import Factors, ExperimentPlannings
+from main.services import is_model_appropriate
 
 
 def home(request):
@@ -58,10 +59,10 @@ def experiment_planning_2(request):
         negative_levels = [Decimal(val) if val else None for val in request.POST.getlist("negative_level")]
 
         response = {
-            'central': [val == ref for val, ref in zip(central_values, true_central_values)],
-            'variation_interval': [val == ref for val, ref in zip(variation_intervals, true_deltas)],
-            'positive_level': [val == ref for val, ref in zip(positive_levels, true_positive_levels)],
-            'negative_level': [val == ref for val, ref in zip(negative_levels, true_negative_levels)]
+            "central": [val == ref for val, ref in zip(central_values, true_central_values)],
+            "variation_interval": [val == ref for val, ref in zip(variation_intervals, true_deltas)],
+            "positive_level": [val == ref for val, ref in zip(positive_levels, true_positive_levels)],
+            "negative_level": [val == ref for val, ref in zip(negative_levels, true_negative_levels)]
         }
 
         return JsonResponse(response)
@@ -75,6 +76,23 @@ def experiment_planning_2(request):
 @login_required
 @check_variant_number
 def experiment_planning_3(request):
+
+    if request.method == "POST":
+        variant_number = request.session.get("variant_number")
+        factors_num = Factors.objects.filter(experiment_planning=variant_number).exclude(delta_value=0).count()
+        true_experiments_amt = 2 ** factors_num
+        true_m = ExperimentPlannings.objects.get(pk=variant_number).m
+
+        # print(true_experiments_amt, request.POST.get("experiments_amt"))
+        # print(true_m, request.POST.get("m"))
+
+        response = {
+            "experiments_amt": str(true_experiments_amt) == request.POST.get("experiments_amt"),
+            "m": str(int(true_m)) == request.POST.get("m"),
+            "model": is_model_appropriate(request.POST.get("model"))
+        }
+        return JsonResponse(response)
+
     context = {
         "user": request.user,
     }
