@@ -24,63 +24,16 @@ def user_profile(request):
 
 
 @login_required
-def page1(request):
-    """
-    Render account/page1.html with user data.
-
-    Requires the user to be authenticated. Redirects to the login page if the user is not authenticated.
-
-    **Template:**
-
-    :template:`account/page1.html`
-
-    :param HttpRequest request: The HTTP request object.
-    :return: Rendered page1.html with user data.
-    :rtype: HttpResponse
-    """
+def experiment_planning_1(request):
     context = {
         "user": request.user,
     }
-    return render(request, "account/page1.html", context)
+    return render(request, "experiment_planning/1.html", context)
 
 
 @login_required
-def page2(request):
-    """
-    Render account/page2.html with user data.
-
-    Requires the user to be authenticated. Redirects to the login page if the user is not authenticated.
-
-    **Template:**
-
-    :template:`account/page2.html`
-
-    :param HttpRequest request: The HTTP request object.
-    :return: Rendered page2.html with user data.
-    :rtype: HttpResponse
-    """
+def experiment_planning_2(request):
     context = {
         "user": request.user,
     }
-    return render(request, "account/page2.html", context)
-
-
-@login_required
-def page3(request):
-    """
-    Render account/page3.html with user data.
-
-    Requires the user to be authenticated. Redirects to the login page if the user is not authenticated.
-
-    **Template:**
-
-    :template:`account/page3.html`
-
-    :param HttpRequest request: The HTTP request object.
-    :return: Rendered page3.html with user data.
-    :rtype: HttpResponse
-    """
-    context = {
-        "user": request.user,
-    }
-    return render(request, "account/page3.html", context)
+    return render(request, "experiment_planning/2.html", context)
