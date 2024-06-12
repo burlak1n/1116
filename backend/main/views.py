@@ -68,3 +68,10 @@ def experiment_planning_6(request):
         "user": request.user,
     }
     return render(request, "experiment_planning/6.html", context)
+
+@login_required
+def experiment_planning_7(request):
+    context = {
+        "user": request.user,
+    }
+    return render(request, "experiment_planning/7.html", context)
