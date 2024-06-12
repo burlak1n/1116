@@ -61,8 +61,12 @@
         </div>
       </form>
       {% load static %}
-      <script src="{% static 'app/js/form_saver.js' %}"></script>
-      <script src="{% static 'app/js/form_validation.js' %}"></script>
+      <script src="{% static 'app/js/stage2_form_saver.js' %}"></script>
+      <script src="{% static 'app/js/table_form_validation.js' %}"></script>
+      <script>
+          var fieldsToCheck = ['central', 'variation_interval', 'positive_level', 'negative_level'];
+          setupFormValidation(fieldsToCheck, 'experimentForm');
+      </script>
 
     </div>
 

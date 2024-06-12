@@ -1,27 +1,37 @@
-document.getElementById('experimentForm').addEventListener('submit', function(event) {
-    event.preventDefault(); // Отменяем отправку формы
+function setupFormValidation(fieldsToCheck, formId) {
+    const form = document.getElementById(formId);
+    if (!form) {
+        console.error(`Form with id ${formId} not found.`);
+        return;
+    }
 
-    const formData = new FormData(this);
+    form.addEventListener('submit', function(event) {
+        event.preventDefault(); // Предотвращаем отправку формы
 
-    fetch("/experiment-planning/2/", {
-        method: 'POST',
-        body: formData,
-        headers: {
-            'X-CSRFToken': formData.get('csrfmiddlewaretoken') // Для защиты от CSRF
-        }
-    })
-    .then(response => response.json())
-    .then(data => {
-        // Обработка ответа сервера и выделение ячеек
-        highlightCells(data);
-    })
-});
+        const formData = new FormData(this);
 
-function highlightCells(result) {
-    const fields = ['central', 'variation_interval', 'positive_level', 'negative_level'];
-    fields.forEach(field => {
-        document.getElementsByName(field).forEach((input, index) => {
-            if (result[field][index]) {
+        fetch(this.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': formData.get('csrfmiddlewaretoken') // Для защиты от CSRF
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            highlightCells(data, fieldsToCheck);
+        })
+        .catch(error => {
+            console.error('Error during form submission:', error);
+        });
+    });
+}
+
+function highlightCells(result, fieldsToHighlight) {
+    fieldsToHighlight.forEach(field => {
+        const inputs = document.getElementsByName(field);
+        inputs.forEach(input => {
+            if (result[field]) {
                 input.classList.remove('error');
                 input.classList.add('success');
             } else {
