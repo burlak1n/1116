@@ -16,7 +16,7 @@
            padding: 0.3rem;
         }
       </style>
-      <form action="{% url 'experiment_planning_2' %}" method="post">
+      <form id="experimentForm" action="{% url 'experiment_planning_2' %}" method="post">
         {% csrf_token %}
         <div class="flex items-center justify-center h-1/2">
           <table class="flex justify-center font-semibold">
@@ -57,9 +57,13 @@
       
         <div class="flex items-center justify-center absolute bottom-5 w-full">
           <button
-            class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
+            id="checkButton" class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
         </div>
       </form>
+      {% load static %}
+      <script src="{% static 'app/js/form_saver.js' %}"></script>
+      <script src="{% static 'app/js/form_validation.js' %}"></script>
+
     </div>
 
   </main>

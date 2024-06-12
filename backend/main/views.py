@@ -1,5 +1,11 @@
-from django.shortcuts import render
+from decimal import Decimal
+
+from django.http import JsonResponse
+from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
+
+from main.decorators import check_variant_number
+from main.models import Factors
 
 
 def home(request):
@@ -20,10 +26,12 @@ def user_profile(request):
 
     :template:`account/profile.html`
     """
+    request.session["variant_number"] = 1  # TODO: add variants
     return render(request, "account/profile.html", {"user": request.user})
 
 
 @login_required
+@check_variant_number
 def experiment_planning_1(request):
     context = {
         "user": request.user,
@@ -32,7 +40,32 @@ def experiment_planning_1(request):
 
 
 @login_required
+@check_variant_number
 def experiment_planning_2(request):
+
+    if request.method == "POST":
+        variant_number = request.session.get("variant_number")
+        true_factors = Factors.objects.filter(experiment_planning=variant_number).exclude(delta_value=0)
+
+        true_central_values = [factor.factor_value for factor in true_factors]
+        true_deltas = [factor.delta_value for factor in true_factors]
+        true_positive_levels = [central_value + delta for central_value, delta in zip(true_central_values, true_deltas)]
+        true_negative_levels = [central_value - delta for central_value, delta in zip(true_central_values, true_deltas)]
+
+        central_values = [Decimal(val) if val else None for val in request.POST.getlist("central")]
+        variation_intervals = [Decimal(val) if val else None for val in request.POST.getlist("variation_interval")]
+        positive_levels = [Decimal(val) if val else None for val in request.POST.getlist("positive_level")]
+        negative_levels = [Decimal(val) if val else None for val in request.POST.getlist("negative_level")]
+
+        response = {
+            'central': [val == ref for val, ref in zip(central_values, true_central_values)],
+            'variation_interval': [val == ref for val, ref in zip(variation_intervals, true_deltas)],
+            'positive_level': [val == ref for val, ref in zip(positive_levels, true_positive_levels)],
+            'negative_level': [val == ref for val, ref in zip(negative_levels, true_negative_levels)]
+        }
+
+        return JsonResponse(response)
+
     context = {
         "user": request.user,
     }
@@ -40,6 +73,7 @@ def experiment_planning_2(request):
 
 
 @login_required
+@check_variant_number
 def experiment_planning_3(request):
     context = {
         "user": request.user,
@@ -48,6 +82,7 @@ def experiment_planning_3(request):
 
 
 @login_required
+@check_variant_number
 def experiment_planning_4(request):
     context = {
         "user": request.user,
@@ -56,6 +91,7 @@ def experiment_planning_4(request):
 
 
 @login_required
+@check_variant_number
 def experiment_planning_5(request):
     context = {
         "user": request.user,
@@ -63,6 +99,7 @@ def experiment_planning_5(request):
     return render(request, "experiment_planning/5.html", context)
 
 @login_required
+@check_variant_number
 def experiment_planning_6(request):
     context = {
         "user": request.user,
@@ -70,6 +107,7 @@ def experiment_planning_6(request):
     return render(request, "experiment_planning/6.html", context)
 
 @login_required
+@check_variant_number
 def experiment_planning_7(request):
     context = {
         "user": request.user,
@@ -77,6 +115,7 @@ def experiment_planning_7(request):
     return render(request, "experiment_planning/7.html", context)
 
 @login_required
+@check_variant_number
 def experiment_planning_8(request):
     context = {
         "user": request.user,
