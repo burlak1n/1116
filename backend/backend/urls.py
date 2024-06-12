@@ -28,4 +28,5 @@ urlpatterns = [
     path("experiment-planning/1/", main_views.experiment_planning_1, name="experiment_planning_1"),
     path("experiment-planning/2/", main_views.experiment_planning_2, name="experiment_planning_2"),
     path("experiment-planning/3/", main_views.experiment_planning_3, name="experiment_planning_3"),
+    path("experiment-planning/4/", main_views.experiment_planning_4, name="experiment_planning_4"),
 ]
