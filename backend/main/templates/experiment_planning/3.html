@@ -14,11 +14,11 @@
         <div class="flex justify-center items-end mt-8 relative">
           <div class="grid font-semibold justify-center">
             <label class="mb-4">Чему равно число эксперементов?</label>
-            <input name="experiments_amt" class="input2 w-auto" type="number">
+            <input name="experiments_amt" data-save-group="experiments_amt" class="input2 w-auto" type="number">
             <label class="mt-8 mb-4">Чему равно параллельных опытов?</label>
-            <input name="m" class="input2 w-auto" type="number">
+            <input name="m" data-save-group="m" class="input2 w-auto" type="number">
             <label class="mt-8 mb-4">Задайте модель так, чтобы число степеней свободы было равно 3-м:</label>
-            <input name="model" class="input2 w-auto" type="text">
+            <input name="model" data-save-group="model" class="input2 w-auto" type="text">
           </div>
         </div>
       <div class="flex items-center justify-center absolute bottom-5 w-full">
@@ -27,6 +27,7 @@
       </div>
       </form>
       {% load static %}
+      <script src="{% static 'app/js/form_saver.js' %}"></script>
       <script src="{% static 'app/js/form_validation.js' %}"></script>
       <script>
         var fieldsToCheck = ['experiments_amt', 'm', 'model'];

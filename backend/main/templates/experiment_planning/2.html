@@ -29,27 +29,27 @@
               </tr>
               <tr>
                 <td class="px-2">Центральный</td>
-                <td><input name="central" class="input2" type="number" step="any"></td>
-                <td><input name="central" class="input2" type="number" step="any"></td>
-                <td><input name="central" class="input2" type="number" step="any"></td>
+                <td><input name="central" data-save-group="central" class="input2" type="number" step="any"></td>
+                <td><input name="central" data-save-group="central" class="input2" type="number" step="any"></td>
+                <td><input name="central" data-save-group="central" class="input2" type="number" step="any"></td>
               </tr>
               <tr>
                 <td class="px-2">Интервал варьирования</td>
-                <td><input name="variation_interval" class="input2" type="number" step="any"></td>
-                <td><input name="variation_interval" class="input2" type="number" step="any"></td>
-                <td><input name="variation_interval" class="input2" type="number" step="any"></td>
+                <td><input name="variation_interval" data-save-group="variation_interval" class="input2" type="number" step="any"></td>
+                <td><input name="variation_interval" data-save-group="variation_interval" class="input2" type="number" step="any"></td>
+                <td><input name="variation_interval" data-save-group="variation_interval" class="input2" type="number" step="any"></td>
               </tr>
               <tr>
                 <td class="px-2">Уровень +1</td>
-                <td><input name="positive_level" class="input2" type="number" step="any"></td>
-                <td><input name="positive_level" class="input2" type="number" step="any"></td>
-                <td><input name="positive_level" class="input2" type="number" step="any"></td>
+                <td><input name="positive_level" data-save-group="positive_level" class="input2" type="number" step="any"></td>
+                <td><input name="positive_level" data-save-group="positive_level" class="input2" type="number" step="any"></td>
+                <td><input name="positive_level" data-save-group="positive_level" class="input2" type="number" step="any"></td>
               </tr>
               <tr>
                 <td class="px-2">Уровень -1</td>
-                <td><input name="negative_level" class="input2" type="number" step="any"></td>
-                <td><input name="negative_level" class="input2" type="number" step="any"></td>
-                <td><input name="negative_level" class="input2" type="number" step="any"></td>
+                <td><input name="negative_level" data-save-group="negative_level" class="input2" type="number" step="any"></td>
+                <td><input name="negative_level" data-save-group="negative_level" class="input2" type="number" step="any"></td>
+                <td><input name="negative_level" data-save-group="negative_level" class="input2" type="number" step="any"></td>
               </tr>
             </tbody>
           </table>
@@ -61,7 +61,7 @@
         </div>
       </form>
       {% load static %}
-      <script src="{% static 'app/js/stage2_form_saver.js' %}"></script>
+      <script src="{% static 'app/js/form_saver.js' %}"></script>
       <script src="{% static 'app/js/table_form_validation.js' %}"></script>
       <script>
           var fieldsToCheck = ['central', 'variation_interval', 'positive_level', 'negative_level'];
