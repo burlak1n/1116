@@ -7,7 +7,7 @@
   <main class="flex items-center justify-center w-screen mt-10 px-40">
     <div class="flex flex-col bg-white w-full h-[33rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-5 relative">
       {% include 'experiment_planning/info_button.html' %}
-      <h1 class="flex justify-center font-semibold text-3xl">Этап 3: Задание модели</h1>
+      <h1 class="flex justify-center font-semibold text-3xl">Этап 3. Выбор модели</h1>
       <hr class="mt-4 border-[1.5px] border-cell2">
       <form id="experimentForm" action="{% url 'experiment_planning_3' %}" method="post">
         {% csrf_token %}
@@ -15,9 +15,9 @@
           <div class="grid font-semibold justify-center">
             <label class="mb-4">Чему равно число эксперементов?</label>
             <input name="experiments_amt" data-save-group="experiments_amt" class="input2 w-auto" type="number">
-            <label class="mt-8 mb-4">Чему равно параллельных опытов?</label>
+            <label class="mt-8 mb-4">Чему равно число параллельных опытов?</label>
             <input name="m" data-save-group="m" class="input2 w-auto" type="number">
-            <label class="mt-8 mb-4">Задайте модель так, чтобы число степеней свободы было равно 3-м:</label>
+            <label class="mt-8 mb-4">Задайте модель так, чтобы число степеней свободы было равно 3-м (в формате a0 + a2x2):</label>
             <input name="model" data-save-group="model" class="input2 w-auto" type="text">
           </div>
         </div>
