@@ -83,13 +83,14 @@ def experiment_planning_3(request):
         true_experiments_amt = 2 ** factors_num
         true_m = ExperimentPlannings.objects.get(pk=variant_number).m
 
-        # print(true_experiments_amt, request.POST.get("experiments_amt"))
-        # print(true_m, request.POST.get("m"))
-
         response = {
             "experiments_amt": str(true_experiments_amt) == request.POST.get("experiments_amt"),
             "m": str(int(true_m)) == request.POST.get("m"),
-            "model": is_model_appropriate(request.POST.get("model"))
+            "model": is_model_appropriate(
+                model=request.POST.get("model"),
+                experiments_amt=true_experiments_amt,
+                degrees_of_freedom=3
+            )  # TODO: get degrees of freedom from db/variant?
         }
         return JsonResponse(response)
 
@@ -116,6 +117,7 @@ def experiment_planning_5(request):
     }
     return render(request, "experiment_planning/5.html", context)
 
+
 @login_required
 @check_variant_number
 def experiment_planning_6(request):
@@ -124,6 +126,7 @@ def experiment_planning_6(request):
     }
     return render(request, "experiment_planning/6.html", context)
 
+
 @login_required
 @check_variant_number
 def experiment_planning_7(request):
@@ -131,6 +134,7 @@ def experiment_planning_7(request):
         "user": request.user,
     }
     return render(request, "experiment_planning/7.html", context)
+
 
 @login_required
 @check_variant_number
