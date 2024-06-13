@@ -1386,13 +1386,13 @@ video {
 }
 
 .hover\:shadow-\[0_0_30px_10px_rgba\(143\2c 213\2c 149\2c 0\.9\)\]:hover {
-  --tw-shadow: 0 0 30px 10px rgba(143,213,149,0.9);
+  --tw-shadow: 0 0 30px 6px rgba(143,213,149,0.9);
   --tw-shadow-colored: 0 0 30px 10px var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
 .hover\:shadow-\[0_0_30px_10px_rgba\(149\2c 184\2c 238\2c 0\.9\)\]:hover {
-  --tw-shadow: 0 0 30px 10px rgba(149,184,238,0.9);
+  --tw-shadow: 0 0 30px 6px rgba(149,184,238,0.9);
   --tw-shadow-colored: 0 0 30px 10px var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
