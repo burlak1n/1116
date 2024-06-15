@@ -9,6 +9,8 @@
       {% include 'experiment_planning/info_button.html' %}
       <h1 class="flex justify-center font-semibold text-3xl text-center">Этап 6: Обработка результатов параллельных опытов: U-критерий</h1>
       <hr class="mt-4 border-[1.5px] border-cell2">
+      <form id="experimentForm" action="{% url 'experiment_planning_6' %}" method="post">
+          {% csrf_token %}
       <div class="px-40 mt-2">
         <div class="flex justify-center gap-x-20">
           <div class="grid items-center justify-center">
@@ -29,7 +31,8 @@
                   <td class="cellInactive"></td>
                   <td class="cellInactive"></td>
                   <td class="cellInactive"></td>
-                  <td class="borderCell w-12" rowspan="8"><input class="w-full h-56 pl-2" type="number" name="" id=""></td>
+                  <td class="borderCell w-12" rowspan="8"><input
+                          class="w-full h-56 pl-2" type="number" step="any" name="stage6_u_table_value" data-save-group="stage6_u_table_value"></td>
                 </tr>
                 <tr>
                   <td class="cellInactive">90.65</td>
@@ -89,6 +92,15 @@
         <button
           class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
       </div>
+      </form>
+      {% load static %}
+      <script src="{% static 'app/js/form_saver.js' %}"></script>
+      <script src="{% static 'app/js/table_form_validation.js' %}"></script>
+      <script>
+          var fieldsToCheck = ['stage6_u_table_value'];
+          setupFormValidation(fieldsToCheck, 'experimentForm');
+      </script>
+
       <div class="flex absolute bottom-5 left-8">
         <button id="table6Btn"
           class="bg-button rounded-lg text-white px-8 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Значения критерия Граббса</button>
@@ -110,7 +122,7 @@
             <tr>
               <td class="cellHeader border-gray-500 px-4">3</td>
               <td class="cellHeader px-3 bg-white">1.138</td>
-              <td class="cellHeader px-3 bg-white">1.153</td>
+              <td class="cellHeader px-3 bg-white">1.123</td>
               <td class="cellHeader px-3 bg-white">1.155</td>
               <td class="cellHeader px-3 bg-white">1.155</td>
               <td class="cellHeader px-3 bg-white">1.155</td>
@@ -118,7 +130,7 @@
             <tr>
               <td class="cellHeader border-gray-500 px-4">4</td>
               <td class="cellHeader px-3 bg-white">1.138</td>
-              <td class="cellHeader px-3 bg-white">1.153</td>
+              <td class="cellHeader px-3 bg-white">1.463</td>
               <td class="cellHeader px-3 bg-white">1.155</td>
               <td class="cellHeader px-3 bg-white">1.155</td>
               <td class="cellHeader px-3 bg-white">1.155</td>

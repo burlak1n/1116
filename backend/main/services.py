@@ -55,7 +55,6 @@ def calculate_stage5(N, m, matrix):
     result = []
     for i in range(N):
         vals = [el for el in matrix[i] if el is not None]
-        print('vals:', vals)
         avg = sum(vals) / m
         s2 = (1 / (m - 1)) * (sum((val - avg) ** 2 for val in vals))
         s2_vals.append(s2)
@@ -86,3 +85,10 @@ def dict_to_lists(dct, rows_amt):
             lists_matrix[i].append(val)
 
     return lists_matrix
+
+
+def get_grubbs_criterion(m, alpha):  # TODO: add full table
+    table = {
+        (4, 0.05): 1.463
+    }
+    return table[(m, alpha)]
