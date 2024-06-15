@@ -8,7 +8,7 @@ from django.contrib.auth.decorators import login_required
 from main.decorators import check_variant_number
 from main.models import Factors, ExperimentPlannings
 from main.services import is_model_appropriate, make_experiments_results_matrix, make_initial_results_matrix, \
-    calculate_stage5, lists_to_dict, dict_to_lists, get_grubbs_criterion
+    calculate_stage5, lists_to_dict, dict_to_lists, get_grubbs_criterion, get_fisher
 
 
 def home(request):
@@ -234,6 +234,14 @@ def experiment_planning_7(request):
 @login_required
 @check_variant_number
 def experiment_planning_8(request):
+    if request.method == "POST":
+        true_fisher = get_fisher(row=3, col=3, alpha=0.05)
+        response = {
+            "stage8_fisher": [float(val) == ref if val != "" else ref is None for val, ref in
+                                     zip(request.POST.getlist("stage8_fisher"), [true_fisher])]
+        }
+        return JsonResponse(response)
+
     context = {
         "user": request.user,
     }

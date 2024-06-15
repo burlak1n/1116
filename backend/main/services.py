@@ -89,6 +89,19 @@ def dict_to_lists(dct, rows_amt):
 
 def get_grubbs_criterion(m, alpha):  # TODO: add full table
     table = {
-        (4, 0.05): 1.463
+        (4, 0.05): 1.463,
     }
-    return table[(m, alpha)]
+    return table.get((m, alpha))
+
+
+def get_fisher(row, col, alpha):
+    table = {}
+    if alpha == 0.05:
+        table.update({
+            (3, 3): 9.28,
+        })
+    elif alpha == 0.1:
+        table.update({
+            (0, 0): 0,
+        })
+    return table.get((row, col))
