@@ -821,6 +821,10 @@ video {
   width: 3rem;
 }
 
+.w-13 {
+  width: 3.4rem;
+}
+
 .w-2\/3 {
   width: 66.666667%;
 }
@@ -947,7 +951,7 @@ video {
 }
 
 .gap-x-20 {
-  -moz-column-gap: 5rem;
+  -moz-column-gap: 10rem;
        column-gap: 5rem;
 }
 

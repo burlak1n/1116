@@ -8,11 +8,13 @@
     <div class="flex flex-col bg-white w-full h-[55rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-5 relative">
       <h1 class="flex justify-center font-semibold text-3xl">Этап 4. Заполнение матрицы планирования</h1>
       <hr class="mt-4 border-[1.5px] border-cell2">
+      <form id="experimentForm" action="{% url 'experiment_planning_4' %}" method="post">
+        {% csrf_token %}
       <div class="px-40 mt-2">
-        <span class="flex text-center text-lg font-semibold">Заданая вами модель: <br> a0+alx1+a2x2+a3x3+a12x1x2</span>
+        <span class="flex text-center text-lg font-semibold">Заданная вами модель: <br> a0+a1x1+a2x2+a3x3+a12x1x2</span>
         <div class="flex justify-center gap-x-20">
           <div class="grid items-center justify-center">
-            <span class="text-center">разделитель: точка <br> заполнять только необходимые поля</span>
+            <span class="text-center">Заполните только необходимые поля</span>
             <table>
               <thead>
                 <tr>
@@ -26,95 +28,17 @@
                   <td class="cellHeader">x2x3</td>
                   <td class="cellHeader">x1x2x3</td>
                 </tr>
-                <tr>
-                  <td class="cellHeader">1</td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                </tr>
-                <tr>
-                  <td class="cellHeader">2</td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                </tr>
-                <tr>
-                  <td class="cellHeader">3</td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                </tr>
-                <tr>
-                  <td class="cellHeader">4</td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                </tr>
-                <tr>
-                  <td class="cellHeader">5</td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                </tr>
-                <tr>
-                  <td class="cellHeader">6</td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                </tr>
-                <tr>
-                  <td class="cellHeader">7</td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                </tr>
-                <tr>
-                  <td class="cellHeader">8</td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                </tr>
               </thead>
+              <tbody>
+                {% for i in '01234567'|make_list %}
+                <tr>
+                  <td class="cellHeader">{{ i }}</td>
+                  {% for col in planning_matrix_columns %}
+                  <td class="borderCell"><input class="pl-2 w-13" type="number" name="{{ col }}" data-save-group="{{ col }}"></td>
+                  {% endfor %}
+                </tr>
+                {% endfor %}
+              </tbody>
             </table>
           </div>
           <div class="grid items-end justify-center">
@@ -123,113 +47,23 @@
               <thead>
                 <tr>
                   <td class="cellHeader">№</td>
-                  <td class="cellHeader">y1</td>
-                  <td class="cellHeader">y2</td>
-                  <td class="cellHeader">y3</td>
-                  <td class="cellHeader">y4</td>
-                  <td class="cellHeader">y5</td>
-                  <td class="cellHeader">y6</td>
-                  <td class="cellHeader">y7</td>
-                  <td class="cellHeader">y8</td>
+                  {% for col in experiment_results %}
+                    <td class="cellHeader">{{ col }}</td>
+                  {% endfor %}
                   <td class="cellHeader"></td>
                 </tr>
-                <tr>
-                  <td class="cellHeader">1</td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell bg-cell"><button class="px-1">Вставить</button></td>
-                </tr>
-                <tr>
-                  <td class="cellHeader">2</td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell bg-cell"><button class="px-1">Вставить</button></td>
-                </tr>
-                <tr>
-                  <td class="cellHeader">3</td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell bg-cell"><button class="px-1">Вставить</button></td>
-                </tr>
-                <tr>
-                  <td class="cellHeader">4</td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell bg-cell"><button class="px-1">Вставить</button></td>
-                </tr>
-                <tr>
-                  <td class="cellHeader">5</td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell bg-cell"><button class="px-1">Вставить</button></td>
-                </tr>
-                <tr>
-                  <td class="cellHeader">6</td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell bg-cell"><button class="px-1">Вставить</button></td>
-                </tr>
-                <tr>
-                  <td class="cellHeader">7</td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell bg-cell"><button class="px-1">Вставить</button></td>
-                </tr>
-                <tr>
-                  <td class="cellHeader">8</td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell bg-cell"><button class="px-1">Вставить</button></td>  
-                </tr>
               </thead>
+              <tbody>
+                {% for row in '01234567'|make_list %}
+                <tr>
+                  <td class="cellHeader">{{ row }}</td>
+                  {% for col in experiment_results %}
+                    <td class="borderCell"><input class="pl-2 w-13" type="number" step="any" name="{{ col }}" data-save-group="{{ col }}"></td>
+                  {% endfor %}
+                  <td class="borderCell bg-cell"><button class="px-1">Вставить</button></td>
+                </tr>
+                {% endfor %}
+              </tbody>
             </table>
           </div>
         </div>
@@ -294,72 +128,72 @@
                 </tr>
                 <tr>
                   <td class="borderCell text-center bg-white px-2">0</td>
-                  <td class="borderCell text-center bg-white px-2">5</td>
+                  <td class="borderCell text-center bg-white px-2">7</td>
                   <td class="borderCell text-center bg-white px-2">12</td>
-                  <td class="borderCell text-center bg-white px-2">90.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">89.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">92.4</td>
+                  <td class="borderCell text-center bg-white px-2">70</td>
+                  <td class="borderCell text-center bg-white px-2">74</td>
+                  <td class="borderCell text-center bg-white px-2">72</td>
+                  <td class="borderCell text-center bg-white px-2">70</td>
+                  <td class="borderCell text-center bg-white px-2">72</td>
+                  <td class="borderCell text-center bg-white px-2">71</td>
+                  <td class="borderCell text-center bg-white px-2">69</td>
+                  <td class="borderCell text-center bg-white px-2">70</td>
+                  <td class="borderCell bg-cell"><button class="px-1">Копировать</button></td>
+                </tr>
+                <tr>
+                  <td class="borderCell text-center bg-white px-2">1</td>
+                  <td class="borderCell text-center bg-white px-2">7</td>
+                  <td class="borderCell text-center bg-white px-2">8</td>
+                  <td class="borderCell text-center bg-white px-2">20.2</td>
+                  <td class="borderCell text-center bg-white px-2">19.2</td>
+                  <td class="borderCell text-center bg-white px-2">20.2</td>
+                  <td class="borderCell text-center bg-white px-2">22.2</td>
+                  <td class="borderCell text-center bg-white px-2">20.2</td>
+                  <td class="borderCell text-center bg-white px-2">20.2</td>
+                  <td class="borderCell text-center bg-white px-2">21.2</td>
+                  <td class="borderCell text-center bg-white px-2">18.2</td>
+                  <td class="borderCell bg-cell"><button class="px-1">Копировать</button></td>
+                </tr>
+                <tr>
+                  <td class="borderCell text-center bg-white px-2">0</td>
+                  <td class="borderCell text-center bg-white px-2">7</td>
+                  <td class="borderCell text-center bg-white px-2">8</td>
+                  <td class="borderCell text-center bg-white px-2">94.9</td>
+                  <td class="borderCell text-center bg-white px-2">95.9</td>
+                  <td class="borderCell text-center bg-white px-2">94.9</td>
+                  <td class="borderCell text-center bg-white px-2">92.9</td>
+                  <td class="borderCell text-center bg-white px-2">93.9</td>
+                  <td class="borderCell text-center bg-white px-2">94.9</td>
+                  <td class="borderCell text-center bg-white px-2">92.9</td>
+                  <td class="borderCell text-center bg-white px-2">95.9</td>
                   <td class="borderCell bg-cell"><button class="px-1">Копировать</button></td>
                 </tr>
                 <tr>
                   <td class="borderCell text-center bg-white px-2">0</td>
                   <td class="borderCell text-center bg-white px-2">5</td>
-                  <td class="borderCell text-center bg-white px-2">12</td>
-                  <td class="borderCell text-center bg-white px-2">90.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">89.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">92.4</td>
+                  <td class="borderCell text-center bg-white px-2">8</td>
+                  <td class="borderCell text-center bg-white px-2">12.9</td>
+                  <td class="borderCell text-center bg-white px-2">13.9</td>
+                  <td class="borderCell text-center bg-white px-2">14.9</td>
+                  <td class="borderCell text-center bg-white px-2">12.9</td>
+                  <td class="borderCell text-center bg-white px-2">13.9</td>
+                  <td class="borderCell text-center bg-white px-2">12.9</td>
+                  <td class="borderCell text-center bg-white px-2">14.9</td>
+                  <td class="borderCell text-center bg-white px-2">13.9</td>
                   <td class="borderCell bg-cell"><button class="px-1">Копировать</button></td>
                 </tr>
                 <tr>
-                  <td class="borderCell text-center bg-white px-2">0</td>
+                  <td class="borderCell text-center bg-white px-2">1</td>
                   <td class="borderCell text-center bg-white px-2">5</td>
-                  <td class="borderCell text-center bg-white px-2">12</td>
-                  <td class="borderCell text-center bg-white px-2">90.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">89.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">92.4</td>
-                  <td class="borderCell bg-cell"><button class="px-1">Копировать</button></td>
-                </tr>
-                <tr>
-                  <td class="borderCell text-center bg-white px-2">0</td>
-                  <td class="borderCell text-center bg-white px-2">5</td>
-                  <td class="borderCell text-center bg-white px-2">12</td>
-                  <td class="borderCell text-center bg-white px-2">90.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">89.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">92.4</td>
-                  <td class="borderCell bg-cell"><button class="px-1">Копировать</button></td>
-                </tr>
-                <tr>
-                  <td class="borderCell text-center bg-white px-2">0</td>
-                  <td class="borderCell text-center bg-white px-2">5</td>
-                  <td class="borderCell text-center bg-white px-2">12</td>
-                  <td class="borderCell text-center bg-white px-2">90.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">89.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">92.4</td>
+                  <td class="borderCell text-center bg-white px-2">8</td>
+                  <td class="borderCell text-center bg-white px-2">62.5</td>
+                  <td class="borderCell text-center bg-white px-2">61.5</td>
+                  <td class="borderCell text-center bg-white px-2">62.5</td>
+                  <td class="borderCell text-center bg-white px-2">62.5</td>
+                  <td class="borderCell text-center bg-white px-2">62.5</td>
+                  <td class="borderCell text-center bg-white px-2">60.5</td>
+                  <td class="borderCell text-center bg-white px-2">62.5</td>
+                  <td class="borderCell text-center bg-white px-2">63.5</td>
                   <td class="borderCell bg-cell"><button class="px-1">Копировать</button></td>
                 </tr>
               </thead>
@@ -393,7 +227,14 @@
         <button
           class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
       </div>
-      
+      </form>
+      {% load static %}
+      <script src="{% static 'app/js/form_saver.js' %}"></script>
+      <script src="{% static 'app/js/table_form_validation.js' %}"></script>
+      <script>
+        var fieldsToCheck = ['x0', 'x1', 'x2', 'x3', 'x1x2', 'x1x3', 'x2x3', 'x1x2x3', "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"];
+        setupFormValidation(fieldsToCheck, 'experimentForm');
+      </script>
     </div>
   </main>
   <div class="flex items-center justify-between w-screen my-8 px-40">
