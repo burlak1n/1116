@@ -291,3 +291,18 @@ def experiment_planning_11(request):
         "user": request.user,
     }
     return render(request, "experiment_planning/11.html", context)
+
+
+@login_required
+@check_variant_number
+def experiment_planning_12(request):
+    if request.method == "POST":
+        response = {
+
+        }
+        return JsonResponse(response)
+
+    context = {
+        "user": request.user,
+    }
+    return render(request, "experiment_planning/12.html", context)
