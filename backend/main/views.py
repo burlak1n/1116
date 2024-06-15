@@ -336,3 +336,48 @@ def experiment_planning_14(request):
         "user": request.user,
     }
     return render(request, "experiment_planning/14.html", context)
+
+
+@login_required
+@check_variant_number
+def experiment_planning_15(request):
+    if request.method == "POST":
+        response = {
+
+        }
+        return JsonResponse(response)
+
+    context = {
+        "user": request.user,
+    }
+    return render(request, "experiment_planning/15.html", context)
+
+
+@login_required
+@check_variant_number
+def experiment_planning_16(request):
+    if request.method == "POST":
+        response = {
+
+        }
+        return JsonResponse(response)
+
+    context = {
+        "user": request.user,
+    }
+    return render(request, "experiment_planning/16.html", context)
+
+
+@login_required
+@check_variant_number
+def experiment_planning_17(request):
+    if request.method == "POST":
+        response = {
+
+        }
+        return JsonResponse(response)
+
+    context = {
+        "user": request.user,
+    }
+    return render(request, "experiment_planning/17.html", context)

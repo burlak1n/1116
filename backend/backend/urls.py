@@ -39,4 +39,7 @@ urlpatterns = [
     path("experiment-planning/12/", main_views.experiment_planning_12, name="experiment_planning_12"),
     path("experiment-planning/13/", main_views.experiment_planning_13, name="experiment_planning_13"),
     path("experiment-planning/14/", main_views.experiment_planning_14, name="experiment_planning_14"),
+    path("experiment-planning/15/", main_views.experiment_planning_15, name="experiment_planning_15"),
+    path("experiment-planning/16/", main_views.experiment_planning_16, name="experiment_planning_16"),
+    path("experiment-planning/17/", main_views.experiment_planning_17, name="experiment_planning_17"),
 ]
