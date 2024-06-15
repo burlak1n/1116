@@ -825,6 +825,10 @@ video {
   width: 3.4rem;
 }
 
+.w-14 {
+  width: 4rem;
+}
+
 .w-2\/3 {
   width: 66.666667%;
 }

@@ -7,7 +7,8 @@ from django.contrib.auth.decorators import login_required
 
 from main.decorators import check_variant_number
 from main.models import Factors, ExperimentPlannings
-from main.services import is_model_appropriate, make_experiments_results_matrix, make_initial_results_matrix
+from main.services import is_model_appropriate, make_experiments_results_matrix, make_initial_results_matrix, \
+    calculate_stage5, lists_to_dict, dict_to_lists
 
 
 def home(request):
@@ -29,7 +30,9 @@ def user_profile(request):
     :template:`account/profile.html`
     """
     request.session["variant_number"] = 1  # TODO: add variants
-    return render(request, "account/profile.html", {"user": request.user})
+    return render(request, "account/profile.html", {
+        "user": request.user
+    })
 
 
 @login_required
@@ -44,7 +47,6 @@ def experiment_planning_1(request):
 @login_required
 @check_variant_number
 def experiment_planning_2(request):
-
     if request.method == "POST":
         variant_number = request.session.get("variant_number")
         true_factors = Factors.objects.filter(experiment_planning=variant_number).exclude(delta_value=0)
@@ -76,7 +78,6 @@ def experiment_planning_2(request):
 @login_required
 @check_variant_number
 def experiment_planning_3(request):
-
     if request.method == "POST":
         variant_number = request.session.get("variant_number")
         factors_num = Factors.objects.filter(experiment_planning=variant_number).exclude(delta_value=0).count()
@@ -103,19 +104,18 @@ def experiment_planning_3(request):
 @login_required
 @check_variant_number
 def experiment_planning_4(request):
-
     if request.method == "POST":
         values = [-1, 1]
         combinations = list(itertools.product(values, repeat=3))  # TODO: change 3 to variable?
 
-        true_x0 = [1 for _ in range(2**3)]
+        true_x0 = [1 for _ in range(2 ** 3)]
         true_x1 = [comb[0] for comb in combinations]
         true_x2 = [comb[1] for comb in combinations]
         true_x3 = [comb[2] for comb in combinations]
         true_x1x2 = list(x1 * x2 for x1, x2 in zip(true_x1, true_x2))
-        true_x1x3 = [None for _ in range(2**3)]
-        true_x2x3 = [None for _ in range(2**3)]
-        true_x1x2x3 = [None for _ in range(2**3)]
+        true_x1x3 = [None for _ in range(2 ** 3)]
+        true_x2x3 = [None for _ in range(2 ** 3)]
+        true_x1x2x3 = [None for _ in range(2 ** 3)]
         model_matrix = {
             "true_x0": true_x0,
             "true_x1": true_x1,
@@ -135,10 +135,14 @@ def experiment_planning_4(request):
             "x1": [float(val) == ref if val else ref is None for val, ref in zip(request.POST.getlist("x1"), true_x1)],
             "x2": [float(val) == ref if val else ref is None for val, ref in zip(request.POST.getlist("x2"), true_x2)],
             "x3": [float(val) == ref if val else ref is None for val, ref in zip(request.POST.getlist("x3"), true_x3)],
-            "x1x2": [float(val) == ref if val else ref is None for val, ref in zip(request.POST.getlist("x1x2"), true_x1x2)],
-            "x1x3": [float(val) == ref if val else ref is None for val, ref in zip(request.POST.getlist("x1x3"), true_x1x3)],
-            "x2x3": [float(val) == ref if val else ref is None for val, ref in zip(request.POST.getlist("x2x3"), true_x2x3)],
-            "x1x2x3": [float(val) == ref if val else ref is None for val, ref in zip(request.POST.getlist("x1x2x3"), true_x1x2x3)],
+            "x1x2": [float(val) == ref if val else ref is None for val, ref in
+                     zip(request.POST.getlist("x1x2"), true_x1x2)],
+            "x1x3": [float(val) == ref if val else ref is None for val, ref in
+                     zip(request.POST.getlist("x1x3"), true_x1x3)],
+            "x2x3": [float(val) == ref if val else ref is None for val, ref in
+                     zip(request.POST.getlist("x2x3"), true_x2x3)],
+            "x1x2x3": [float(val) == ref if val else ref is None for val, ref in
+                       zip(request.POST.getlist("x1x2x3"), true_x1x2x3)],
             "y1": [float(val) == ref if val else ref is None for val, ref in
                    zip(request.POST.getlist("y1"), true_experiments_results_matrix["y1"])],
             "y2": [float(val) == ref if val else ref is None for val, ref in
@@ -169,8 +173,34 @@ def experiment_planning_4(request):
 @login_required
 @check_variant_number
 def experiment_planning_5(request):
+    if request.method == "POST":
+
+        true_exp_results = make_experiments_results_matrix({}, {})
+        true_exp_results_lists = dict_to_lists(true_exp_results, 8)
+        calculated_lists_matrix = calculate_stage5(N=8, m=4, matrix=true_exp_results_lists)
+        true_dict = lists_to_dict(calculated_lists_matrix, ["y_avg", "s2", "s", "u_min", "u_max"])
+        print("true dict:", true_dict)
+
+        response = {
+            "stage5_y_avg": [float(val) == ref if val != "" else ref is None for val, ref in
+                             zip(request.POST.getlist("stage5_y_avg"), true_dict["y_avg"])],
+            "stage5_s2": [float(val) == ref if val != "" else ref is None for val, ref in
+                          zip(request.POST.getlist("stage5_s2"), true_dict["s2"])],
+            "stage5_s": [float(val) == ref if val != "" else ref is None for val, ref in
+                         zip(request.POST.getlist("stage5_s"), true_dict["s"])],
+            "stage5_u_min": [float(val) == ref if val != "" else ref is None for val, ref in
+                             zip(request.POST.getlist("stage5_u_min"), true_dict["u_min"])],
+            "stage5_u_max": [float(val) == ref if val != "" else ref is None for val, ref in
+                             zip(request.POST.getlist("stage5_u_max"), true_dict["u_max"])],
+        }
+
+        return JsonResponse(response)
+
     context = {
         "user": request.user,
+        "calculation_matrix_inactive_columns": ["stage5_" + el for el in
+                                                ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"]],
+        "calculation_matrix_columns": ["stage5_" + el for el in ["y_avg", "s2", "s", "u_min", "u_max"]],
     }
     return render(request, "experiment_planning/5.html", context)
 

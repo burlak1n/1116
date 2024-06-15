@@ -37,8 +37,8 @@ def make_experiments_results_matrix(initial_experiment_results: dict[str, list],
     # TODO: generate this
     result_matrix = {
         "y1": [12.9, 90.4, 94.9, 70, 62.5, 92.6, 20.2, 81.2],
-        "y2": [13.9, 91.4, 95.9, 74, 61.5, 91.6, 19.2, 80.2],
-        "y3": [14.9, 89.4, 94.9, 74, 62.5, 90.6, 20.2, 82.2],
+        "y2": [13.9, 91.4, 95.9, 71, 61.5, 91.6, 19.2, 80.2],
+        "y3": [14.9, 89.4, 94.9, 72, 62.5, 90.6, 20.2, 82.2],
         "y4": [12.9, 91.4, 92.9, 70, 62.5, 90.6, 22.2, 79.2],
         "y5": [None for _ in range(8)],
         "y6": [None for _ in range(8)],
@@ -46,3 +46,43 @@ def make_experiments_results_matrix(initial_experiment_results: dict[str, list],
         "y8": [None for _ in range(8)],
     }
     return result_matrix
+
+
+def calculate_stage5(N, m, matrix):
+    s2_vals = []
+    avg_vals = []
+    y_vals: list[list[float]] = []
+    result = []
+    for i in range(N):
+        vals = [el for el in matrix[i] if el is not None]
+        print('vals:', vals)
+        avg = sum(vals) / m
+        s2 = (1 / (m - 1)) * (sum((val - avg) ** 2 for val in vals))
+        s2_vals.append(s2)
+        s = s2 ** 0.5
+        u_min = abs(avg - min(vals)) / s
+        u_max = abs(avg - max(vals)) / s
+        result.append([avg, round(s2, 3), round(s, 3), round(u_min, 3), round(u_max, 3)])
+        avg_vals.append(avg)
+        y_vals.append(vals)
+
+    return result
+
+
+def lists_to_dict(lists: list[list], columns: list[str]) -> dict[str, list]:
+    result = {column: [] for column in columns}
+
+    for row in lists:
+        for col, value in zip(columns, row):
+            result[col].append(value)
+
+    return result
+
+
+def dict_to_lists(dct, rows_amt):
+    lists_matrix = [[] for _ in range(rows_amt)]
+    for key, lst in dct.items():
+        for i, val in enumerate(lst):
+            lists_matrix[i].append(val)
+
+    return lists_matrix
