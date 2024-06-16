@@ -10,28 +10,31 @@
       <hr class="mt-4 border-[1.5px] border-cell2">
       <h2 class="flex justify-center text-2xl my-10">Осуществите планирование эксперемента</h2>
       <h2 class="flex justify-center text-2xl my-10">Данные:</h2>
-      <div class="grid grid-cols-10 grid-rows-2 font-semibold justify-center w-2/3 gap-x-1 gap-y-1 mb-20 m-auto">
-        <span class="cell1 bg-cell rounded-tl-lg">x10</span>
-        <span class="cell1 bg-cell">x20</span>
-        <span class="cell1 bg-cell">x30</span>
-        <span class="cell1 bg-cell">x40</span>
-        <span class="cell1 bg-cell">delta1</span>
-        <span class="cell1 bg-cell">delta2</span>
-        <span class="cell1 bg-cell">delta3</span>
-        <span class="cell1 bg-cell">delta4</span>
-        <span class="cell1 bg-cell">m</span>
-        <span class="cell1 bg-cell rounded-tr-lg">alpha</span>
-        <span class="cell1 bg-cell2 rounded-bl-lg">0.5</span>
-        <span class="cell1 bg-cell2">6.0</span>
-        <span class="cell1 bg-cell2">10.0</span>
-        <span class="cell1 bg-cell2">0.0</span>
-        <span class="cell1 bg-cell2">0.5</span>
-        <span class="cell1 bg-cell2">1.0</span>
-        <span class="cell1 bg-cell2">2.0</span>
-        <span class="cell1 bg-cell2">0.0</span>
-        <span class="cell1 bg-cell2">4.0</span>
-        <span class="cell1 bg-cell2 rounded-br-lg">0.05</span>
-      </div>
+      {% if factors|length == 4 %}
+        <div class="grid grid-cols-10 grid-rows-2 font-semibold justify-center w-2/3 gap-x-1 gap-y-1 mb-20 m-auto">
+      {% else %}
+        <div class="grid grid-cols-11 grid-rows-2 font-semibold justify-center w-2/3 gap-x-1 gap-y-1 mb-20 m-auto">
+      {% endif %}
+          <span class="cell1 bg-cell grid-item rounded-tl-lg">{{ factors.0.factor_name }}</span>
+          {% for factor in factors|slice:"1:" %}
+          <span class="cell1 bg-cell">{{ factor.factor_name }}</span>
+          {% endfor %}
+          {% for factor in factors %}
+          <span class="cell1 bg-cell">{{ factor.delta_name }}</span>
+          {% endfor %}
+          <span class="cell1 bg-cell">m</span>
+          <span class="cell1 bg-cell rounded-tr-lg">alpha</span>
+
+          <span class="cell1 bg-cell2 rounded-bl-lg">{{ factors.0.factor_value }}</span>
+          {% for factor in factors|slice:"1:" %}
+          <span class="cell1 bg-cell2">{{ factor.factor_value }}</span>
+          {% endfor %}
+          {% for factor in factors %}
+          <span class="cell1 bg-cell2">{{ factor.delta_value }}</span>
+          {% endfor %}
+          <span class="cell1 bg-cell2">{{ experiment_planning.m }}</span>
+          <span class="cell1 bg-cell2 rounded-br-lg">{{ experiment_planning.alpha }}</span>
+        </div>
     </div>
   </main>
   <div class="flex items-center justify-end w-screen mt-10 px-40">

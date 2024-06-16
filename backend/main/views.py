@@ -38,8 +38,13 @@ def user_profile(request):
 @login_required
 @check_variant_number
 def experiment_planning_1(request):
+    variant_number = request.session.get("variant_number")
+    factors = Factors.objects.filter(experiment_planning=variant_number)
+    experiment_planning = ExperimentPlannings.objects.get(pk=variant_number)
     context = {
         "user": request.user,
+        "factors": factors,
+        "experiment_planning": experiment_planning,
     }
     return render(request, "experiment_planning/1.html", context)
 
