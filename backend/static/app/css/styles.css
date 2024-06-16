@@ -801,6 +801,10 @@ video {
   height: 33rem;
 }
 
+.h-\[48rem\] {
+  height: 48rem;
+}
+
 .h-\[45\%\] {
   height: 45%;
 }

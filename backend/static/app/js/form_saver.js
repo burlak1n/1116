@@ -7,6 +7,7 @@ document.addEventListener("DOMContentLoaded", function() {
     // Сохраняем данные при изменении ячеек
     form.addEventListener('input', function() {
         saveFormData();
+        console.log("Input event detected. Saving form data...");
     });
 
     function saveFormData() {

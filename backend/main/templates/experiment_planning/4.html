@@ -5,7 +5,7 @@
 <body class="bg-bg text-text overflow-x-hidden">
 {% include 'menu.html' %}
   <main class="flex items-center justify-center w-screen mt-10 px-40">
-    <div class="flex flex-col bg-white w-full h-[55rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-5 relative">
+    <div class="flex flex-col bg-white w-full h-[48rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-5 relative">
       <h1 class="flex justify-center font-semibold text-3xl">Этап 4. Заполнение матрицы планирования</h1>
       <hr class="mt-4 border-[1.5px] border-cell2">
       <form id="experimentForm" action="{% url 'experiment_planning_4' %}" method="post">
@@ -19,14 +19,9 @@
               <thead>
                 <tr>
                   <td class="cellHeader">№</td>
-                  <td class="cellHeader">x0</td>
-                  <td class="cellHeader">x1</td>
-                  <td class="cellHeader">x2</td>
-                  <td class="cellHeader">x3</td>
-                  <td class="cellHeader">x1x2</td>
-                  <td class="cellHeader">x1x3</td>
-                  <td class="cellHeader">x2x3</td>
-                  <td class="cellHeader">x1x2x3</td>
+                  {% for header_cell in planning_matrix_columns %}
+                  <td class="cellHeader">{{ header_cell }}</td>
+                  {% endfor %}
                 </tr>
               </thead>
               <tbody>
@@ -60,7 +55,7 @@
                   {% for col in experiment_results %}
                     <td class="borderCell"><input class="pl-2 w-13" type="number" step="any" name="{{ col }}" data-save-group="{{ col }}"></td>
                   {% endfor %}
-                  <td class="borderCell bg-cell"><button class="px-1">Вставить</button></td>
+                  <td class="borderCell bg-cell"><button type="button" class="px-1" onclick="pasteRow(this)">Вставить</button></td>
                 </tr>
                 {% endfor %}
               </tbody>
@@ -71,155 +66,22 @@
             <table class="shadow-[0_0_10px_0px_rgba(0,0,0,0.3)]">
               <thead>
                 <tr>
-                  <td class="cellHeader">x1</td>
-                  <td class="cellHeader">x2</td>
-                  <td class="cellHeader">x3</td>
-                  <td class="cellHeader">y1</td>
-                  <td class="cellHeader">y2</td>
-                  <td class="cellHeader">y3</td>
-                  <td class="cellHeader">y4</td>
-                  <td class="cellHeader">y5</td>
-                  <td class="cellHeader">y6</td>
-                  <td class="cellHeader">y7</td>
-                  <td class="cellHeader">y8</td>
+                  {% for header_cell in initial_results_matrix.keys %}
+                  <td class="cellHeader">{{ header_cell }}</td>
+                  {% endfor %}
                   <td class="cellHeader"></td>
                 </tr>
+                {% load index %}
+                {% for i in '01234567'|make_list %}
                 <tr>
-                  <td class="borderCell text-center bg-white px-2">0</td>
-                  <td class="borderCell text-center bg-white px-2">5</td>
-                  <td class="borderCell text-center bg-white px-2">12</td>
-                  <td class="borderCell text-center bg-white px-2">90.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">89.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">91.4</td>
-                  <td class="borderCell text-center bg-white px-2">92.4</td>
-                  <td class="borderCell bg-cell"><button class="px-1">Копировать</button></td>
+                  {% for header_cell, lst in initial_results_matrix.items %}
+                  <td class="borderCell text-center bg-white px-2">{{ lst|index:i }}</td>
+                  {% endfor %}
+                  <td class="borderCell bg-cell"><button type="button" class="px-1" onclick="copyRow(this)">Копировать</button></td>
                 </tr>
-                <tr>
-                  <td class="borderCell text-center bg-white px-2">1</td>
-                  <td class="borderCell text-center bg-white px-2">5</td>
-                  <td class="borderCell text-center bg-white px-2">12</td>
-                  <td class="borderCell text-center bg-white px-2">92.6</td>
-                  <td class="borderCell text-center bg-white px-2">91.6</td>
-                  <td class="borderCell text-center bg-white px-2">90.6</td>
-                  <td class="borderCell text-center bg-white px-2">90.6</td>
-                  <td class="borderCell text-center bg-white px-2">92.6</td>
-                  <td class="borderCell text-center bg-white px-2">93.6</td>
-                  <td class="borderCell text-center bg-white px-2">91.6</td>
-                  <td class="borderCell text-center bg-white px-2">90.6</td>
-                  <td class="borderCell bg-cell"><button class="px-1">Копировать</button></td>
-                </tr>
-                <tr>
-                  <td class="borderCell text-center bg-white px-2">1</td>
-                  <td class="borderCell text-center bg-white px-2">7</td>
-                  <td class="borderCell text-center bg-white px-2">12</td>
-                  <td class="borderCell text-center bg-white px-2">81.2</td>
-                  <td class="borderCell text-center bg-white px-2">80.2</td>
-                  <td class="borderCell text-center bg-white px-2">82.2</td>
-                  <td class="borderCell text-center bg-white px-2">79.2</td>
-                  <td class="borderCell text-center bg-white px-2">80.2</td>
-                  <td class="borderCell text-center bg-white px-2">81.2</td>
-                  <td class="borderCell text-center bg-white px-2">81.2</td>
-                  <td class="borderCell text-center bg-white px-2">83.2</td>
-                  <td class="borderCell bg-cell"><button class="px-1">Копировать</button></td>
-                </tr>
-                <tr>
-                  <td class="borderCell text-center bg-white px-2">0</td>
-                  <td class="borderCell text-center bg-white px-2">7</td>
-                  <td class="borderCell text-center bg-white px-2">12</td>
-                  <td class="borderCell text-center bg-white px-2">70</td>
-                  <td class="borderCell text-center bg-white px-2">74</td>
-                  <td class="borderCell text-center bg-white px-2">72</td>
-                  <td class="borderCell text-center bg-white px-2">70</td>
-                  <td class="borderCell text-center bg-white px-2">72</td>
-                  <td class="borderCell text-center bg-white px-2">71</td>
-                  <td class="borderCell text-center bg-white px-2">69</td>
-                  <td class="borderCell text-center bg-white px-2">70</td>
-                  <td class="borderCell bg-cell"><button class="px-1">Копировать</button></td>
-                </tr>
-                <tr>
-                  <td class="borderCell text-center bg-white px-2">1</td>
-                  <td class="borderCell text-center bg-white px-2">7</td>
-                  <td class="borderCell text-center bg-white px-2">8</td>
-                  <td class="borderCell text-center bg-white px-2">20.2</td>
-                  <td class="borderCell text-center bg-white px-2">19.2</td>
-                  <td class="borderCell text-center bg-white px-2">20.2</td>
-                  <td class="borderCell text-center bg-white px-2">22.2</td>
-                  <td class="borderCell text-center bg-white px-2">20.2</td>
-                  <td class="borderCell text-center bg-white px-2">20.2</td>
-                  <td class="borderCell text-center bg-white px-2">21.2</td>
-                  <td class="borderCell text-center bg-white px-2">18.2</td>
-                  <td class="borderCell bg-cell"><button class="px-1">Копировать</button></td>
-                </tr>
-                <tr>
-                  <td class="borderCell text-center bg-white px-2">0</td>
-                  <td class="borderCell text-center bg-white px-2">7</td>
-                  <td class="borderCell text-center bg-white px-2">8</td>
-                  <td class="borderCell text-center bg-white px-2">94.9</td>
-                  <td class="borderCell text-center bg-white px-2">95.9</td>
-                  <td class="borderCell text-center bg-white px-2">94.9</td>
-                  <td class="borderCell text-center bg-white px-2">92.9</td>
-                  <td class="borderCell text-center bg-white px-2">93.9</td>
-                  <td class="borderCell text-center bg-white px-2">94.9</td>
-                  <td class="borderCell text-center bg-white px-2">92.9</td>
-                  <td class="borderCell text-center bg-white px-2">95.9</td>
-                  <td class="borderCell bg-cell"><button class="px-1">Копировать</button></td>
-                </tr>
-                <tr>
-                  <td class="borderCell text-center bg-white px-2">0</td>
-                  <td class="borderCell text-center bg-white px-2">5</td>
-                  <td class="borderCell text-center bg-white px-2">8</td>
-                  <td class="borderCell text-center bg-white px-2">12.9</td>
-                  <td class="borderCell text-center bg-white px-2">13.9</td>
-                  <td class="borderCell text-center bg-white px-2">14.9</td>
-                  <td class="borderCell text-center bg-white px-2">12.9</td>
-                  <td class="borderCell text-center bg-white px-2">13.9</td>
-                  <td class="borderCell text-center bg-white px-2">12.9</td>
-                  <td class="borderCell text-center bg-white px-2">14.9</td>
-                  <td class="borderCell text-center bg-white px-2">13.9</td>
-                  <td class="borderCell bg-cell"><button class="px-1">Копировать</button></td>
-                </tr>
-                <tr>
-                  <td class="borderCell text-center bg-white px-2">1</td>
-                  <td class="borderCell text-center bg-white px-2">5</td>
-                  <td class="borderCell text-center bg-white px-2">8</td>
-                  <td class="borderCell text-center bg-white px-2">62.5</td>
-                  <td class="borderCell text-center bg-white px-2">61.5</td>
-                  <td class="borderCell text-center bg-white px-2">62.5</td>
-                  <td class="borderCell text-center bg-white px-2">62.5</td>
-                  <td class="borderCell text-center bg-white px-2">62.5</td>
-                  <td class="borderCell text-center bg-white px-2">60.5</td>
-                  <td class="borderCell text-center bg-white px-2">62.5</td>
-                  <td class="borderCell text-center bg-white px-2">63.5</td>
-                  <td class="borderCell bg-cell"><button class="px-1">Копировать</button></td>
-                </tr>
+                {% endfor %}
               </thead>
             </table>
-            <div class="grid grid-cols-2 grid-rows-11 font-semibold justify-center gap-x-0.5">
-              <span class="cell2 bg-cell rounded-tl-lg">x10</span>
-              <span class="cell2 bg-cell2 rounded-tr-lg">0.5</span>
-              <span class="cell2 bg-cell">x20</span>
-              <span class="cell2 bg-cell2">6.0</span>
-              <span class="cell2 bg-cell">x30</span>
-              <span class="cell2 bg-cell2">10.0</span>
-              <span class="cell2 bg-cell">x40</span>
-              <span class="cell2 bg-cell2">0.0</span>
-              <span class="cell2 bg-cell">delta1</span>
-              <span class="cell2 bg-cell2">0.5</span>
-              <span class="cell2 bg-cell">delta2</span>
-              <span class="cell2 bg-cell2">1.0</span>
-              <span class="cell2 bg-cell">delta3</span>
-              <span class="cell2 bg-cell2">2.0</span>
-              <span class="cell2 bg-cell">delta4</span>
-              <span class="cell2 bg-cell2">0.0</span>
-              <span class="cell2 bg-cell">m</span>
-              <span class="cell2 bg-cell2">4.0</span>
-              <span class="cell2 bg-cell rounded-bl-lg">alpha</span>
-              <span class="cell2 bg-cell2 rounded-br-lg">0.05</span>
-            </div>
         </div>
         
       </div>
@@ -229,6 +91,7 @@
       </div>
       </form>
       {% load static %}
+      <script src="{% static 'app/js/copy_paste_table_rows.js' %}"></script>
       <script src="{% static 'app/js/form_saver.js' %}"></script>
       <script src="{% static 'app/js/table_form_validation.js' %}"></script>
       <script>
@@ -245,5 +108,4 @@
   </div>
 {% include 'sidebar.html' %}
 </body>
-
 </html>

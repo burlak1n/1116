@@ -120,6 +120,8 @@ def experiment_planning_3(request):
 @check_variant_number
 @get_experiment_data
 def experiment_planning_4(request):
+    initial_results_matrix = make_initial_results_matrix()
+
     if request.method == "POST":
         values = [-1, 1]
         combinations = list(itertools.product(values, repeat=3))  # TODO: change 3 to variable?
@@ -143,7 +145,6 @@ def experiment_planning_4(request):
             "true_x1x2x3": true_x1x2x3,
         }
 
-        initial_results_matrix = make_initial_results_matrix()
         true_experiments_results_matrix = make_experiments_results_matrix(initial_results_matrix, model_matrix)
 
         response = {
@@ -182,6 +183,7 @@ def experiment_planning_4(request):
         "user": request.user,
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
+        "initial_results_matrix": initial_results_matrix,
         "planning_matrix_columns": ["x0", "x1", "x2", "x3", "x1x2", "x1x3", "x2x3", "x1x2x3"],
         "experiment_results": ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"],
     }
