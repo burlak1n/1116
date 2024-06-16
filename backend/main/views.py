@@ -194,9 +194,9 @@ def experiment_planning_4(request):
 @check_variant_number
 @get_experiment_data
 def experiment_planning_5(request):
-    if request.method == "POST":
+    true_exp_results = make_experiments_results_matrix({}, {})
 
-        true_exp_results = make_experiments_results_matrix({}, {})
+    if request.method == "POST":
         true_exp_results_lists = dict_to_lists(true_exp_results, 8)
         calculated_lists_matrix = calculate_stage5(N=8, m=4, matrix=true_exp_results_lists)
         true_dict = lists_to_dict(calculated_lists_matrix, ["y_avg", "s2", "s", "u_min", "u_max"])
@@ -221,6 +221,7 @@ def experiment_planning_5(request):
         "user": request.user,
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
+        "experiments_result_matrix": true_exp_results,
         "calculation_matrix_inactive_columns": ["stage5_" + el for el in
                                                 ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"]],
         "calculation_matrix_columns": ["stage5_" + el for el in ["y_avg", "s2", "s", "u_min", "u_max"]],

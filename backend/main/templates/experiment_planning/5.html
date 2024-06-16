@@ -19,14 +19,9 @@
             <table id="tableLeft" class="ease-in-out duration-500">
               <thead>
                 <tr>
-                  <td class="cellHeader">y1</td>
-                  <td class="cellHeader">y2</td>
-                  <td class="cellHeader">y3</td>
-                  <td class="cellHeader">y4</td>
-                  <td class="cellHeader">y5</td>
-                  <td class="cellHeader">y6</td>
-                  <td class="cellHeader">y7</td>
-                  <td class="cellHeader">y8</td>
+                  {% for header_cell in experiments_result_matrix.keys %}
+                  <td class="cellHeader">{{ header_cell }}</td>
+                  {% endfor %}
                   <td class="cellHeader">Ycp</td>
                   <td class="cellHeader">S2</td>
                   <td class="cellHeader">S</td>
@@ -35,10 +30,15 @@
                 </tr>
               </thead>
               <tbody>
+                {% load index %}
                 {% for i in '01234567'|make_list %}
                 <tr>
-                  {% for col in calculation_matrix_inactive_columns %}
-                  <td class="cellInactive">...</td>
+                  {% for header_cell, lst in experiments_result_matrix.items %}
+                    {% if lst|index:i != None %}
+                    <td class="cellInactive">{{ lst|index:i }}</td>
+                    {% else %}
+                    <td class="cellInactive"></td>
+                    {% endif %}
                   {% endfor %}
                   {% for col in calculation_matrix_columns %}
                   <td class="borderCell"><input class="pl-2 w-14" type="number" name="{{ col }}" data-save-group="{{ col }}" step="any"></td>
