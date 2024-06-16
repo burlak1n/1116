@@ -87,11 +87,21 @@ def dict_to_lists(dct, rows_amt):
     return lists_matrix
 
 
-def get_grubbs_criterion(m, alpha):  # TODO: add full table
-    table = {
-        (4, 0.05): 1.463,
+def get_grubbs_matrix():
+    matrix = {
+        0.1: [1.148, 1.425, 1.602, 1.729, 1.828, 1.909, 1.977, 2.036],
+        0.05: [1.153, 1.463, 1.672, 1.822, 1.938, 2.032, 2.11, 2.176],
+        0.025: [1.155, 1.481, 1.715, 1.887, 2.02, 2.126, 1.215, 2.29],
+        0.01: [1.155, 1.492, 1.749, 1.944, 2.097, 2.221, 2.323, 2.41],
+        0.001: [1.155, 1.499, 1.78, 2.011, 2.201, 2.358, 2.492, 2.606],
     }
-    return table.get((m, alpha))
+    return matrix
+
+
+def get_grubbs_criterion(m, alpha):
+    table = get_grubbs_matrix()
+    if alpha in table and m-3 < len(table[alpha]):
+        return table[alpha][int(m-3)]
 
 
 def get_fisher(row, col, alpha):
