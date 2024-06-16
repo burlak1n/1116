@@ -29,7 +29,11 @@ def user_profile(request):
 
     :template:`account/profile.html`
     """
-    request.session["variant_number"] = 1  # TODO: add variants
+
+    experiment_planning = ExperimentPlannings.objects.order_by("?").first()
+    if experiment_planning:
+        request.session["variant_number"] = experiment_planning.id
+
     return render(request, "account/profile.html", {
         "user": request.user
     })
@@ -40,7 +44,7 @@ def user_profile(request):
 def experiment_planning_1(request):
     variant_number = request.session.get("variant_number")
     factors = Factors.objects.filter(experiment_planning=variant_number)
-    experiment_planning = ExperimentPlannings.objects.get(pk=variant_number)
+    experiment_planning = ExperimentPlannings.objects.filter(pk=variant_number).first()
     context = {
         "user": request.user,
         "factors": factors,
