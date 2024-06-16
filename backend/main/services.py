@@ -33,17 +33,21 @@ def make_initial_results_matrix() -> dict[str, list]:  # TODO: generate this
     return matrix
 
 
-def make_experiments_results_matrix(initial_experiment_results: dict[str, list], model_matrix: dict[str, list]) -> dict[str, list]:
+def make_experiments_results_matrix(
+        initial_experiment_results: dict[str, list],
+        model_matrix: dict[str, list],
+        prefix: str
+) -> dict[str, list]:
     # TODO: generate this
     result_matrix = {
-        "y1": [12.9, 90.4, 94.9, 70, 62.5, 92.6, 20.2, 81.2],
-        "y2": [13.9, 91.4, 95.9, 71, 61.5, 91.6, 19.2, 80.2],
-        "y3": [14.9, 89.4, 94.9, 72, 62.5, 90.6, 20.2, 82.2],
-        "y4": [12.9, 91.4, 92.9, 70, 62.5, 90.6, 22.2, 79.2],
-        "y5": [None for _ in range(8)],
-        "y6": [None for _ in range(8)],
-        "y7": [None for _ in range(8)],
-        "y8": [None for _ in range(8)],
+        prefix + "y1": [12.9, 90.4, 94.9, 70, 62.5, 92.6, 20.2, 81.2],
+        prefix + "y2": [13.9, 91.4, 95.9, 71, 61.5, 91.6, 19.2, 80.2],
+        prefix + "y3": [14.9, 89.4, 94.9, 72, 62.5, 90.6, 20.2, 82.2],
+        prefix + "y4": [12.9, 91.4, 92.9, 70, 62.5, 90.6, 22.2, 79.2],
+        prefix + "y5": [None for _ in range(8)],
+        prefix + "y6": [None for _ in range(8)],
+        prefix + "y7": [None for _ in range(8)],
+        prefix + "y8": [None for _ in range(8)],
     }
     return result_matrix
 

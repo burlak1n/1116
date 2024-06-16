@@ -9,21 +9,19 @@
       {% include 'experiment_planning/info_button.html' %}
       <h1 class="flex justify-center font-semibold text-3xl">Этап 7. U-критерий: Поиск резко выделяющихся значений</h1>
       <hr class="mt-4 borderCell-[1.5px] borderCell-cell2">
+      <form id="experimentForm" action="{% url 'experiment_planning_7' %}" method="post">
+          {% csrf_token %}
       <div class="px-40 mt-2">
         <div class="flex justify-center gap-x-20">
           <div class="grid items-center justify-center">
-            <span class="text-center my-4 font-medium">Удалите резко выделяющиеся значения, если они есть, <br> и произведите повторные вычисления. <br> Ответы округлять до 3-х знаков после запятой</span>
+            <span class="text-center my-4 font-medium">Удалите резко выделяющиеся значения, если они есть,
+              <br> и произведите повторные вычисления. <br> Значения округлите до 3-х знаков после запятой</span>
             <table id="tableLeft" class="ease-in-out duration-500">
               <thead>
                 <tr>
-                  <td class="cellHeader">y1</td>
-                  <td class="cellHeader">y2</td>
-                  <td class="cellHeader">y3</td>
-                  <td class="cellHeader">y4</td>
-                  <td class="cellHeader">y5</td>
-                  <td class="cellHeader">y6</td>
-                  <td class="cellHeader">y7</td>
-                  <td class="cellHeader">y8</td>
+                  {% for header_cell in y_columns %}
+                  <td class="cellHeader">{{ header_cell }}</td>
+                  {% endfor %}
                   <td class="cellHeader">Ycp</td>
                   <td class="cellHeader">S2</td>
                   <td class="cellHeader">S</td>
@@ -31,128 +29,26 @@
                   <td class="cellHeader">Umax</td>
                   <td class="cellHeader">Uтабл</td> 
                 </tr>
+                </thead>
+              <tbody>
+                {% load index %}
+                {% for i in '01234567'|make_list %}
                 <tr>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell w-12" rowspan="8"><input class="w-full h-56 pl-2" type="number" name="" id=""></td>
+                  {% for header_cell, lst in experiments_result_matrix.items %}
+                    <td class="borderCell"><input class="pl-2 w-14" type="number" step="any" value="{{ lst|index:i }}"
+                                                  name="{{ header_cell }}" data-save-group="{{ header_cell }}"></td>
+                  {% endfor %}
+                  {% for header_cell, lst in calculated_values.items %}
+                    <td class="borderCell"><input class="pl-2 w-14" type="number" step="any" value="{{ lst|index:i }}"
+                                                  name="{{ header_cell }}" data-save-group="{{ header_cell }}"></td>
+                  {% endfor %}
+                  {% if i == '0' %}
+                  <td class="borderCell w-14" rowspan="8"><input class="w-14 h-56 pl-2" type="number" step="any" value="{{ u_table }}"
+                                                  name="stage7_u_table" data-save-group="stage7_u_table"></td>
+                  {% endif %}
                 </tr>
-                <tr>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                </tr>
-                <tr>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                </tr>
-                <tr>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                </tr>
-                <tr>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                </tr>
-                <tr>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                </tr>
-                <tr>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                </tr>
-                <tr>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                  <td class="borderCell"><input class="pl-2 w-12" type="number" name="" id=""></td>
-                </tr>
-              </thead>
+                {% endfor %}
+              </tbody>
             </table>
           </div>
         </div>
@@ -161,6 +57,15 @@
         <button
           class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
       </div>
+      </form>
+      {% load static %}
+      <script src="{% static 'app/js/form_saver.js' %}"></script>
+      <script src="{% static 'app/js/table_form_validation.js' %}"></script>
+      <script>
+          var fieldsToCheck = ['stage7_y1', 'stage7_y2', 'stage7_y3', 'stage7_y4', 'stage7_y5', 'stage7_y6', 'stage7_y7',
+          'stage7_y8', 'stage7_y_avg', 'stage7_s2', 'stage7_s', 'stage7_u_min', 'stage7_u_max', 'stage7_u_table'];
+          setupFormValidation(fieldsToCheck, 'experimentForm');
+      </script>
     </div>
   </main>
   <div class="flex items-center justify-between w-screen mt-10 px-40">

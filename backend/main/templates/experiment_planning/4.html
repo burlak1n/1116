@@ -28,7 +28,7 @@
                 {% for i in '01234567'|make_list %}
                 <tr>
                   <td class="cellHeader">{{ i }}</td>
-                  {% for col in planning_matrix_columns %}
+                  {% for col in planning_matrix_columns_save_data %}
                   <td class="borderCell"><input class="pl-2 w-13" type="number" name="{{ col }}" data-save-group="{{ col }}"></td>
                   {% endfor %}
                 </tr>
@@ -42,7 +42,7 @@
               <thead>
                 <tr>
                   <td class="cellHeader">№</td>
-                  {% for col in experiment_results %}
+                  {% for col in experiment_results_columns %}
                     <td class="cellHeader">{{ col }}</td>
                   {% endfor %}
                   <td class="cellHeader"></td>
@@ -52,7 +52,7 @@
                 {% for row in '01234567'|make_list %}
                 <tr>
                   <td class="cellHeader">{{ row }}</td>
-                  {% for col in experiment_results %}
+                  {% for col in experiment_results_columns_save_data %}
                     <td class="borderCell"><input class="pl-2 w-13" type="number" step="any" name="{{ col }}" data-save-group="{{ col }}"></td>
                   {% endfor %}
                   <td class="borderCell bg-cell"><button type="button" class="px-1" onclick="pasteRow(this)">Вставить</button></td>
@@ -95,7 +95,9 @@
       <script src="{% static 'app/js/form_saver.js' %}"></script>
       <script src="{% static 'app/js/table_form_validation.js' %}"></script>
       <script>
-        var fieldsToCheck = ['x0', 'x1', 'x2', 'x3', 'x1x2', 'x1x3', 'x2x3', 'x1x2x3', "y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"];
+        var fieldsToCheck = ['stage4_x0', 'stage4_x1', 'stage4_x2', 'stage4_x3', 'stage4_x1x2', 'stage4_x1x3',
+        'stage4_x2x3', 'stage4_x1x2x3', "stage4_y1", "stage4_y2", "stage4_y3", "stage4_y4", "stage4_y5", "stage4_y6",
+        "stage4_y7", "stage4_y8"];
         setupFormValidation(fieldsToCheck, 'experimentForm');
       </script>
     </div>
