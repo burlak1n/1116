@@ -5,7 +5,7 @@ from django.http import JsonResponse
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 
-from main.decorators import check_variant_number
+from main.decorators import check_variant_number, get_experiment_data
 from main.models import Factors, ExperimentPlannings
 from main.services import is_model_appropriate, make_experiments_results_matrix, make_initial_results_matrix, \
     calculate_stage5, lists_to_dict, dict_to_lists, get_grubbs_criterion, get_fisher
@@ -41,24 +41,22 @@ def user_profile(request):
 
 @login_required
 @check_variant_number
+@get_experiment_data
 def experiment_planning_1(request):
-    variant_number = request.session.get("variant_number")
-    factors = Factors.objects.filter(experiment_planning=variant_number)
-    experiment_planning = ExperimentPlannings.objects.filter(pk=variant_number).first()
     context = {
         "user": request.user,
-        "factors": factors,
-        "experiment_planning": experiment_planning,
+        "factors": request.factors,
+        "experiment_planning": request.experiment_planning,
     }
     return render(request, "experiment_planning/1.html", context)
 
 
 @login_required
 @check_variant_number
+@get_experiment_data
 def experiment_planning_2(request):
     if request.method == "POST":
-        variant_number = request.session.get("variant_number")
-        true_factors = Factors.objects.filter(experiment_planning=variant_number).exclude(delta_value=0)
+        true_factors = request.factors.exclude(delta_value=0)
 
         true_central_values = [factor.factor_value for factor in true_factors]
         true_deltas = [factor.delta_value for factor in true_factors]
@@ -80,38 +78,47 @@ def experiment_planning_2(request):
 
     context = {
         "user": request.user,
+        "factors": request.factors,
+        "experiment_planning": request.experiment_planning,
     }
     return render(request, "experiment_planning/2.html", context)
 
 
 @login_required
 @check_variant_number
+@get_experiment_data
 def experiment_planning_3(request):
     if request.method == "POST":
-        variant_number = request.session.get("variant_number")
-        factors_num = Factors.objects.filter(experiment_planning=variant_number).exclude(delta_value=0).count()
+        factors_num = request.factors.exclude(delta_value=0).count()
         true_experiments_amt = 2 ** factors_num
-        true_m = ExperimentPlannings.objects.get(pk=variant_number).m
+        true_m = request.experiment_planning.m
+
+        is_model_good = is_model_appropriate(
+            model=request.POST.get("model"),
+            experiments_amt=true_experiments_amt,
+            degrees_of_freedom=3
+        )  # TODO: get degrees of freedom from db depending on variant?
+        if is_model_good:
+            pass  # TODO: save to db or (better) define which option the user has selected
 
         response = {
             "experiments_amt": str(true_experiments_amt) == request.POST.get("experiments_amt"),
             "m": str(int(true_m)) == request.POST.get("m"),
-            "model": is_model_appropriate(
-                model=request.POST.get("model"),
-                experiments_amt=true_experiments_amt,
-                degrees_of_freedom=3
-            )  # TODO: get degrees of freedom from db/variant?
+            "model": is_model_good
         }
         return JsonResponse(response)
 
     context = {
         "user": request.user,
+        "factors": request.factors,
+        "experiment_planning": request.experiment_planning,
     }
     return render(request, "experiment_planning/3.html", context)
 
 
 @login_required
 @check_variant_number
+@get_experiment_data
 def experiment_planning_4(request):
     if request.method == "POST":
         values = [-1, 1]
@@ -173,6 +180,8 @@ def experiment_planning_4(request):
 
     context = {
         "user": request.user,
+        "factors": request.factors,
+        "experiment_planning": request.experiment_planning,
         "planning_matrix_columns": ["x0", "x1", "x2", "x3", "x1x2", "x1x3", "x2x3", "x1x2x3"],
         "experiment_results": ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"],
     }
@@ -181,6 +190,7 @@ def experiment_planning_4(request):
 
 @login_required
 @check_variant_number
+@get_experiment_data
 def experiment_planning_5(request):
     if request.method == "POST":
 
@@ -207,6 +217,8 @@ def experiment_planning_5(request):
 
     context = {
         "user": request.user,
+        "factors": request.factors,
+        "experiment_planning": request.experiment_planning,
         "calculation_matrix_inactive_columns": ["stage5_" + el for el in
                                                 ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"]],
         "calculation_matrix_columns": ["stage5_" + el for el in ["y_avg", "s2", "s", "u_min", "u_max"]],
@@ -216,6 +228,7 @@ def experiment_planning_5(request):
 
 @login_required
 @check_variant_number
+@get_experiment_data
 def experiment_planning_6(request):
     if request.method == "POST":
         true_u_table_value = get_grubbs_criterion(m=4, alpha=0.05)
@@ -227,21 +240,27 @@ def experiment_planning_6(request):
 
     context = {
         "user": request.user,
+        "factors": request.factors,
+        "experiment_planning": request.experiment_planning,
     }
     return render(request, "experiment_planning/6.html", context)
 
 
 @login_required
 @check_variant_number
+@get_experiment_data
 def experiment_planning_7(request):
     context = {
         "user": request.user,
+        "factors": request.factors,
+        "experiment_planning": request.experiment_planning,
     }
     return render(request, "experiment_planning/7.html", context)
 
 
 @login_required
 @check_variant_number
+@get_experiment_data
 def experiment_planning_8(request):
     if request.method == "POST":
         true_fisher = get_fisher(row=3, col=3, alpha=0.05)
@@ -253,12 +272,15 @@ def experiment_planning_8(request):
 
     context = {
         "user": request.user,
+        "factors": request.factors,
+        "experiment_planning": request.experiment_planning,
     }
     return render(request, "experiment_planning/8.html", context)
 
 
 @login_required
 @check_variant_number
+@get_experiment_data
 def experiment_planning_9(request):
     if request.method == "POST":
         response = {
@@ -268,12 +290,15 @@ def experiment_planning_9(request):
 
     context = {
         "user": request.user,
+        "factors": request.factors,
+        "experiment_planning": request.experiment_planning,
     }
     return render(request, "experiment_planning/9.html", context)
 
 
 @login_required
 @check_variant_number
+@get_experiment_data
 def experiment_planning_10(request):
     if request.method == "POST":
         response = {
@@ -283,12 +308,15 @@ def experiment_planning_10(request):
 
     context = {
         "user": request.user,
+        "factors": request.factors,
+        "experiment_planning": request.experiment_planning,
     }
     return render(request, "experiment_planning/10.html", context)
 
 
 @login_required
 @check_variant_number
+@get_experiment_data
 def experiment_planning_11(request):
     if request.method == "POST":
         response = {
@@ -298,12 +326,15 @@ def experiment_planning_11(request):
 
     context = {
         "user": request.user,
+        "factors": request.factors,
+        "experiment_planning": request.experiment_planning,
     }
     return render(request, "experiment_planning/11.html", context)
 
 
 @login_required
 @check_variant_number
+@get_experiment_data
 def experiment_planning_12(request):
     if request.method == "POST":
         response = {
@@ -313,12 +344,15 @@ def experiment_planning_12(request):
 
     context = {
         "user": request.user,
+        "factors": request.factors,
+        "experiment_planning": request.experiment_planning,
     }
     return render(request, "experiment_planning/12.html", context)
 
 
 @login_required
 @check_variant_number
+@get_experiment_data
 def experiment_planning_13(request):
     if request.method == "POST":
         response = {
@@ -328,12 +362,15 @@ def experiment_planning_13(request):
 
     context = {
         "user": request.user,
+        "factors": request.factors,
+        "experiment_planning": request.experiment_planning,
     }
     return render(request, "experiment_planning/13.html", context)
 
 
 @login_required
 @check_variant_number
+@get_experiment_data
 def experiment_planning_14(request):
     if request.method == "POST":
         response = {
@@ -343,12 +380,15 @@ def experiment_planning_14(request):
 
     context = {
         "user": request.user,
+        "factors": request.factors,
+        "experiment_planning": request.experiment_planning,
     }
     return render(request, "experiment_planning/14.html", context)
 
 
 @login_required
 @check_variant_number
+@get_experiment_data
 def experiment_planning_15(request):
     if request.method == "POST":
         response = {
@@ -358,12 +398,15 @@ def experiment_planning_15(request):
 
     context = {
         "user": request.user,
+        "factors": request.factors,
+        "experiment_planning": request.experiment_planning,
     }
     return render(request, "experiment_planning/15.html", context)
 
 
 @login_required
 @check_variant_number
+@get_experiment_data
 def experiment_planning_16(request):
     if request.method == "POST":
         response = {
@@ -373,12 +416,15 @@ def experiment_planning_16(request):
 
     context = {
         "user": request.user,
+        "factors": request.factors,
+        "experiment_planning": request.experiment_planning,
     }
     return render(request, "experiment_planning/16.html", context)
 
 
 @login_required
 @check_variant_number
+@get_experiment_data
 def experiment_planning_17(request):
     if request.method == "POST":
         response = {
@@ -388,5 +434,7 @@ def experiment_planning_17(request):
 
     context = {
         "user": request.user,
+        "factors": request.factors,
+        "experiment_planning": request.experiment_planning,
     }
     return render(request, "experiment_planning/17.html", context)
