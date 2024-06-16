@@ -61,10 +61,10 @@ def experiment_planning_2(request):
         true_positive_levels = [central_value + delta for central_value, delta in zip(true_central_values, true_deltas)]
         true_negative_levels = [central_value - delta for central_value, delta in zip(true_central_values, true_deltas)]
 
-        central_values = [Decimal(val) if val else None for val in request.POST.getlist("central")]
-        variation_intervals = [Decimal(val) if val else None for val in request.POST.getlist("variation_interval")]
-        positive_levels = [Decimal(val) if val else None for val in request.POST.getlist("positive_level")]
-        negative_levels = [Decimal(val) if val else None for val in request.POST.getlist("negative_level")]
+        central_values = [float(val) if val else None for val in request.POST.getlist("central")]
+        variation_intervals = [float(val) if val else None for val in request.POST.getlist("variation_interval")]
+        positive_levels = [float(val) if val else None for val in request.POST.getlist("positive_level")]
+        negative_levels = [float(val) if val else None for val in request.POST.getlist("negative_level")]
 
         response = {
             "central": [val == ref for val, ref in zip(central_values, true_central_values)],
