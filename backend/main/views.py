@@ -7,7 +7,7 @@ from django.contrib.auth.decorators import login_required
 from main.decorators import check_variant_number, get_experiment_data
 from main.models import ExperimentPlannings
 from main.services import is_model_appropriate, make_experiments_results_matrix, make_initial_results_matrix, \
-    make_calculations, lists_to_dict, dict_to_lists, get_grubbs_criterion, get_fisher, get_grubbs_matrix
+    make_calculations, lists_to_dict, dict_to_lists, get_grubbs_criterion, get_fisher, get_grubbs_matrix, get_student
 
 
 def home(request):
@@ -452,9 +452,17 @@ def experiment_planning_11(request):
 @check_variant_number
 @get_experiment_data
 def experiment_planning_12(request):
-    if request.method == "POST":
-        response = {
+    prefix = "stage12_"
 
+    if request.method == "POST":
+        given_css = request.POST.get(prefix + "coefficient_stat_significance")
+        response = {
+            prefix + "coefficient_stat_significance":
+                float(given_css) == get_student(
+                    m=request.experiment_planning.m,
+                    N=8,
+                    alpha=request.experiment_planning.alpha,
+                ) if given_css else False,
         }
         return JsonResponse(response)
 
@@ -462,6 +470,9 @@ def experiment_planning_12(request):
         "user": request.user,
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
+        "m": request.experiment_planning.m,
+        "alpha": request.experiment_planning.alpha,
+        "N": 8,
     }
     return render(request, "experiment_planning/12.html", context)
 

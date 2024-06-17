@@ -6,19 +6,30 @@
   <main class="flex items-center justify-center w-screen mt-10 px-40">
     <div class="flex flex-col bg-white w-full h-[33rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-5 relative">
       {% include 'experiment_planning/info_button.html' %}
-      <h1 class="flex justify-center font-semibold text-3xl text-center">Этап 12. Статистическая значимость коэффициентов (Табличный критерий) </h1>
+      <h1 class="flex justify-center font-semibold text-3xl text-center">Этап 12. Статистическая значимость коэффициентов (табличный критерий) </h1>
       <hr class="mt-4 border-[1.5px] border-cell2">
+      <form id="experimentForm" action="{% url 'experiment_planning_12' %}" method="post">
+          {% csrf_token %}
       <div class="flex justify-center items-end mt-20 relative">
         <div class="grid font-semibold justify-center text-center gap-y-5 text-lg">
           <label>Введите Tt</label>
-          <label>m = 4, alpha = 0.05, N = 8</label>
-          <input class="input2 w-auto" type="text">
+          <label>m = {{ m }}, alpha = {{ alpha }}, N = {{ N }}</label>
+          <input class="input2 w-auto" type="number" step="any" name="stage12_coefficient_stat_significance"
+                 data-save-group="stage12_coefficient_stat_significance">
         </div>
       </div>
       <div class="flex items-center justify-center absolute bottom-5 w-full">
         <button
           class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
       </div>
+      </form>
+      {% load static %}
+      <script src="{% static 'app/js/form_saver.js' %}"></script>
+      <script src="{% static 'app/js/form_validation.js' %}"></script>
+      <script>
+          var fieldsToCheck = ['stage12_coefficient_stat_significance'];
+          setupFormValidation(fieldsToCheck, 'experimentForm');
+      </script>
       <div class="grid absolute bottom-5 right-8 gap-y-5">
         <button id=""
           class="bg-button rounded-lg text-white px-8 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Значения коэффициентов</button>
@@ -31,6 +42,6 @@
     <a href="{% url 'experiment_planning_13' %}"
       class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Далее</a>
   </div>
-  {% include 'menu.html' %}
+  {% include 'sidebar.html' %}
 </body>
 </html>

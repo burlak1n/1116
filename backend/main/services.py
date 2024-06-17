@@ -146,3 +146,11 @@ def get_fisher(row, col, alpha):
             (0, 0): 0,
         })
     return table.get((row, col))
+
+
+def get_student(m, N, alpha):
+    f_sy2 = (m - 1) * N
+    table = {
+        (24, 0.05): 2.0639,
+    }
+    return table.get((f_sy2, alpha))
