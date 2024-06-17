@@ -324,6 +324,7 @@ def experiment_planning_8(request):
         "user": request.user,
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
+        "grubbs_matrix": get_grubbs_matrix(),  # TODO: temp
     }
     return render(request, "experiment_planning/8.html", context)
 
