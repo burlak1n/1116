@@ -52,7 +52,7 @@ def make_experiments_results_matrix(
     return result_matrix
 
 
-def calculate_stage5(N, m, matrix):
+def make_calculations(N, m, matrix):
     s2_vals = []
     avg_vals = []
     y_vals: list[list[float]] = []
@@ -82,9 +82,21 @@ def calculate_stage5(N, m, matrix):
     a_r_vals = []
     for r in range(len(x_r_vals)):
         a_r_vals.append(sum(x_r * avg for x_r, avg in zip(x_r_vals[r], avg_vals)) / N)
-    # print("Коэффициенты модели:", *[round(a_r, 3) for a_r in a_r_vals])
 
-    return result, round(fisher, 3), [round(a_r, 3) for a_r in a_r_vals]  # TODO: return dict
+    s2_y = sum(s2_vals) / N
+    s2_a = s2_y / (m * N)
+    tp_vals = [abs(a_r) / s2_a ** 0.5 for a_r in a_r_vals]
+
+    response = {
+        "calculated_lists_matrix": result,
+        "fisher": round(fisher, 3),
+        "model_coefficients": [round(a_r, 3) for a_r in a_r_vals],
+        "s2_y": round(s2_y, 3),
+        "s2_a": round(s2_a, 3),
+        "t_criterion": [round(tp, 3) for tp in tp_vals],
+    }
+
+    return response
 
 
 def lists_to_dict(lists: list[list], columns: list[str]) -> dict[str, list]:
