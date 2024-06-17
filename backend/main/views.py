@@ -481,9 +481,32 @@ def experiment_planning_12(request):
 @check_variant_number
 @get_experiment_data
 def experiment_planning_13(request):
-    if request.method == "POST":
-        response = {
+    prefix = "stage13_"
+    true_exp_results = make_experiments_results_matrix({}, {}, prefix=prefix)
+    true_exp_results_lists = dict_to_lists(true_exp_results, 8)
+    calculations = make_calculations(N=8, m=request.experiment_planning.m, matrix=true_exp_results_lists)
+    student_coef = get_student(
+        m=request.experiment_planning.m,
+        N=8,
+        alpha=request.experiment_planning.alpha,
+    )
 
+    if request.method == "POST":
+        true_significance = set()
+        for t in calculations["t_criterion"]:
+            if t > student_coef:
+                true_significance.add(t)
+
+        given_significance = [float(el) for el in request.POST.getlist(prefix + "significance")]
+        significance_mapping = [None for _ in range(len(true_significance))]
+        for i, s in enumerate(given_significance):
+            if s in true_significance:
+                significance_mapping[calculations["t_criterion"].index(s)] = s
+
+        response = {
+            prefix + "significance": [
+                el in true_significance for el in significance_mapping
+            ]
         }
         return JsonResponse(response)
 
@@ -491,6 +514,12 @@ def experiment_planning_13(request):
         "user": request.user,
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
+        "coefficients_and_t": list(zip(
+            ["a0", "a1", "a2", "a3", "a12"],
+            calculations["model_coefficients"],
+            calculations["t_criterion"],
+        )),
+        "student_coef": student_coef,
     }
     return render(request, "experiment_planning/13.html", context)
 
