@@ -69,7 +69,9 @@ def calculate_stage5(N, m, matrix):
         avg_vals.append(avg)
         y_vals.append(vals)
 
-    return result
+    fisher = max(s2_vals) / min(s2_vals)
+
+    return result, round(fisher, 3)
 
 
 def lists_to_dict(lists: list[list], columns: list[str]) -> dict[str, list]:
