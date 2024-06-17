@@ -8,36 +8,25 @@
       {% include 'experiment_planning/info_button.html' %}
       <h1 class="flex justify-center font-semibold text-3xl text-center">Этап 10. Определение коэффициентов модели</h1>
       <hr class="mt-4 border-[1.5px] border-cell2">
+      <form id="experimentForm" action="{% url 'experiment_planning_10' %}" method="post">
+          {% csrf_token %}
       <div class="px-40">
         <div class="flex justify-center gap-x-20">
           <div class="grid items-center justify-center">
             <span class="text-center my-6 font-medium">Укажите коэффициенты модели<br> Значения округлите до 3-х знаков после запятой</span>
             <table class="flex justify-center">
-              <tbody>
+              <thead>
                 <tr>
                   <td class="cellHeader" colspan="2">Коэффициенты</td>
                 </tr>
+              {% for coef in coefficients %}
                 <tr>
-                  <td class="cellInactive px-5">a0</td>
-                  <td class="borderCell"><input class="pl-2 w-full" type="number" name="" id=""></td>
+                  <td class="cellInactive px-5">{{ coef }}</td>
+                  <td class="borderCell"><input class="pl-2 w-full" type="number" step="any" name="stage10_model_coefficients"
+                  data-save-group="stage10_model_coefficients"></td>
                 </tr>
-                <tr>
-                  <td class="cellInactive px-5">a1</td>
-                  <td class="borderCell"><input class="pl-2 w-full" type="number" name="" id=""></td>
-                </tr>
-                <tr>
-                  <td class="cellInactive px-5">a2</td>
-                  <td class="borderCell"><input class="pl-2 w-full" type="number" name="" id=""></td>
-                </tr>
-                <tr>
-                  <td class="cellInactive px-5">a3</td>
-                  <td class="borderCell"><input class="pl-2 w-full" type="number" name="" id=""></td>
-                </tr>
-                <tr>
-                  <td class="cellInactive px-5">a12</td>
-                  <td class="borderCell"><input class="pl-2 w-full" type="number" name="" id=""></td>
-                </tr>
-              </tbody>
+              {% endfor %}
+              </thead>
             </table>
           </div>
         </div>
@@ -50,6 +39,14 @@
         <button id=""
           class="bg-button rounded-lg text-white px-8 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Предыдущие данные</button>
       </div>
+      </form>
+      {% load static %}
+      <script src="{% static 'app/js/form_saver.js' %}"></script>
+      <script src="{% static 'app/js/table_form_validation.js' %}"></script>
+      <script>
+          var fieldsToCheck = ['stage10_model_coefficients'];
+          setupFormValidation(fieldsToCheck, 'experimentForm');
+      </script>
     </div>
   </main>
   <div class="flex items-center justify-between w-screen mt-10 px-40">

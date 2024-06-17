@@ -71,7 +71,20 @@ def calculate_stage5(N, m, matrix):
 
     fisher = max(s2_vals) / min(s2_vals)
 
-    return result, round(fisher, 3)
+    x_r_vals: list[list[int]] = [  # TODO: get from stage4
+        [1, 1, 1, 1, 1, 1, 1, 1],  # x0_r
+        [-1, -1, -1, -1, 1, 1, 1, 1],  # x1_r
+        [-1, -1, 1, 1, -1, -1, 1, 1],  # x2_r
+        [-1, 1, -1, 1, -1, 1, -1, 1],  # x3_r
+        [1, 1, -1, -1, -1, -1, 1, 1],  # x1x2_r
+    ]
+
+    a_r_vals = []
+    for r in range(len(x_r_vals)):
+        a_r_vals.append(sum(x_r * avg for x_r, avg in zip(x_r_vals[r], avg_vals)) / N)
+    # print("Коэффициенты модели:", *[round(a_r, 3) for a_r in a_r_vals])
+
+    return result, round(fisher, 3), [round(a_r, 3) for a_r in a_r_vals]  # TODO: return dict
 
 
 def lists_to_dict(lists: list[list], columns: list[str]) -> dict[str, list]:
