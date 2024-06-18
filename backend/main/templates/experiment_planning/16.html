@@ -12,7 +12,7 @@
       {% csrf_token %}
       <div class="flex justify-center gap-x-20 px-40 mt-4">
         <div class="grid items-center justify-center">
-          <span class="text-center text-sm">Введите расчётные значения</span>
+          <span class="text-center font-medium text-sm">Введите расчётные значения</span>
           <table class="flex justify-center mt-4">
             <tbody>
               <tr>
@@ -37,10 +37,6 @@
         <button
           class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
       </div>
-      <div class="flex absolute bottom-5 right-8">
-        <button id=""
-          class="bg-button rounded-lg text-white px-8 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Предыдущие данные</button>
-      </div>
       </form>
       {% load static %}
       <script src="{% static 'app/js/form_saver.js' %}"></script>
@@ -49,6 +45,10 @@
           var fieldsToCheck = ['stage16_y_triangle', 'stage16_s2_ad'];
           setupFormValidation(fieldsToCheck, 'experimentForm');
       </script>
+      <div class="flex absolute bottom-5 right-8">
+        <button id=""
+          class="bg-button rounded-lg text-white px-8 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Предыдущие данные</button>
+      </div>
     </div>
   </main>
   <div class="flex items-center justify-between w-screen mt-10 px-40">

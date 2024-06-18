@@ -340,6 +340,8 @@ def experiment_planning_8(request):
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
         "grubbs_matrix": get_grubbs_matrix(),  # TODO: temp
+        "m": request.experiment_planning.m,
+        "alpha": request.experiment_planning.alpha,
     }
     return render(request, "experiment_planning/8.html", context)
 
@@ -646,9 +648,22 @@ def experiment_planning_16(request):
 @check_variant_number
 @get_experiment_data
 def experiment_planning_17(request):
-    if request.method == "POST":
-        response = {
+    prefix = "stage17_"
+    true_exp_results = make_experiments_results_matrix({}, {}, prefix=prefix)
+    true_exp_results_lists = dict_to_lists(true_exp_results, 8)
+    calculations = make_calculations(N=8, m=request.experiment_planning.m, matrix=true_exp_results_lists)
 
+    if request.method == "POST":
+
+        given_f_calc = request.POST.get(prefix + "f_calc")
+        given_f_table = request.POST.get(prefix + "f_table")
+        true_f_table = get_fisher(3, 24, request.experiment_planning.alpha)
+        is_adequate_answer = "yes" if calculations["f_calc"] <= true_f_table else "no"
+
+        response = {
+            prefix + "f_calc": calculations["f_calc"] == float(given_f_calc) if given_f_calc else False,
+            prefix + "f_table": true_f_table == float(given_f_table) if given_f_table else False,
+            prefix + "is_adequate": request.POST.get(prefix + "is_adequate") == is_adequate_answer,
         }
         return JsonResponse(response)
 
@@ -656,5 +671,10 @@ def experiment_planning_17(request):
         "user": request.user,
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
+        "m": request.experiment_planning.m,
+        "alpha": request.experiment_planning.alpha,
+        "N": 8,
+        "s2_y": calculations["s2_y"],
+        "s2_ad": calculations["s2_ad"],
     }
     return render(request, "experiment_planning/17.html", context)

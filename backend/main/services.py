@@ -147,7 +147,7 @@ def make_calculations(N, m, matrix):
         "t_criterion": [round(tp, 3) for tp in tp_vals],
         "y_triangle": [round(y_triangle, 3) for y_triangle in y_triangle_vals],
         "s2_ad": round(s2_ad, 3),
-        "f_criterion_finish": round(f_criterion, 3),
+        "f_calc": round(f_criterion, 3),
     }
 
     return response
@@ -190,15 +190,16 @@ def get_grubbs_criterion(m, alpha):
 
 
 def get_fisher(row, col, alpha):
-    table = {}
+    table = None
     if alpha == 0.05:
-        table.update({
+        table = {
             (3, 3): 9.28,
-        })
+            (3, 24): 8.64,
+        }
     elif alpha == 0.1:
-        table.update({
+        table = {
             (0, 0): 0,
-        })
+        }
     return table.get((row, col))
 
 

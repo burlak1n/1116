@@ -8,9 +8,11 @@
       {% include 'experiment_planning/info_button.html' %}
       <h1 class="flex justify-center font-semibold text-3xl">Этап 17. Проверка адекватности модели</h1>
       <hr class="mt-4 border-[1.5px] border-cell2">
+      <form id="experimentForm" action="{% url 'experiment_planning_17' %}" method="post">
+      {% csrf_token %}
       <div class="grid justify-center items-center gap-y-8 px-40">
-        <span class="text-center text-sm mt-4">Введите расчётные значения. <br> Разделитель: точка.</span>
-        <span class="text-center text-sm">M = 4, alpha = 0.05, N = 8</span>
+        <span class="text-center font-medium text-sm mt-4">Введите расчётные значения</span>
+        <span class="text-center font-medium text-sm">m = {{ m }}, alpha = {{ alpha }}, N = {{ N }}</span>
         <table>
           <tbody>
             <tr>
@@ -20,20 +22,22 @@
               <td class="cellHeader px-4 py-2">Fтабл</td>
             </tr>
             <tr>
-              <td class="cellInactive px-4">1.094</td>
-              <td class="cellInactive px-4">984.014</td>
-              <td class="borderCell w-24"><input class="pl-2 w-full" type="number" name="" id=""></td>
-              <td class="borderCell w-24"><input class="pl-2 w-full" type="number" name="" id=""></td>
+              <td class="cellInactive px-4">{{ s2_y }}</td>
+              <td class="cellInactive px-4">{{ s2_ad }}</td>
+              <td class="borderCell w-24"><input class="pl-2 w-full" type="number" step="any"
+                                                 name="stage17_f_calc" data-save-group="stage17_f_calc"></td>
+              <td class="borderCell w-24"><input class="pl-2 w-full" type="number" step="any"
+                                                 name="stage17_f_table" data-save-group="stage17_f_table"></td>
             </tr>
           </tbody>
         </table>
         <span class="text-center mt-2 font-medium">Модель адекватна?</span>
         <div class="flex justify-center gap-x-10">
           <div class="flex gap-x-1">
-            <input type="radio" name="model" id="yes"><label for="yes">Да</label>
+            <input type="radio" name="stage17_is_adequate" id="yes" value="yes" data-save-group="stage17_yes"><label for="yes">Да</label>
           </div>
           <div class="flex gap-x-1">
-            <input type="radio" name="model" id="no"><label for="no">Нет</label>
+            <input type="radio" name="stage17_is_adequate" id="no" value="no" data-save-group="stage17_no"><label for="no">Нет</label>
           </div>
         </div>
       </div>
@@ -42,6 +46,14 @@
         <button
           class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
       </div>
+      </form>
+      {% load static %}
+      <script src="{% static 'app/js/form_saver.js' %}"></script>
+      <script src="{% static 'app/js/form_validation.js' %}"></script>
+      <script>
+          var fieldsToCheck = ['stage17_f_calc', 'stage17_f_table', 'stage17_is_adequate'];
+          setupFormValidation(fieldsToCheck, 'experimentForm');
+      </script>
       <div class="grid absolute bottom-5 left-8 gap-y-3">
         <button id=""
           class="bg-button rounded-lg text-white px-4 tracking-tight leading-5 py-2 shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Табличное распределение Фишера <br> для alpha = 0.05</button>
