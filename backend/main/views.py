@@ -122,6 +122,8 @@ def experiment_planning_3(request):
 def experiment_planning_4(request):
     prefix = "stage4_"
     initial_results_matrix = make_initial_results_matrix()
+    planning_matrix_columns = ["x0", "x1", "x2", "x3", "x1x2", "x1x3", "x2x3", "x1x2x3"]
+    experiment_results_columns = ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"]
 
     if request.method == "POST":
         values = [-1, 1]
@@ -148,45 +150,19 @@ def experiment_planning_4(request):
 
         true_experiments_results_matrix = make_experiments_results_matrix(initial_results_matrix, model_matrix,
                                                                           prefix=prefix)
-
+        true_lists = [true_x0, true_x1, true_x2, true_x3, true_x1x2, true_x1x3, true_x2x3, true_x1x2x3]
         response = {
-            prefix + "x0": [float(val) == ref if val else ref is None for val, ref in
-                            zip(request.POST.getlist(prefix + "x0"), true_x0)],
-            prefix + "x1": [float(val) == ref if val else ref is None for val, ref in
-                            zip(request.POST.getlist(prefix + "x1"), true_x1)],
-            prefix + "x2": [float(val) == ref if val else ref is None for val, ref in
-                            zip(request.POST.getlist(prefix + "x2"), true_x2)],
-            prefix + "x3": [float(val) == ref if val else ref is None for val, ref in
-                            zip(request.POST.getlist(prefix + "x3"), true_x3)],
-            prefix + "x1x2": [float(val) == ref if val else ref is None for val, ref in
-                              zip(request.POST.getlist(prefix + "x1x2"), true_x1x2)],
-            prefix + "x1x3": [float(val) == ref if val else ref is None for val, ref in
-                              zip(request.POST.getlist(prefix + "x1x3"), true_x1x3)],
-            prefix + "x2x3": [float(val) == ref if val else ref is None for val, ref in
-                              zip(request.POST.getlist(prefix + "x2x3"), true_x2x3)],
-            prefix + "x1x2x3": [float(val) == ref if val else ref is None for val, ref in
-                                zip(request.POST.getlist(prefix + "x1x2x3"), true_x1x2x3)],
-            prefix + "y1": [float(val) == ref if val else ref is None for val, ref in
-                            zip(request.POST.getlist(prefix + "y1"), true_experiments_results_matrix[prefix + "y1"])],
-            prefix + "y2": [float(val) == ref if val else ref is None for val, ref in
-                            zip(request.POST.getlist(prefix + "y2"), true_experiments_results_matrix[prefix + "y2"])],
-            prefix + "y3": [float(val) == ref if val else ref is None for val, ref in
-                            zip(request.POST.getlist(prefix + "y3"), true_experiments_results_matrix[prefix + "y3"])],
-            prefix + "y4": [float(val) == ref if val else ref is None for val, ref in
-                            zip(request.POST.getlist(prefix + "y4"), true_experiments_results_matrix[prefix + "y4"])],
-            prefix + "y5": [float(val) == ref if val else ref is None for val, ref in
-                            zip(request.POST.getlist(prefix + "y5"), true_experiments_results_matrix[prefix + "y5"])],
-            prefix + "y6": [float(val) == ref if val else ref is None for val, ref in
-                            zip(request.POST.getlist(prefix + "y6"), true_experiments_results_matrix[prefix + "y6"])],
-            prefix + "y7": [float(val) == ref if val else ref is None for val, ref in
-                            zip(request.POST.getlist(prefix + "y7"), true_experiments_results_matrix[prefix + "y7"])],
-            prefix + "y8": [float(val) == ref if val else ref is None for val, ref in
-                            zip(request.POST.getlist(prefix + "y8"), true_experiments_results_matrix[prefix + "y8"])],
+            prefix + col: [float(val) == ref if val else ref is None for val, ref in
+                           zip(request.POST.getlist(prefix + col), true_lst)]
+            for col, true_lst in zip(planning_matrix_columns, true_lists)
         }
+        response.update({
+            prefix + col: [float(val) == ref if val else ref is None for val, ref in
+                           zip(request.POST.getlist(prefix + col), true_experiments_results_matrix[prefix + col])]
+            for col in experiment_results_columns
+        })
         return JsonResponse(response)
 
-    planning_matrix_columns = ["x0", "x1", "x2", "x3", "x1x2", "x1x3", "x2x3", "x1x2x3"]
-    experiment_results_columns = ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"]
     context = {
         "user": request.user,
         "factors": request.factors,
@@ -654,7 +630,6 @@ def experiment_planning_17(request):
     calculations = make_calculations(N=8, m=request.experiment_planning.m, matrix=true_exp_results_lists)
 
     if request.method == "POST":
-
         given_f_calc = request.POST.get(prefix + "f_calc")
         given_f_table = request.POST.get(prefix + "f_table")
         true_f_table = get_fisher(3, 24, request.experiment_planning.alpha)
