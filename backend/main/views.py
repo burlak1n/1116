@@ -614,9 +614,23 @@ def experiment_planning_15(request):
 @check_variant_number
 @get_experiment_data
 def experiment_planning_16(request):
+    prefix = "stage16_"
+    true_exp_results = make_experiments_results_matrix({}, {}, prefix=prefix)
+    true_exp_results_lists = dict_to_lists(true_exp_results, 8)
+    calculations = make_calculations(N=8, m=request.experiment_planning.m, matrix=true_exp_results_lists)
+
     if request.method == "POST":
         response = {
-
+            prefix + "y_triangle": [float(val) == ref if val != "" else ref is None for val, ref in
+                                    zip(
+                                        request.POST.getlist(prefix + "y_triangle"),
+                                        calculations["y_triangle"]
+                                    )],
+            prefix + "s2_ad": [float(val) == ref if val != "" else ref is None for val, ref in
+                               zip(
+                                   request.POST.getlist(prefix + "s2_ad"),
+                                   [calculations["s2_ad"]]
+                               )],
         }
         return JsonResponse(response)
 

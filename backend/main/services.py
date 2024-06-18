@@ -120,6 +120,24 @@ def make_calculations(N, m, matrix):
     s2_a = s2_y / (m * N)
     tp_vals = [abs(a_r) / s2_a ** 0.5 for a_r in a_r_vals]
 
+    y_triangle_vals = []
+    for i in range(len(x_r_vals[0])):
+        y_triangle = (
+                a_r_vals[0] +
+                a_r_vals[1] * x_r_vals[1][i] +
+                a_r_vals[2] * x_r_vals[2][i] +
+                a_r_vals[3] * x_r_vals[3][i] +
+                a_r_vals[4] * x_r_vals[4][i]
+        )
+        y_triangle_vals.append(y_triangle)
+    # print("y^:", *[round(y_triangle, 3) for y_triangle in y_triangle_vals])
+
+    s2_ad = sum((y_triangle - avg) ** 2 for y_triangle, avg in zip(y_triangle_vals, avg_vals)) / (
+                N - 5)  # 5 - кол-во значимых коэф
+    # print("S2_ад:", round(s2_ad, 3))
+
+    f_criterion = s2_ad / s2_y
+
     response = {
         "calculated_lists_matrix": result,
         "fisher": round(fisher, 3),
@@ -127,6 +145,9 @@ def make_calculations(N, m, matrix):
         "s2_y": round(s2_y, 3),
         "s2_a": round(s2_a, 3),
         "t_criterion": [round(tp, 3) for tp in tp_vals],
+        "y_triangle": [round(y_triangle, 3) for y_triangle in y_triangle_vals],
+        "s2_ad": round(s2_ad, 3),
+        "f_criterion_finish": round(f_criterion, 3),
     }
 
     return response

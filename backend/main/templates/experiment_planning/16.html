@@ -8,40 +8,27 @@
       {% include 'experiment_planning/info_button.html' %}
       <h1 class="flex justify-center font-semibold text-3xl text-center">Этап 16. Дисперсия адекватности</h1>
       <hr class="mt-4 border-[1.5px] border-cell2">
+      <form id="experimentForm" action="{% url 'experiment_planning_16' %}" method="post">
+      {% csrf_token %}
       <div class="flex justify-center gap-x-20 px-40 mt-4">
         <div class="grid items-center justify-center">
-          <span class="text-center text-sm">Введите расчётные значения. <br> Разделитель: точка. <br> Знак умножения и пробелы не ставятся</span>
+          <span class="text-center text-sm">Введите расчётные значения</span>
           <table class="flex justify-center mt-4">
             <tbody>
               <tr>
                 <td class="cellHeader w-20">Y^</td>
                 <td class="cellHeader w-28">S2ад</td>
               </tr>
+              {% for i in '01234567'|make_list %}
               <tr>
-                <td class="borderCell"><input class="pl-2 w-full" type="number" name="" id=""></td>
-                <td class="borderCell" rowspan="8"><input class="pl-2 w-full h-56" type="number" name="" id=""></td>
+                <td class="borderCell"><input class="pl-2 w-full" type="number" step="any"
+                                              name="stage16_y_triangle" data-save-group="stage16_y_triangle"></td>
+                {% if i == '0' %}
+                <td class="borderCell" rowspan="8"><input class="pl-2 w-full h-56" type="number" step="any"
+                                              name="stage16_s2_ad" data-save-group="stage16_s2_ad"></td>
+                {% endif %}
               </tr>
-              <tr>
-                <td class="borderCell"><input class="pl-2 w-full" type="number" name="" id=""></td>
-              </tr>
-              <tr>
-                <td class="borderCell"><input class="pl-2 w-full" type="number" name="" id=""></td>
-              </tr>
-              <tr>
-                <td class="borderCell"><input class="pl-2 w-full" type="number" name="" id=""></td>
-              </tr>
-              <tr>
-                <td class="borderCell"><input class="pl-2 w-full" type="number" name="" id=""></td>
-              </tr>
-              <tr>
-                <td class="borderCell"><input class="pl-2 w-full" type="number" name="" id=""></td>
-              </tr>
-              <tr>
-                <td class="borderCell"><input class="pl-2 w-full" type="number" name="" id=""></td>
-              </tr>
-              <tr>
-                <td class="borderCell"><input class="pl-2 w-full" type="number" name="" id=""></td>
-              </tr>
+              {% endfor %}
             </tbody>
           </table>
         </div>
@@ -54,6 +41,14 @@
         <button id=""
           class="bg-button rounded-lg text-white px-8 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Предыдущие данные</button>
       </div>
+      </form>
+      {% load static %}
+      <script src="{% static 'app/js/form_saver.js' %}"></script>
+      <script src="{% static 'app/js/table_form_validation.js' %}"></script>
+      <script>
+          var fieldsToCheck = ['stage16_y_triangle', 'stage16_s2_ad'];
+          setupFormValidation(fieldsToCheck, 'experimentForm');
+      </script>
     </div>
   </main>
   <div class="flex items-center justify-between w-screen mt-10 px-40">
