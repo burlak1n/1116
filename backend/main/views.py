@@ -572,9 +572,28 @@ def experiment_planning_14(request):
 @check_variant_number
 @get_experiment_data
 def experiment_planning_15(request):
+    prefix = "stage15_"
+    specified_model = "65.556-1.869x1+1.081x2+17.806x3-14.194x1x2"
+    true_factors = request.factors.exclude(delta_value=0)
+
+    central_values = [factor.factor_value for factor in true_factors]
+    deltas = [factor.delta_value for factor in true_factors]
+    positive_levels = [central_value + delta for central_value, delta in zip(central_values, deltas)]
+    negative_levels = [central_value - delta for central_value, delta in zip(central_values, deltas)]
+
+    true_specified_model_with_initial_factors = (
+        "65.556-1.869(X1-0.5)/0.5+1.081(X2-6.0)/1.0+17.806(X3-10.0)/2.0-14.194(X1-0.5)/0.5(X2-6.0)/1.0"
+    )
+    given_specified_model_with_initial_factors = request.POST.get(prefix + "specified_model_with_initial_factors")
+    if given_specified_model_with_initial_factors:
+        given_specified_model_with_initial_factors = (given_specified_model_with_initial_factors.
+                                                      replace(" ", "").
+                                                      replace(",", ".")
+                                                      )
     if request.method == "POST":
         response = {
-
+            prefix + "specified_model_with_initial_factors":
+                given_specified_model_with_initial_factors == true_specified_model_with_initial_factors,
         }
         return JsonResponse(response)
 
@@ -582,6 +601,11 @@ def experiment_planning_15(request):
         "user": request.user,
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
+        "specified_model": specified_model,
+        "central_values": central_values,
+        "deltas": deltas,
+        "positive_levels": positive_levels,
+        "negative_levels": negative_levels,
     }
     return render(request, "experiment_planning/15.html", context)
 
