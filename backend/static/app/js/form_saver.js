@@ -10,6 +10,11 @@ document.addEventListener("DOMContentLoaded", function() {
         console.log("Input event detected. Saving form data...");
     });
 
+    form.addEventListener('change', function() {
+        saveFormData();
+        console.log("Change event detected. Saving form data...");
+    });
+
     function saveFormData() {
         const groups = {};
         document.querySelectorAll('[data-save-group]').forEach(input => {
@@ -17,7 +22,12 @@ document.addEventListener("DOMContentLoaded", function() {
             if (!groups[group]) {
                 groups[group] = [];
             }
-            groups[group].push(input.value);
+
+            if (input.type === 'checkbox' || input.type === 'radio') {
+                groups[group].push({ value: input.value, checked: input.checked });
+            } else {
+                groups[group].push(input.value);
+            }
         });
 
         Object.keys(groups).forEach(group => {
@@ -33,7 +43,11 @@ document.addEventListener("DOMContentLoaded", function() {
 
             inputs.forEach((input, index) => {
                 if (savedData[index]) {
-                    input.value = savedData[index];
+                    if (input.type === 'checkbox' || input.type === 'radio') {
+                        input.checked = savedData[index].checked;
+                    } else {
+                        input.value = savedData[index];
+                    }
                 }
             });
         });
