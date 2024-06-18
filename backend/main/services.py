@@ -1,7 +1,7 @@
 def is_model_appropriate(model: str, experiments_amt: int, degrees_of_freedom: int) -> bool:
     """Check whether user's given model is good or not."""
     true_summands_amt = experiments_amt - degrees_of_freedom
-    components = [m.strip() for m in model.split("+")]
+    components = split_model(model)
     if len(components) != true_summands_amt:
         return False
 
@@ -14,6 +14,39 @@ def is_model_appropriate(model: str, experiments_amt: int, degrees_of_freedom: i
             return False
 
     return True
+
+
+def get_specified_model(coefficients: dict[str, str], selected_model: str) -> list[str]:
+    """Get components with specified coefficients of selected model."""
+    components = split_model(selected_model)
+    true_components = []
+    for component in components:
+        const, var = split_component(component)
+        true_components.append(str(coefficients.get(const)) + var)
+
+    return true_components
+
+
+def split_component(component: str) -> tuple[str, str]:
+    """Split components like 'a1x1x2' into ('a1', 'x1x2')."""
+    component = component.replace(" ", "")
+    for idx, c in enumerate(component):
+        if c == "x":
+            return component[:idx], component[idx:]
+    return component, ""
+
+
+def split_model(model: str) -> list[str]:
+    """Split model string into list of components."""
+    model = model.replace(" ", "")
+    components = []
+    prev_idx = 0
+    for idx, el in enumerate(model):
+        if el == "+" or el == "-":
+            components.append(model[prev_idx:idx].strip("+"))
+            prev_idx = idx
+    components.append(model[prev_idx:].strip("+"))
+    return components
 
 
 def make_initial_results_matrix() -> dict[str, list]:  # TODO: generate this

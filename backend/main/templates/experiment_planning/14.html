@@ -8,40 +8,29 @@
       {% include 'experiment_planning/info_button.html' %}
       <h1 class="flex justify-center font-semibold text-3xl text-center">Этап 14. Уточнённая модель с закодированными факторами</h1>
       <hr class="mt-4 border-[1.5px] border-cell2">
+      <form id="experimentForm" action="{% url 'experiment_planning_14' %}" method="post">
+      {% csrf_token %}
       <div class="px-40">
         <div class="flex justify-center gap-x-20">
           <div class="grid items-center justify-center">
-            <span class="text-center text-lg font-semibold my-2">Заданая вами модель: <br> a0+alx1+a2x2+a3x3+a12x1x2</span>
-            <span class="text-center text-sm">Введите уточнённую модель с закодированными факторами. <br>Разделитель: точка. <br> Знак умножения и пробелы не ставятся</span>
-            <div class="flex flex-col justify-center items-center gap-x-10 gap-y-2 mt-2">
+            <span class="text-center text-lg font-semibold my-2">Заданная модель: <br> {{ selected_model }}</span>
+            <div class="flex flex-col justify-center items-center gap-x-10 gap-y-2 mt-1">
               <table class="flex justify-center">
                 <tbody>
                   <tr>
                     <td class="cellHeader" colspan="2">Коэффициенты</td>
                   </tr>
-                  <tr>
-                    <td class="cellInactive px-5">a0</td>
-                    <td class="cellInactive px-5">65.556</td>
-                  </tr>
-                  <tr>
-                    <td class="cellInactive px-5">a1</td>
-                    <td class="cellInactive px-5"></td>
-                  </tr>
-                  <tr>
-                    <td class="cellInactive px-5">a2</td>
-                    <td class="cellInactive px-5"></td>
-                  </tr>
-                  <tr>
-                    <td class="cellInactive px-5">a3</td>
-                    <td class="cellInactive px-5"></td>
-                  </tr>
-                  <tr>
-                    <td class="cellInactive px-5">a12</td>
-                    <td class="cellInactive px-5"></td>
-                  </tr>
+                  {% for coef_name, coef_value in coefficients %}
+                    <tr>
+                      <td class="cellInactive px-5">{{ coef_name }}</td>
+                      <td class="cellInactive px-5">{{ coef_value }}</td>
+                    </tr>
+                  {% endfor %}
                 </tbody>
               </table>
-              <input class="input2 w-96 text-center" type="text">
+              <span class="text-center font-medium mt-4">Введите уточнённую модель с закодированными факторами<br> Знаки умножения не нужны</span>
+              <input class="input2 w-120 text-center" type="text" placeholder="1000+100x1+150x2"
+                     name="stage14_specified_model" data-save-group="stage14_specified_model">
             </div>
           </div>
         </div>
@@ -50,6 +39,14 @@
         <button
           class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
       </div>
+      </form>
+      {% load static %}
+      <script src="{% static 'app/js/form_saver.js' %}"></script>
+      <script src="{% static 'app/js/form_validation.js' %}"></script>
+      <script>
+          var fieldsToCheck = ['stage14_specified_model'];
+          setupFormValidation(fieldsToCheck, 'experimentForm');
+      </script>
     </div>
   </main>
   <div class="flex items-center justify-between w-screen mt-10 px-40">
