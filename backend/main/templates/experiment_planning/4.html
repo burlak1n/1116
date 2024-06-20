@@ -11,7 +11,7 @@
       <form id="experimentForm" action="{% url 'experiment_planning_4' %}" method="post">
         {% csrf_token %}
       <div class="px-40 mt-2">
-        <span class="flex text-center text-lg font-semibold">Заданная вами модель: <br> a0+a1x1+a2x2+a3x3+a12x1x2</span>
+        <span class="flex text-center text-lg font-semibold">Заданная вами модель: <br> {{ selected_model }}</span>
         <div class="flex justify-center gap-x-20">
           <div class="grid items-center justify-center">
             <span class="text-center">Заполните только необходимые поля</span>
@@ -95,9 +95,7 @@
       <script src="{% static 'app/js/form_saver.js' %}"></script>
       <script src="{% static 'app/js/table_form_validation.js' %}"></script>
       <script>
-        var fieldsToCheck = ['stage4_x0', 'stage4_x1', 'stage4_x2', 'stage4_x3', 'stage4_x1x2', 'stage4_x1x3',
-        'stage4_x2x3', 'stage4_x1x2x3', "stage4_y1", "stage4_y2", "stage4_y3", "stage4_y4", "stage4_y5", "stage4_y6",
-        "stage4_y7", "stage4_y8"];
+        var fieldsToCheck = {{ cols_to_check|safe }};
         setupFormValidation(fieldsToCheck, 'experimentForm');
       </script>
     </div>

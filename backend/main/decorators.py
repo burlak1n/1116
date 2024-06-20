@@ -2,6 +2,7 @@ from django.shortcuts import redirect
 from functools import wraps
 
 from main.models import Factors, ExperimentPlannings
+from main.services import make_experiments_results_matrix, dict_to_lists, get_planning_matrix_dct, make_calculations
 
 
 def check_variant_number(view_func):
@@ -14,11 +15,39 @@ def check_variant_number(view_func):
     return _wrapped_view
 
 
-def get_experiment_data(view_func):
-    @wraps(view_func)
-    def _wrapped_view(request, *args, **kwargs):
-        variant_number = request.session.get("variant_number")
-        request.factors = Factors.objects.filter(experiment_planning=variant_number)
-        request.experiment_planning = ExperimentPlannings.objects.filter(pk=variant_number).first()
-        return view_func(request, *args, **kwargs)
-    return _wrapped_view
+def get_experiment_data(do_calculations=False, prefix=""):
+    def decorator(view_func):
+        @wraps(view_func)
+        def _wrapped_view(request, *args, **kwargs):
+            variant_number = request.session.get("variant_number")
+            request.factors = Factors.objects.filter(experiment_planning=variant_number)
+            request.experiment_planning = ExperimentPlannings.objects.filter(pk=variant_number).first()
+            request.factors_num = request.factors.exclude(delta_value=0).count()
+            request.experiment_results_columns = ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"]
+            if request.factors_num == 3:
+                request.planning_matrix_columns = ["x0", "x1", "x2", "x3", "x1x2", "x1x3", "x2x3", "x1x2x3"]
+            if request.factors_num == 4:
+                request.planning_matrix_columns = [
+                    "x0", "x1", "x2", "x3", "x4", "x1x2", "x1x3", "x1x4",
+                    "x2x3", "x2x4", "x1x2x3", "x1x2x4", "x2x3x4", "x1x2x3x4"
+                ]
+
+            if do_calculations:
+                true_exp_results = make_experiments_results_matrix({}, {}, prefix=prefix)
+                true_exp_results_lists = dict_to_lists(true_exp_results, 2**request.factors_num)
+                planning_matrix_dct = get_planning_matrix_dct(
+                    planning_matrix_columns=request.planning_matrix_columns,
+                    optional_component=request.session.get("selected_optional_model_component"),
+                    factors_num=request.factors_num,
+                )
+                request.calculations = make_calculations(
+                    m=request.experiment_planning.m,
+                    matrix=true_exp_results_lists,
+                    factors_num=request.factors_num,
+                    planning_matrix_dct=planning_matrix_dct,
+                )
+
+            return view_func(request, *args, **kwargs)
+        return _wrapped_view
+
+    return decorator

@@ -1,14 +1,14 @@
-import itertools
-
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 
 from main.decorators import check_variant_number, get_experiment_data
 from main.models import ExperimentPlannings
-from main.services import is_model_appropriate, make_experiments_results_matrix, make_initial_results_matrix, \
-    make_calculations, lists_to_dict, dict_to_lists, get_grubbs_criterion, get_fisher, get_grubbs_matrix, get_student, \
-    get_specified_model, split_model
+from main.services import (is_model_appropriate, make_experiments_results_matrix, make_initial_results_matrix,
+                           lists_to_dict, get_grubbs_criterion, get_fisher,
+                           get_grubbs_matrix, get_student,
+                           get_specified_model, split_model, split_component, get_selected_model,
+                           get_planning_matrix_dct, get_specified_model_with_initial_factors, partly_int_format)
 
 
 def home(request):
@@ -41,7 +41,7 @@ def user_profile(request):
 
 @login_required
 @check_variant_number
-@get_experiment_data
+@get_experiment_data()
 def experiment_planning_1(request):
     context = {
         "user": request.user,
@@ -53,7 +53,7 @@ def experiment_planning_1(request):
 
 @login_required
 @check_variant_number
-@get_experiment_data
+@get_experiment_data()
 def experiment_planning_2(request):
     if request.method == "POST":
         true_factors = request.factors.exclude(delta_value=0)
@@ -86,20 +86,22 @@ def experiment_planning_2(request):
 
 @login_required
 @check_variant_number
-@get_experiment_data
+@get_experiment_data()
 def experiment_planning_3(request):
     if request.method == "POST":
-        factors_num = request.factors.exclude(delta_value=0).count()
-        true_experiments_amt = 2 ** factors_num
+        true_experiments_amt = 2 ** request.factors_num
         true_m = request.experiment_planning.m
 
+        given_model = request.POST.get("model")
         is_model_good = is_model_appropriate(
-            model=request.POST.get("model"),
+            model=given_model,
             experiments_amt=true_experiments_amt,
             degrees_of_freedom=3
         )  # TODO: get degrees of freedom from db depending on variant?
         if is_model_good:
-            pass  # TODO: save to db or (better) define which option the user has selected
+            for component in split_model(given_model):
+                if component not in {"a0", "a1x1", "a2x2", "a3x3", "a4x4"}:
+                    request.session["selected_optional_model_component"] = split_component(component)[-1]
 
         response = {
             "experiments_amt": str(true_experiments_amt) == request.POST.get("experiments_amt"),
@@ -118,75 +120,60 @@ def experiment_planning_3(request):
 
 @login_required
 @check_variant_number
-@get_experiment_data
+@get_experiment_data()
 def experiment_planning_4(request):
     prefix = "stage4_"
     initial_results_matrix = make_initial_results_matrix()
-    planning_matrix_columns = ["x0", "x1", "x2", "x3", "x1x2", "x1x3", "x2x3", "x1x2x3"]
-    experiment_results_columns = ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"]
+    selected_model = get_selected_model(
+        optional_component=request.session["selected_optional_model_component"],
+        factors_num=request.factors_num,
+    )
 
     if request.method == "POST":
-        values = [-1, 1]
-        combinations = list(itertools.product(values, repeat=3))  # TODO: change 3 to variable?
-
-        true_x0 = [1 for _ in range(2 ** 3)]
-        true_x1 = [comb[0] for comb in combinations]
-        true_x2 = [comb[1] for comb in combinations]
-        true_x3 = [comb[2] for comb in combinations]
-        true_x1x2 = list(x1 * x2 for x1, x2 in zip(true_x1, true_x2))
-        true_x1x3 = [None for _ in range(2 ** 3)]
-        true_x2x3 = [None for _ in range(2 ** 3)]
-        true_x1x2x3 = [None for _ in range(2 ** 3)]
-        model_matrix = {
-            "true_x0": true_x0,
-            "true_x1": true_x1,
-            "true_x2": true_x2,
-            "true_x3": true_x3,
-            "true_x1x2": true_x1x2,
-            "true_x1x3": true_x1x3,
-            "true_x2x3": true_x2x3,
-            "true_x1x2x3": true_x1x2x3,
-        }
-
-        true_experiments_results_matrix = make_experiments_results_matrix(initial_results_matrix, model_matrix,
+        true_cols_dct = get_planning_matrix_dct(
+            request.planning_matrix_columns,
+            optional_component=request.session["selected_optional_model_component"],
+            factors_num=request.factors_num,
+        )
+        true_experiments_results_matrix = make_experiments_results_matrix(initial_results_matrix, model_matrix={},
                                                                           prefix=prefix)
-        true_lists = [true_x0, true_x1, true_x2, true_x3, true_x1x2, true_x1x3, true_x2x3, true_x1x2x3]
         response = {
             prefix + col: [float(val) == ref if val else ref is None for val, ref in
                            zip(request.POST.getlist(prefix + col), true_lst)]
-            for col, true_lst in zip(planning_matrix_columns, true_lists)
+            for col, true_lst in true_cols_dct.items()
         }
         response.update({
             prefix + col: [float(val) == ref if val else ref is None for val, ref in
                            zip(request.POST.getlist(prefix + col), true_experiments_results_matrix[prefix + col])]
-            for col in experiment_results_columns
+            for col in request.experiment_results_columns
         })
         return JsonResponse(response)
 
     context = {
         "user": request.user,
         "factors": request.factors,
+        "selected_model": selected_model,
         "experiment_planning": request.experiment_planning,
         "initial_results_matrix": initial_results_matrix,
-        "planning_matrix_columns": planning_matrix_columns,
-        "planning_matrix_columns_save_data": [prefix + col for col in planning_matrix_columns],
-        "experiment_results_columns": experiment_results_columns,
-        "experiment_results_columns_save_data": [prefix + col for col in experiment_results_columns],
+        "planning_matrix_columns": request.planning_matrix_columns,
+        "planning_matrix_columns_save_data": [prefix + col for col in request.planning_matrix_columns],
+        "experiment_results_columns": request.experiment_results_columns,
+        "experiment_results_columns_save_data": [prefix + col for col in request.experiment_results_columns],
+
+        "cols_to_check": [prefix + col for col in request.planning_matrix_columns] + [prefix + col for col in
+                                                                              request.experiment_results_columns]
     }
     return render(request, "experiment_planning/4.html", context)
 
 
 @login_required
 @check_variant_number
-@get_experiment_data
+@get_experiment_data(do_calculations=True, prefix="stage5_")
 def experiment_planning_5(request):
     prefix = "stage5_"
-    true_exp_results = make_experiments_results_matrix({}, {}, prefix=prefix)
 
     if request.method == "POST":
-        true_exp_results_lists = dict_to_lists(true_exp_results, 8)
-        calculations = make_calculations(N=8, m=request.experiment_planning.m, matrix=true_exp_results_lists)
-        true_calculated_values = lists_to_dict(calculations["calculated_lists_matrix"],
+        true_calculated_values = lists_to_dict(request.calculations["calculated_lists_matrix"],
                                                ["y_avg", "s2", "s", "u_min", "u_max"])
 
         response = {
@@ -209,7 +196,7 @@ def experiment_planning_5(request):
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
         "y_columns": ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"],
-        "experiments_result_matrix": true_exp_results,
+        "experiments_result_matrix": make_experiments_results_matrix({}, {}, prefix=prefix),
         "calculation_matrix_inactive_columns": [prefix + el for el in
                                                 ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"]],
         "calculation_matrix_columns": [prefix + el for el in ["y_avg", "s2", "s", "u_min", "u_max"]],
@@ -219,14 +206,12 @@ def experiment_planning_5(request):
 
 @login_required
 @check_variant_number
-@get_experiment_data
+@get_experiment_data(do_calculations=True, prefix="stage6_")
 def experiment_planning_6(request):
     prefix = "stage6_"
-    true_exp_results = make_experiments_results_matrix({}, {}, prefix=prefix)
-    true_exp_results_lists = dict_to_lists(true_exp_results, 8)
-    calculations = make_calculations(N=8, m=request.experiment_planning.m, matrix=true_exp_results_lists)
+
     calculated_values = lists_to_dict(
-        calculations["calculated_lists_matrix"],
+        request.calculations["calculated_lists_matrix"],
         [prefix + el for el in ["y_avg", "s2", "s", "u_min", "u_max"]]
     )
 
@@ -253,32 +238,30 @@ def experiment_planning_6(request):
 
 @login_required
 @check_variant_number
-@get_experiment_data
+@get_experiment_data(do_calculations=True, prefix="stage7_")
 def experiment_planning_7(request):
     prefix = "stage7_"
-    true_exp_results = make_experiments_results_matrix({}, {}, prefix=prefix)
-    true_exp_results_lists = dict_to_lists(true_exp_results, 8)
-    calculations = make_calculations(N=8, m=request.experiment_planning.m, matrix=true_exp_results_lists)
+
     calculated_values = lists_to_dict(
-        calculations["calculated_lists_matrix"],
+        request.calculations["calculated_lists_matrix"],
         [prefix + el for el in ["y_avg", "s2", "s", "u_min", "u_max"]]
     )
 
     if request.method == "POST":
         response = {  # TODO: for now
-            prefix + "y1": [True for _ in range(8)],
-            prefix + "y2": [True for _ in range(8)],
-            prefix + "y3": [True for _ in range(8)],
-            prefix + "y4": [True for _ in range(8)],
-            prefix + "y5": [True for _ in range(8)],
-            prefix + "y6": [True for _ in range(8)],
-            prefix + "y7": [True for _ in range(8)],
-            prefix + "y8": [True for _ in range(8)],
-            prefix + "y_avg": [True for _ in range(8)],
-            prefix + "s2": [True for _ in range(8)],
-            prefix + "s": [True for _ in range(8)],
-            prefix + "u_min": [True for _ in range(8)],
-            prefix + "u_max": [True for _ in range(8)],
+            prefix + "y1": [True for _ in range(2 ** request.factors_num)],
+            prefix + "y2": [True for _ in range(2 ** request.factors_num)],
+            prefix + "y3": [True for _ in range(2 ** request.factors_num)],
+            prefix + "y4": [True for _ in range(2 ** request.factors_num)],
+            prefix + "y5": [True for _ in range(2 ** request.factors_num)],
+            prefix + "y6": [True for _ in range(2 ** request.factors_num)],
+            prefix + "y7": [True for _ in range(2 ** request.factors_num)],
+            prefix + "y8": [True for _ in range(2 ** request.factors_num)],
+            prefix + "y_avg": [True for _ in range(2 ** request.factors_num)],
+            prefix + "s2": [True for _ in range(2 ** request.factors_num)],
+            prefix + "s": [True for _ in range(2 ** request.factors_num)],
+            prefix + "u_min": [True for _ in range(2 ** request.factors_num)],
+            prefix + "u_max": [True for _ in range(2 ** request.factors_num)],
             prefix + "u_table": [True],
         }
         return JsonResponse(response)
@@ -287,7 +270,7 @@ def experiment_planning_7(request):
         "user": request.user,
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
-        "experiments_result_matrix": true_exp_results,
+        "experiments_result_matrix": make_experiments_results_matrix({}, {}, prefix=prefix),
         "y_columns": ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"],
         "calculated_values": calculated_values,
         "u_table": get_grubbs_criterion(
@@ -300,7 +283,7 @@ def experiment_planning_7(request):
 
 @login_required
 @check_variant_number
-@get_experiment_data
+@get_experiment_data()
 def experiment_planning_8(request):
     prefix = "stage8_"
     if request.method == "POST":
@@ -315,7 +298,7 @@ def experiment_planning_8(request):
         "user": request.user,
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
-        "grubbs_matrix": get_grubbs_matrix(),  # TODO: temp
+        "grubbs_matrix": get_grubbs_matrix(),
         "m": request.experiment_planning.m,
         "alpha": request.experiment_planning.alpha,
     }
@@ -324,14 +307,11 @@ def experiment_planning_8(request):
 
 @login_required
 @check_variant_number
-@get_experiment_data
+@get_experiment_data(do_calculations=True, prefix="stage9_")
 def experiment_planning_9(request):
     prefix = "stage9_"
-    true_exp_results = make_experiments_results_matrix({}, {}, prefix=prefix)
-    true_exp_results_lists = dict_to_lists(true_exp_results, 8)
-    calculations = make_calculations(N=8, m=request.experiment_planning.m, matrix=true_exp_results_lists)
     calculated_values = lists_to_dict(
-        calculations["calculated_lists_matrix"],
+        request.calculations["calculated_lists_matrix"],
         [prefix + el for el in ["y_avg", "s2", "s", "u_min", "u_max"]]
     )
 
@@ -339,7 +319,7 @@ def experiment_planning_9(request):
         is_homogenous_answer = "yes"  # TODO: temp
         given_fisher_value = request.POST.get(prefix + "fisher_value")
         response = {
-            prefix + "fisher_value": float(given_fisher_value) == calculations[
+            prefix + "fisher_value": float(given_fisher_value) == request.calculations[
                 "fisher"] if given_fisher_value else False,
             prefix + "is_homogenous": request.POST.get(prefix + "is_homogenous") == is_homogenous_answer,
         }
@@ -350,7 +330,7 @@ def experiment_planning_9(request):
         "user": request.user,
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
-        "experiments_result_matrix": true_exp_results,
+        "experiments_result_matrix": make_experiments_results_matrix({}, {}, prefix=prefix),
         "y_columns": ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"],
         "calculated_values": calculated_values,
         "u_table": get_grubbs_criterion(
@@ -364,43 +344,44 @@ def experiment_planning_9(request):
 
 @login_required
 @check_variant_number
-@get_experiment_data
+@get_experiment_data(do_calculations=True, prefix="stage10_")
 def experiment_planning_10(request):
     prefix = "stage10_"
 
     if request.method == "POST":
-        true_exp_results = make_experiments_results_matrix({}, {}, prefix=prefix)
-        true_exp_results_lists = dict_to_lists(true_exp_results, 8)
-        calculations = make_calculations(N=8, m=request.experiment_planning.m, matrix=true_exp_results_lists)
+        print(request.calculations["model_coefficients"])
 
         response = {
             prefix + "model_coefficients": [float(val) == ref if val != "" else ref is None for val, ref in
                                             zip(
                                                 request.POST.getlist(prefix + "model_coefficients"),
-                                                calculations["model_coefficients"]
+                                                request.calculations["model_coefficients"]
                                             )],
         }
         return JsonResponse(response)
+
+    selected_model = get_selected_model(
+        optional_component=request.session["selected_optional_model_component"],
+        factors_num=request.factors_num,
+    )
+    coefficient_names = [split_component(comp)[0] for comp in split_model(selected_model)]
 
     context = {
         "user": request.user,
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
-        "coefficient_names": ["a0", "a1", "a2", "a3", "a12"],
+        "coefficient_names": coefficient_names,
     }
     return render(request, "experiment_planning/10.html", context)
 
 
 @login_required
 @check_variant_number
-@get_experiment_data
+@get_experiment_data(do_calculations=True, prefix="stage11_")
 def experiment_planning_11(request):
     prefix = "stage11_"
-    true_exp_results = make_experiments_results_matrix({}, {}, prefix=prefix)
-    true_exp_results_lists = dict_to_lists(true_exp_results, 8)
-    calculations = make_calculations(N=8, m=request.experiment_planning.m, matrix=true_exp_results_lists)
     calculated_values = lists_to_dict(
-        calculations["calculated_lists_matrix"],
+        request.calculations["calculated_lists_matrix"],
         [prefix + el for el in ["y_avg", "s2", "s", "u_min", "u_max"]]
     )
 
@@ -409,34 +390,40 @@ def experiment_planning_11(request):
             prefix + "s2_y": [float(val) == ref if val != "" else ref is None for val, ref in
                               zip(
                                   request.POST.getlist(prefix + "s2_y"),
-                                  [calculations["s2_y"]]
+                                  [request.calculations["s2_y"]]
                               )],
             prefix + "s2_a": [float(val) == ref if val != "" else ref is None for val, ref in
                               zip(
                                   request.POST.getlist(prefix + "s2_a"),
-                                  [calculations["s2_a"]]
+                                  [request.calculations["s2_a"]]
                               )],
             prefix + "t_criterion": [float(val) == ref if val != "" else ref is None for val, ref in
                                      zip(
                                          request.POST.getlist(prefix + "t_criterion"),
-                                         calculations["t_criterion"]
+                                         request.calculations["t_criterion"]
                                      )],
         }
         return JsonResponse(response)
+
+    selected_model = get_selected_model(
+        optional_component=request.session["selected_optional_model_component"],
+        factors_num=request.factors_num,
+    )
+    coefficient_names = [split_component(comp)[0] for comp in split_model(selected_model)]
 
     context = {
         "user": request.user,
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
         "calculated_values": calculated_values,
-        "coefficients": list(zip(["a0", "a1", "a2", "a3", "a12"], calculations["model_coefficients"])),
+        "coefficients": list(zip(coefficient_names, request.calculations["model_coefficients"])),
     }
     return render(request, "experiment_planning/11.html", context)
 
 
 @login_required
 @check_variant_number
-@get_experiment_data
+@get_experiment_data()
 def experiment_planning_12(request):
     prefix = "stage12_"
 
@@ -446,7 +433,7 @@ def experiment_planning_12(request):
             prefix + "coefficient_stat_significance":
                 float(given_css) == get_student(
                     m=request.experiment_planning.m,
-                    N=8,
+                    N=2**request.factors_num,
                     alpha=request.experiment_planning.alpha,
                 ) if given_css else False,
         }
@@ -458,28 +445,31 @@ def experiment_planning_12(request):
         "experiment_planning": request.experiment_planning,
         "m": request.experiment_planning.m,
         "alpha": request.experiment_planning.alpha,
-        "N": 8,
+        "N": 2**request.factors_num,
     }
     return render(request, "experiment_planning/12.html", context)
 
 
 @login_required
 @check_variant_number
-@get_experiment_data
+@get_experiment_data(do_calculations=True, prefix="stage13_")
 def experiment_planning_13(request):
     prefix = "stage13_"
-    true_exp_results = make_experiments_results_matrix({}, {}, prefix=prefix)
-    true_exp_results_lists = dict_to_lists(true_exp_results, 8)
-    calculations = make_calculations(N=8, m=request.experiment_planning.m, matrix=true_exp_results_lists)
+    selected_model = get_selected_model(
+        optional_component=request.session["selected_optional_model_component"],
+        factors_num=request.factors_num,
+    )
+    coefficient_names = [split_component(comp)[0] for comp in split_model(selected_model)]
+
     student_coef = get_student(
         m=request.experiment_planning.m,
-        N=8,
+        N=2 ** request.factors_num,
         alpha=request.experiment_planning.alpha,
     )
 
     if request.method == "POST":
         true_significance = set()
-        for t in calculations["t_criterion"]:
+        for t in request.calculations["t_criterion"]:
             if t > student_coef:
                 true_significance.add(t)
 
@@ -487,7 +477,7 @@ def experiment_planning_13(request):
         significance_mapping = [None for _ in range(len(true_significance))]
         for i, s in enumerate(given_significance):
             if s in true_significance:
-                significance_mapping[calculations["t_criterion"].index(s)] = s
+                significance_mapping[request.calculations["t_criterion"].index(s)] = s
 
         response = {
             prefix + "significance": [
@@ -501,9 +491,9 @@ def experiment_planning_13(request):
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
         "coefficients_and_t": list(zip(
-            ["a0", "a1", "a2", "a3", "a12"],
-            calculations["model_coefficients"],
-            calculations["t_criterion"],
+            coefficient_names,
+            request.calculations["model_coefficients"],
+            request.calculations["t_criterion"],
         )),
         "student_coef": student_coef,
     }
@@ -512,14 +502,15 @@ def experiment_planning_13(request):
 
 @login_required
 @check_variant_number
-@get_experiment_data
+@get_experiment_data(do_calculations=True, prefix="stage14_")
 def experiment_planning_14(request):
     prefix = "stage14_"
-    true_exp_results = make_experiments_results_matrix({}, {}, prefix=prefix)
-    true_exp_results_lists = dict_to_lists(true_exp_results, 8)
-    calculations = make_calculations(N=8, m=request.experiment_planning.m, matrix=true_exp_results_lists)
-    selected_model = "a0+a1x1+a2x2+a3x3+a12x1x2"  # TODO: get from DB
-    coefficients = list(zip(["a0", "a1", "a2", "a3", "a12"], calculations["model_coefficients"]))
+    selected_model = get_selected_model(
+        optional_component=request.session["selected_optional_model_component"],
+        factors_num=request.factors_num,
+    )
+    coefficient_names = [split_component(comp)[0] for comp in split_model(selected_model)]
+    coefficients = list(zip(coefficient_names, request.calculations["model_coefficients"]))
 
     if request.method == "POST":
 
@@ -548,19 +539,36 @@ def experiment_planning_14(request):
 
 @login_required
 @check_variant_number
-@get_experiment_data
+@get_experiment_data(do_calculations=True, prefix="stage15_")
 def experiment_planning_15(request):
     prefix = "stage15_"
-    specified_model = "65.556-1.869x1+1.081x2+17.806x3-14.194x1x2"
+    selected_model = get_selected_model(
+        optional_component=request.session["selected_optional_model_component"],
+        factors_num=request.factors_num,
+    )
+    coefficient_names = [split_component(comp)[0] for comp in split_model(selected_model)]
+    coefficients = list(zip(coefficient_names, request.calculations["model_coefficients"]))
+    specified_model = get_specified_model(dict(coefficients), selected_model)
+    specified_model_str = ""
+    for idx, el in enumerate(specified_model):
+        if not el.startswith("-"):
+            if idx == 0:
+                specified_model_str += el
+            else:
+                specified_model_str += "+ " + el
+        else:
+            specified_model_str += "- " + el.strip("-")
+        specified_model_str += " "
     true_factors = request.factors.exclude(delta_value=0)
 
-    central_values = [factor.factor_value for factor in true_factors]
-    deltas = [factor.delta_value for factor in true_factors]
-    positive_levels = [central_value + delta for central_value, delta in zip(central_values, deltas)]
-    negative_levels = [central_value - delta for central_value, delta in zip(central_values, deltas)]
+    central_values = partly_int_format([factor.factor_value for factor in true_factors])
+    deltas = partly_int_format([factor.delta_value for factor in true_factors])
+    positive_levels = partly_int_format([central_value + delta for central_value, delta in zip(central_values, deltas)])
+    negative_levels = partly_int_format([central_value - delta for central_value, delta in zip(central_values, deltas)])
 
-    true_specified_model_with_initial_factors = (
-        "65.556-1.869(X1-0.5)/0.5+1.081(X2-6.0)/1.0+17.806(X3-10.0)/2.0-14.194(X1-0.5)/0.5(X2-6.0)/1.0"
+    true_specified_model_with_initial_factors = get_specified_model_with_initial_factors(
+        variant=request.session["variant_number"],
+        optional_component=request.session["selected_optional_model_component"],
     )
     given_specified_model_with_initial_factors = request.POST.get(prefix + "specified_model_with_initial_factors")
     if given_specified_model_with_initial_factors:
@@ -579,7 +587,7 @@ def experiment_planning_15(request):
         "user": request.user,
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
-        "specified_model": specified_model,
+        "specified_model": specified_model_str,
         "central_values": central_values,
         "deltas": deltas,
         "positive_levels": positive_levels,
@@ -590,24 +598,21 @@ def experiment_planning_15(request):
 
 @login_required
 @check_variant_number
-@get_experiment_data
+@get_experiment_data(do_calculations=True, prefix="stage16_")
 def experiment_planning_16(request):
     prefix = "stage16_"
-    true_exp_results = make_experiments_results_matrix({}, {}, prefix=prefix)
-    true_exp_results_lists = dict_to_lists(true_exp_results, 8)
-    calculations = make_calculations(N=8, m=request.experiment_planning.m, matrix=true_exp_results_lists)
 
     if request.method == "POST":
         response = {
             prefix + "y_triangle": [float(val) == ref if val != "" else ref is None for val, ref in
                                     zip(
                                         request.POST.getlist(prefix + "y_triangle"),
-                                        calculations["y_triangle"]
+                                        request.calculations["y_triangle"]
                                     )],
             prefix + "s2_ad": [float(val) == ref if val != "" else ref is None for val, ref in
                                zip(
                                    request.POST.getlist(prefix + "s2_ad"),
-                                   [calculations["s2_ad"]]
+                                   [request.calculations["s2_ad"]]
                                )],
         }
         return JsonResponse(response)
@@ -622,21 +627,18 @@ def experiment_planning_16(request):
 
 @login_required
 @check_variant_number
-@get_experiment_data
+@get_experiment_data(do_calculations=True, prefix="stage17_")
 def experiment_planning_17(request):
     prefix = "stage17_"
-    true_exp_results = make_experiments_results_matrix({}, {}, prefix=prefix)
-    true_exp_results_lists = dict_to_lists(true_exp_results, 8)
-    calculations = make_calculations(N=8, m=request.experiment_planning.m, matrix=true_exp_results_lists)
 
     if request.method == "POST":
         given_f_calc = request.POST.get(prefix + "f_calc")
         given_f_table = request.POST.get(prefix + "f_table")
         true_f_table = get_fisher(3, 24, request.experiment_planning.alpha)
-        is_adequate_answer = "yes" if calculations["f_calc"] <= true_f_table else "no"
+        is_adequate_answer = "yes" if request.calculations["f_calc"] <= true_f_table else "no"
 
         response = {
-            prefix + "f_calc": calculations["f_calc"] == float(given_f_calc) if given_f_calc else False,
+            prefix + "f_calc": request.calculations["f_calc"] == float(given_f_calc) if given_f_calc else False,
             prefix + "f_table": true_f_table == float(given_f_table) if given_f_table else False,
             prefix + "is_adequate": request.POST.get(prefix + "is_adequate") == is_adequate_answer,
         }
@@ -648,8 +650,8 @@ def experiment_planning_17(request):
         "experiment_planning": request.experiment_planning,
         "m": request.experiment_planning.m,
         "alpha": request.experiment_planning.alpha,
-        "N": 8,
-        "s2_y": calculations["s2_y"],
-        "s2_ad": calculations["s2_ad"],
+        "N": 2**request.factors_num,
+        "s2_y": request.calculations["s2_y"],
+        "s2_ad": request.calculations["s2_ad"],
     }
     return render(request, "experiment_planning/17.html", context)
