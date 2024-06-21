@@ -184,7 +184,8 @@ table {
   /* 1 */
   border-color: inherit;
   /* 2 */
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 2px;
   /* 3 */
 }
 
@@ -803,6 +804,10 @@ video {
 
 .h-\[48rem\] {
   height: 48rem;
+}
+
+.h-\[50rem\] {
+  height: 50rem;
 }
 
 .h-\[45\%\] {
@@ -1457,10 +1462,10 @@ video {
 
 input.success {
     border-color: green;
-    box-shadow: 0 0 4px green;
+    box-shadow: 0 0 3px green;
 }
 
 input.error {
     border-color: red;
-    box-shadow: 0 0 4px red;
+    box-shadow: 0 0 3px red;
 }
