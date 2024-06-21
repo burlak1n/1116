@@ -8,7 +8,8 @@ from main.services import (is_model_appropriate, make_experiments_results_matrix
                            lists_to_dict, get_grubbs_criterion, get_fisher,
                            get_grubbs_matrix, get_student,
                            get_specified_model, split_model, split_component, get_selected_model,
-                           get_planning_matrix_dct, get_specified_model_with_initial_factors, partly_int_format)
+                           get_planning_matrix_dct, get_specified_model_with_initial_factors, partly_int_format,
+                           get_fisher_matrix)
 
 
 def home(request):
@@ -298,7 +299,8 @@ def experiment_planning_8(request):
         "user": request.user,
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
-        "grubbs_matrix": get_grubbs_matrix(),
+        "fisher_matrix_0": get_fisher_matrix(alpha=0.05),
+        "fisher_matrix_1": get_fisher_matrix(alpha=0.1),
         "m": request.experiment_planning.m,
         "alpha": request.experiment_planning.alpha,
     }
@@ -458,6 +460,7 @@ def experiment_planning_12(request):
         "m": request.experiment_planning.m,
         "alpha": request.experiment_planning.alpha,
         "N": 2**request.factors_num,
+        "student_matrix": {},
     }
     return render(request, "experiment_planning/12.html", context)
 
@@ -678,5 +681,7 @@ def experiment_planning_17(request):
         "N": 2**request.factors_num,
         "s2_y": request.calculations["s2_y"],
         "s2_ad": request.calculations["s2_ad"],
+        "fisher_matrix_0": get_fisher_matrix(alpha=0.05),
+        "fisher_matrix_1": get_fisher_matrix(alpha=0.1),
     }
     return render(request, "experiment_planning/17.html", context)

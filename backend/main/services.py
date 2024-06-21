@@ -256,6 +256,19 @@ def get_grubbs_criterion(m: float, alpha: float) -> float:
         return table[alpha][int(m-3)]
 
 
+def get_fisher_matrix(alpha: float) -> dict[str, list[float]]:
+    matrix = {}
+    if alpha == 0.05:
+        matrix.update({
+
+        })
+    if alpha == 0.1:
+        matrix.update({
+
+        })
+    return matrix
+
+
 def get_fisher(row: int, col: int, alpha: float) -> float | None:
     table = None
     if alpha == 0.05:
