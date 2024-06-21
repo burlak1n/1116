@@ -5,26 +5,66 @@
   {% include 'menu.html' %}
   <main class="flex items-center justify-center w-screen mt-10 px-40">
     <div class="flex flex-col bg-white w-full h-[33rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-5 relative">
-      {% include 'experiment_planning/info_button.html' %}
       <h1 class="flex justify-center font-semibold text-3xl text-center">Этап 16. Дисперсия адекватности</h1>
       <hr class="mt-4 border-[1.5px] border-cell2">
       <form id="experimentForm" action="{% url 'experiment_planning_16' %}" method="post">
       {% csrf_token %}
-      <div class="flex justify-center gap-x-20 px-40 mt-4">
-        <div class="grid items-center justify-center">
-          <span class="text-center font-medium text-sm">Введите расчётные значения</span>
+      <div class="justify-center gap-x-20 px-40 mt-4">
+        <span class="grid text-center my-4 font-medium">Введите расчётные значения</span>
+        <div class="flex-me items-center justify-center">
+           <table>
+              <thead>
+                <tr>
+                  {% for header_cell in x_cols_dct.keys %}
+                  <td class="cellHeader">{{ header_cell }}</td>
+                  {% endfor %}
+                  {% for header_cell in y_columns %}
+                  <td class="cellHeader">{{ header_cell }}</td>
+                  {% endfor %}
+                  <td class="cellHeader">Ycp</td>
+                  <td class="cellHeader">S2</td>
+                  <td class="cellHeader">S</td>
+                  <td class="cellHeader">Umin</td>
+                  <td class="cellHeader">Umax</td>
+                </tr>
+                </thead>
+              <tbody>
+                {% load index %}
+                {% for i in '01234567'|make_list %}
+                <tr>
+                  {% for header_cell, lst in x_cols_dct.items %}
+                    {% if lst|index:i != None %}
+                      <td class="borderCell pl-2">{{ lst|index:i }}</td>
+                    {% else %}
+                      <td class="cellInactive"></td>
+                    {% endif %}
+                  {% endfor %}
+                  {% for header_cell, lst in experiments_result_matrix.items %}
+                    {% if lst|index:i != None %}
+                      <td class="borderCell pl-2">{{ lst|index:i }}</td>
+                    {% else %}
+                      <td class="cellInactive"></td>
+                    {% endif %}
+                  {% endfor %}
+                  {% for header_cell, lst in calculated_values.items %}
+                    <td class="borderCell pl-2">{{ lst|index:i }}</td>
+                  {% endfor %}
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
           <table class="flex justify-center mt-4">
             <tbody>
               <tr>
-                <td class="cellHeader w-20">Y^</td>
-                <td class="cellHeader w-28">S2ад</td>
+                <td class="cellHeader">Y^</td>
+                <td class="cellHeader">S2ад</td>
               </tr>
               {% for i in '01234567'|make_list %}
               <tr>
-                <td class="borderCell"><input class="pl-2 w-full" type="number" step="any"
+                <td class="borderCell"><input class="pl-2 w-13" type="number" step="any"
                                               name="stage16_y_triangle" data-save-group="stage16_y_triangle"></td>
                 {% if i == '0' %}
-                <td class="borderCell" rowspan="8"><input class="pl-2 w-full h-56" type="number" step="any"
+                <td class="borderCell" rowspan="8"><input class="pl-2 w-14 h-56" type="number" step="any"
                                               name="stage16_s2_ad" data-save-group="stage16_s2_ad"></td>
                 {% endif %}
               </tr>
@@ -45,10 +85,6 @@
           var fieldsToCheck = ['stage16_y_triangle', 'stage16_s2_ad'];
           setupFormValidation(fieldsToCheck, 'experimentForm');
       </script>
-      <div class="flex absolute bottom-5 right-8">
-        <button id=""
-          class="bg-button rounded-lg text-white px-8 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Предыдущие данные</button>
-      </div>
     </div>
   </main>
   <div class="flex items-center justify-between w-screen mt-10 px-40">

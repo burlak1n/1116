@@ -347,9 +347,17 @@ def experiment_planning_9(request):
 @get_experiment_data(do_calculations=True, prefix="stage10_")
 def experiment_planning_10(request):
     prefix = "stage10_"
+    x_cols_dct = get_planning_matrix_dct(
+        request.planning_matrix_columns,
+        optional_component=request.session["selected_optional_model_component"],
+        factors_num=request.factors_num,
+    )
+    calculated_values = lists_to_dict(
+        request.calculations["calculated_lists_matrix"],
+        [prefix + el for el in ["y_avg", "s2", "s", "u_min", "u_max"]]
+    )
 
     if request.method == "POST":
-        print(request.calculations["model_coefficients"])
 
         response = {
             prefix + "model_coefficients": [float(val) == ref if val else ref is None for val, ref in
@@ -371,6 +379,10 @@ def experiment_planning_10(request):
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
         "coefficient_names": coefficient_names,
+        "experiments_result_matrix": make_experiments_results_matrix({}, {}, prefix=prefix),
+        "y_columns": ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"],
+        "calculated_values": calculated_values,
+        "x_cols_dct": x_cols_dct,
     }
     return render(request, "experiment_planning/10.html", context)
 
@@ -601,6 +613,15 @@ def experiment_planning_15(request):
 @get_experiment_data(do_calculations=True, prefix="stage16_")
 def experiment_planning_16(request):
     prefix = "stage16_"
+    x_cols_dct = get_planning_matrix_dct(
+        request.planning_matrix_columns,
+        optional_component=request.session["selected_optional_model_component"],
+        factors_num=request.factors_num,
+    )
+    calculated_values = lists_to_dict(
+        request.calculations["calculated_lists_matrix"],
+        [prefix + el for el in ["y_avg", "s2", "s", "u_min", "u_max"]]
+    )
 
     if request.method == "POST":
         response = {
@@ -621,6 +642,10 @@ def experiment_planning_16(request):
         "user": request.user,
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
+        "experiments_result_matrix": make_experiments_results_matrix({}, {}, prefix=prefix),
+        "y_columns": ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"],
+        "calculated_values": calculated_values,
+        "x_cols_dct": x_cols_dct,
     }
     return render(request, "experiment_planning/16.html", context)
 

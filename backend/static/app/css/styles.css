@@ -778,6 +778,14 @@ video {
   display: flex;
 }
 
+.flex-me {
+  display: flex;
+}
+
+.flex-me table {
+  margin: 18px;
+}
+
 .table {
   display: table;
 }
