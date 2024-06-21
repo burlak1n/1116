@@ -177,15 +177,15 @@ def experiment_planning_5(request):
                                                ["y_avg", "s2", "s", "u_min", "u_max"])
 
         response = {
-            prefix + "y_avg": [float(val) == ref if val != "" else ref is None for val, ref in
+            prefix + "y_avg": [float(val) == ref if val else ref is None for val, ref in
                                zip(request.POST.getlist(prefix + "y_avg"), true_calculated_values["y_avg"])],
-            prefix + "s2": [float(val) == ref if val != "" else ref is None for val, ref in
+            prefix + "s2": [float(val) == ref if val else ref is None for val, ref in
                             zip(request.POST.getlist(prefix + "s2"), true_calculated_values["s2"])],
-            prefix + "s": [float(val) == ref if val != "" else ref is None for val, ref in
+            prefix + "s": [float(val) == ref if val else ref is None for val, ref in
                            zip(request.POST.getlist(prefix + "s"), true_calculated_values["s"])],
-            prefix + "u_min": [float(val) == ref if val != "" else ref is None for val, ref in
+            prefix + "u_min": [float(val) == ref if val else ref is None for val, ref in
                                zip(request.POST.getlist(prefix + "u_min"), true_calculated_values["u_min"])],
-            prefix + "u_max": [float(val) == ref if val != "" else ref is None for val, ref in
+            prefix + "u_max": [float(val) == ref if val else ref is None for val, ref in
                                zip(request.POST.getlist(prefix + "u_max"), true_calculated_values["u_max"])],
         }
 
@@ -221,7 +221,7 @@ def experiment_planning_6(request):
             alpha=request.experiment_planning.alpha
         )
         response = {
-            prefix + "u_table_value": [float(val) == ref if val != "" else ref is None for val, ref in
+            prefix + "u_table_value": [float(val) == ref if val else ref is None for val, ref in
                                        zip(request.POST.getlist(prefix + "u_table_value"), [true_u_table_value])]
         }
         return JsonResponse(response)
@@ -289,7 +289,7 @@ def experiment_planning_8(request):
     if request.method == "POST":
         true_fisher_table_value = get_fisher(row=3, col=3, alpha=request.experiment_planning.alpha)
         response = {
-            prefix + "fisher": [float(val) == ref if val != "" else ref is None for val, ref in
+            prefix + "fisher": [float(val) == ref if val else ref is None for val, ref in
                                 zip(request.POST.getlist(prefix + "fisher"), [true_fisher_table_value])]
         }
         return JsonResponse(response)
@@ -352,7 +352,7 @@ def experiment_planning_10(request):
         print(request.calculations["model_coefficients"])
 
         response = {
-            prefix + "model_coefficients": [float(val) == ref if val != "" else ref is None for val, ref in
+            prefix + "model_coefficients": [float(val) == ref if val else ref is None for val, ref in
                                             zip(
                                                 request.POST.getlist(prefix + "model_coefficients"),
                                                 request.calculations["model_coefficients"]
@@ -387,17 +387,17 @@ def experiment_planning_11(request):
 
     if request.method == "POST":
         response = {
-            prefix + "s2_y": [float(val) == ref if val != "" else ref is None for val, ref in
+            prefix + "s2_y": [float(val) == ref if val else ref is None for val, ref in
                               zip(
                                   request.POST.getlist(prefix + "s2_y"),
                                   [request.calculations["s2_y"]]
                               )],
-            prefix + "s2_a": [float(val) == ref if val != "" else ref is None for val, ref in
+            prefix + "s2_a": [float(val) == ref if val else ref is None for val, ref in
                               zip(
                                   request.POST.getlist(prefix + "s2_a"),
                                   [request.calculations["s2_a"]]
                               )],
-            prefix + "t_criterion": [float(val) == ref if val != "" else ref is None for val, ref in
+            prefix + "t_criterion": [float(val) == ref if val else ref is None for val, ref in
                                      zip(
                                          request.POST.getlist(prefix + "t_criterion"),
                                          request.calculations["t_criterion"]
@@ -604,12 +604,12 @@ def experiment_planning_16(request):
 
     if request.method == "POST":
         response = {
-            prefix + "y_triangle": [float(val) == ref if val != "" else ref is None for val, ref in
+            prefix + "y_triangle": [float(val) == ref if val else ref is None for val, ref in
                                     zip(
                                         request.POST.getlist(prefix + "y_triangle"),
                                         request.calculations["y_triangle"]
                                     )],
-            prefix + "s2_ad": [float(val) == ref if val != "" else ref is None for val, ref in
+            prefix + "s2_ad": [float(val) == ref if val else ref is None for val, ref in
                                zip(
                                    request.POST.getlist(prefix + "s2_ad"),
                                    [request.calculations["s2_ad"]]
