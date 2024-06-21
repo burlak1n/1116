@@ -31,14 +31,14 @@ document.addEventListener("DOMContentLoaded", function() {
         });
 
         Object.keys(groups).forEach(group => {
-            sessionStorage.setItem(group, JSON.stringify(groups[group]));
+            localStorage.setItem(group, JSON.stringify(groups[group]));
         });
     }
 
     function loadFormData() {
         document.querySelectorAll('[data-save-group]').forEach(input => {
             const group = input.getAttribute('data-save-group');
-            const savedData = JSON.parse(sessionStorage.getItem(group) || '[]');
+            const savedData = JSON.parse(localStorage.getItem(group) || '[]');
             const inputs = document.querySelectorAll(`[data-save-group="${group}"]`);
 
             inputs.forEach((input, index) => {
