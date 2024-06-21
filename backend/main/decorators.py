@@ -37,7 +37,7 @@ def get_experiment_data(do_calculations=False, prefix=""):
                 true_exp_results_lists = dict_to_lists(true_exp_results, 2**request.factors_num)
                 planning_matrix_dct = get_planning_matrix_dct(
                     planning_matrix_columns=request.planning_matrix_columns,
-                    optional_component=request.session.get("selected_optional_model_component"),
+                    optional_component=request.session.get("selected_optional_model_component", "x1x2"),
                     factors_num=request.factors_num,
                 )
                 request.calculations = make_calculations(

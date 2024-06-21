@@ -126,14 +126,15 @@ def experiment_planning_4(request):
     prefix = "stage4_"
     initial_results_matrix = make_initial_results_matrix()
     selected_model = get_selected_model(
-        optional_component=request.session["selected_optional_model_component"],
+        optional_component=request.session.get("selected_optional_model_component", "x1x2"),
         factors_num=request.factors_num,
     )
+    print(request.session.get("selected_optional_model_component", "x1x2"))
 
     if request.method == "POST":
         true_cols_dct = get_planning_matrix_dct(
             request.planning_matrix_columns,
-            optional_component=request.session["selected_optional_model_component"],
+            optional_component=request.session.get("selected_optional_model_component", "x1x2"),
             factors_num=request.factors_num,
         )
         true_experiments_results_matrix = make_experiments_results_matrix(initial_results_matrix, model_matrix={},
@@ -351,7 +352,7 @@ def experiment_planning_10(request):
     prefix = "stage10_"
     x_cols_dct = get_planning_matrix_dct(
         request.planning_matrix_columns,
-        optional_component=request.session["selected_optional_model_component"],
+        optional_component=request.session.get("selected_optional_model_component", "x1x2"),
         factors_num=request.factors_num,
     )
     calculated_values = lists_to_dict(
@@ -371,7 +372,7 @@ def experiment_planning_10(request):
         return JsonResponse(response)
 
     selected_model = get_selected_model(
-        optional_component=request.session["selected_optional_model_component"],
+        optional_component=request.session.get("selected_optional_model_component", "x1x2"),
         factors_num=request.factors_num,
     )
     coefficient_names = [split_component(comp)[0] for comp in split_model(selected_model)]
@@ -420,7 +421,7 @@ def experiment_planning_11(request):
         return JsonResponse(response)
 
     selected_model = get_selected_model(
-        optional_component=request.session["selected_optional_model_component"],
+        optional_component=request.session.get("selected_optional_model_component", "x1x2"),
         factors_num=request.factors_num,
     )
     coefficient_names = [split_component(comp)[0] for comp in split_model(selected_model)]
@@ -471,7 +472,7 @@ def experiment_planning_12(request):
 def experiment_planning_13(request):
     prefix = "stage13_"
     selected_model = get_selected_model(
-        optional_component=request.session["selected_optional_model_component"],
+        optional_component=request.session.get("selected_optional_model_component", "x1x2"),
         factors_num=request.factors_num,
     )
     coefficient_names = [split_component(comp)[0] for comp in split_model(selected_model)]
@@ -521,7 +522,7 @@ def experiment_planning_13(request):
 def experiment_planning_14(request):
     prefix = "stage14_"
     selected_model = get_selected_model(
-        optional_component=request.session["selected_optional_model_component"],
+        optional_component=request.session.get("selected_optional_model_component", "x1x2"),
         factors_num=request.factors_num,
     )
     coefficient_names = [split_component(comp)[0] for comp in split_model(selected_model)]
@@ -558,7 +559,7 @@ def experiment_planning_14(request):
 def experiment_planning_15(request):
     prefix = "stage15_"
     selected_model = get_selected_model(
-        optional_component=request.session["selected_optional_model_component"],
+        optional_component=request.session.get("selected_optional_model_component", "x1x2"),
         factors_num=request.factors_num,
     )
     coefficient_names = [split_component(comp)[0] for comp in split_model(selected_model)]
@@ -583,7 +584,7 @@ def experiment_planning_15(request):
 
     true_specified_model_with_initial_factors = get_specified_model_with_initial_factors(
         variant=request.session["variant_number"],
-        optional_component=request.session["selected_optional_model_component"],
+        optional_component=request.session.get("selected_optional_model_component", "x1x2"),
     )
     given_specified_model_with_initial_factors = request.POST.get(prefix + "specified_model_with_initial_factors")
     if given_specified_model_with_initial_factors:
@@ -618,7 +619,7 @@ def experiment_planning_16(request):
     prefix = "stage16_"
     x_cols_dct = get_planning_matrix_dct(
         request.planning_matrix_columns,
-        optional_component=request.session["selected_optional_model_component"],
+        optional_component=request.session.get("selected_optional_model_component", "x1x2"),
         factors_num=request.factors_num,
     )
     calculated_values = lists_to_dict(
