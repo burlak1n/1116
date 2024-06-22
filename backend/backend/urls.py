@@ -25,6 +25,7 @@ urlpatterns = [
     path("", RedirectView.as_view(url="/accounts/signup", permanent=True)),
     path("accounts/profile/", main_views.user_profile, name="profile"),
     path("accounts/", include("allauth.urls")),
+    path("experiment-planning/start/", main_views.start_experiment_planning, name="start_experiment_planning"),
     path("experiment-planning/1/", main_views.experiment_planning_1, name="experiment_planning_1"),
     path("experiment-planning/2/", main_views.experiment_planning_2, name="experiment_planning_2"),
     path("experiment-planning/3/", main_views.experiment_planning_3, name="experiment_planning_3"),

@@ -1,9 +1,11 @@
+from django.db.models import Max
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.csrf import csrf_protect
 
-from main.decorators import check_variant_number, get_experiment_data
-from main.models import ExperimentPlannings
+from main.decorators import check_variant_number, get_experiment_data, track_user_progress
+from main.models import ExperimentPlannings, UserActions
 from main.services import (is_model_appropriate, make_experiments_results_matrix, make_initial_results_matrix,
                            lists_to_dict, get_grubbs_criterion, get_fisher,
                            get_grubbs_matrix, get_student,
@@ -42,7 +44,33 @@ def user_profile(request):
 
 @login_required
 @check_variant_number
+@csrf_protect
+def start_experiment_planning(request):
+    if request.method == "POST":
+        last_attempt_num = UserActions.objects.filter(
+            user_id=request.user.id,
+            regression_analysis_type="EXPERIMENT_PLANNING",
+        ).aggregate(Max("attempt_num"))["attempt_num__max"] or 0
+
+        UserActions.objects.create(
+            attempt_num=last_attempt_num + 1,
+            completed_step_num=0,
+            regression_analysis_type="EXPERIMENT_PLANNING",
+            user_id=request.user.id,
+            variant_num=request.session.get("variant_number"),
+        )
+
+        request.session["test_started"] = True  # TODO: is it needed?
+        request.session["last_completed_step"] = 1
+
+        return JsonResponse({"message": "Тест начат успешно!"}, status=200)
+    return JsonResponse({"message": "Метод не поддерживается."}, status=405)
+
+
+@login_required
+@check_variant_number
 @get_experiment_data()
+@track_user_progress(stage=1)
 def experiment_planning_1(request):
     context = {
         "user": request.user,
@@ -55,6 +83,7 @@ def experiment_planning_1(request):
 @login_required
 @check_variant_number
 @get_experiment_data()
+@track_user_progress(stage=2)
 def experiment_planning_2(request):
     if request.method == "POST":
         true_factors = request.factors.exclude(delta_value=0)
@@ -75,12 +104,19 @@ def experiment_planning_2(request):
             "positive_level": [val == ref for val, ref in zip(positive_levels, true_positive_levels)],
             "negative_level": [val == ref for val, ref in zip(negative_levels, true_negative_levels)]
         }
+        valid_ans = all([all(lst) for key, lst in response.items()])
+        if valid_ans:
+            request.session["last_completed_step"] = 2
+        else:
+            request.session["last_completed_step"] = 1
+
         return JsonResponse(response)
 
     context = {
         "user": request.user,
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
+        "last_completed_step": request.session.get("last_completed_step", 0),
     }
     return render(request, "experiment_planning/2.html", context)
 
@@ -88,6 +124,7 @@ def experiment_planning_2(request):
 @login_required
 @check_variant_number
 @get_experiment_data()
+@track_user_progress(stage=3)
 def experiment_planning_3(request):
     if request.method == "POST":
         true_experiments_amt = 2 ** request.factors_num
@@ -109,12 +146,17 @@ def experiment_planning_3(request):
             "m": str(int(true_m)) == request.POST.get("m"),
             "model": is_model_good
         }
+        valid_ans = all([val for key, val in response.items()])
+        if valid_ans and request.session.get("last_completed_step", 0) < 3:
+            request.session["last_completed_step"] = 3
+
         return JsonResponse(response)
 
     context = {
         "user": request.user,
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
+        "last_completed_step": request.session.get("last_completed_step", 0),
     }
     return render(request, "experiment_planning/3.html", context)
 
@@ -122,6 +164,7 @@ def experiment_planning_3(request):
 @login_required
 @check_variant_number
 @get_experiment_data()
+@track_user_progress(stage=4)
 def experiment_planning_4(request):
     prefix = "stage4_"
     initial_results_matrix = make_initial_results_matrix()
@@ -129,7 +172,6 @@ def experiment_planning_4(request):
         optional_component=request.session.get("selected_optional_model_component", "x1x2"),
         factors_num=request.factors_num,
     )
-    print(request.session.get("selected_optional_model_component", "x1x2"))
 
     if request.method == "POST":
         true_cols_dct = get_planning_matrix_dct(
@@ -149,6 +191,10 @@ def experiment_planning_4(request):
                            zip(request.POST.getlist(prefix + col), true_experiments_results_matrix[prefix + col])]
             for col in request.experiment_results_columns
         })
+        valid_ans = all([all(lst) for key, lst in response.items()])
+        if valid_ans and request.session.get("last_completed_step", 0) < 4:
+            request.session["last_completed_step"] = 4
+
         return JsonResponse(response)
 
     context = {
@@ -163,7 +209,8 @@ def experiment_planning_4(request):
         "experiment_results_columns_save_data": [prefix + col for col in request.experiment_results_columns],
 
         "cols_to_check": [prefix + col for col in request.planning_matrix_columns] + [prefix + col for col in
-                                                                              request.experiment_results_columns]
+                                                                              request.experiment_results_columns],
+        "last_completed_step": request.session.get("last_completed_step", 0),
     }
     return render(request, "experiment_planning/4.html", context)
 
@@ -171,6 +218,7 @@ def experiment_planning_4(request):
 @login_required
 @check_variant_number
 @get_experiment_data(do_calculations=True, prefix="stage5_")
+@track_user_progress(stage=5)
 def experiment_planning_5(request):
     prefix = "stage5_"
 
@@ -190,6 +238,9 @@ def experiment_planning_5(request):
             prefix + "u_max": [float(val) == ref if val else ref is None for val, ref in
                                zip(request.POST.getlist(prefix + "u_max"), true_calculated_values["u_max"])],
         }
+        valid_ans = all([all(lst) for key, lst in response.items()])
+        if valid_ans and request.session.get("last_completed_step", 0) < 5:
+            request.session["last_completed_step"] = 5
 
         return JsonResponse(response)
 
@@ -202,6 +253,7 @@ def experiment_planning_5(request):
         "calculation_matrix_inactive_columns": [prefix + el for el in
                                                 ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"]],
         "calculation_matrix_columns": [prefix + el for el in ["y_avg", "s2", "s", "u_min", "u_max"]],
+        "last_completed_step": request.session.get("last_completed_step", 0),
     }
     return render(request, "experiment_planning/5.html", context)
 
@@ -209,6 +261,7 @@ def experiment_planning_5(request):
 @login_required
 @check_variant_number
 @get_experiment_data(do_calculations=True, prefix="stage6_")
+@track_user_progress(stage=6)
 def experiment_planning_6(request):
     prefix = "stage6_"
 
@@ -226,6 +279,12 @@ def experiment_planning_6(request):
             prefix + "u_table_value": [float(val) == ref if val else ref is None for val, ref in
                                        zip(request.POST.getlist(prefix + "u_table_value"), [true_u_table_value])]
         }
+        valid_ans = all([all(lst) for key, lst in response.items()])
+        if valid_ans:
+            request.session["last_completed_step"] = 6
+        else:
+            request.session["last_completed_step"] = 5
+
         return JsonResponse(response)
 
     context = {
@@ -234,6 +293,7 @@ def experiment_planning_6(request):
         "experiment_planning": request.experiment_planning,
         "calculated_values": calculated_values,
         "grubbs_matrix": get_grubbs_matrix(),
+        "last_completed_step": request.session.get("last_completed_step", 0),
     }
     return render(request, "experiment_planning/6.html", context)
 
@@ -241,6 +301,7 @@ def experiment_planning_6(request):
 @login_required
 @check_variant_number
 @get_experiment_data(do_calculations=True, prefix="stage7_")
+@track_user_progress(stage=7)
 def experiment_planning_7(request):
     prefix = "stage7_"
 
@@ -266,6 +327,10 @@ def experiment_planning_7(request):
             prefix + "u_max": [True for _ in range(2 ** request.factors_num)],
             prefix + "u_table": [True],
         }
+        valid_ans = all([all(lst) for key, lst in response.items()])
+        if valid_ans and request.session.get("last_completed_step", 0) < 7:
+            request.session["last_completed_step"] = 7
+
         return JsonResponse(response)
 
     context = {
@@ -279,6 +344,7 @@ def experiment_planning_7(request):
             m=request.experiment_planning.m,
             alpha=request.experiment_planning.alpha
         ),
+        "last_completed_step": request.session.get("last_completed_step", 0),
     }
     return render(request, "experiment_planning/7.html", context)
 
@@ -286,6 +352,7 @@ def experiment_planning_7(request):
 @login_required
 @check_variant_number
 @get_experiment_data()
+@track_user_progress(stage=8)
 def experiment_planning_8(request):
     prefix = "stage8_"
     if request.method == "POST":
@@ -294,6 +361,10 @@ def experiment_planning_8(request):
             prefix + "fisher": [float(val) == ref if val else ref is None for val, ref in
                                 zip(request.POST.getlist(prefix + "fisher"), [true_fisher_table_value])]
         }
+        valid_ans = all([all(lst) for key, lst in response.items()])
+        if valid_ans and request.session.get("last_completed_step", 0) < 8:
+            request.session["last_completed_step"] = 8
+
         return JsonResponse(response)
 
     context = {
@@ -304,6 +375,7 @@ def experiment_planning_8(request):
         "fisher_matrix_1": get_fisher_matrix(alpha=0.1),
         "m": request.experiment_planning.m,
         "alpha": request.experiment_planning.alpha,
+        "last_completed_step": request.session.get("last_completed_step", 0),
     }
     return render(request, "experiment_planning/8.html", context)
 
@@ -311,6 +383,7 @@ def experiment_planning_8(request):
 @login_required
 @check_variant_number
 @get_experiment_data(do_calculations=True, prefix="stage9_")
+@track_user_progress(stage=9)
 def experiment_planning_9(request):
     prefix = "stage9_"
     calculated_values = lists_to_dict(
@@ -326,6 +399,9 @@ def experiment_planning_9(request):
                 "fisher"] if given_fisher_value else False,
             prefix + "is_homogenous": request.POST.get(prefix + "is_homogenous") == is_homogenous_answer,
         }
+        valid_ans = all([val for key, val in response.items()])
+        if valid_ans and request.session.get("last_completed_step", 0) < 9:
+            request.session["last_completed_step"] = 9
 
         return JsonResponse(response)
 
@@ -341,6 +417,7 @@ def experiment_planning_9(request):
             alpha=request.experiment_planning.alpha
         ),
         "f_table": get_fisher(row=3, col=3, alpha=request.experiment_planning.alpha),
+        "last_completed_step": request.session.get("last_completed_step", 0),
     }
     return render(request, "experiment_planning/9.html", context)
 
@@ -348,6 +425,7 @@ def experiment_planning_9(request):
 @login_required
 @check_variant_number
 @get_experiment_data(do_calculations=True, prefix="stage10_")
+@track_user_progress(stage=10)
 def experiment_planning_10(request):
     prefix = "stage10_"
     x_cols_dct = get_planning_matrix_dct(
@@ -369,6 +447,10 @@ def experiment_planning_10(request):
                                                 request.calculations["model_coefficients"]
                                             )],
         }
+        valid_ans = all([all(lst) for key, lst in response.items()])
+        if valid_ans and request.session.get("last_completed_step", 0) < 10:
+            request.session["last_completed_step"] = 10
+
         return JsonResponse(response)
 
     selected_model = get_selected_model(
@@ -386,6 +468,7 @@ def experiment_planning_10(request):
         "y_columns": ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"],
         "calculated_values": calculated_values,
         "x_cols_dct": x_cols_dct,
+        "last_completed_step": request.session.get("last_completed_step", 0),
     }
     return render(request, "experiment_planning/10.html", context)
 
@@ -393,6 +476,7 @@ def experiment_planning_10(request):
 @login_required
 @check_variant_number
 @get_experiment_data(do_calculations=True, prefix="stage11_")
+@track_user_progress(stage=11)
 def experiment_planning_11(request):
     prefix = "stage11_"
     calculated_values = lists_to_dict(
@@ -418,6 +502,10 @@ def experiment_planning_11(request):
                                          request.calculations["t_criterion"]
                                      )],
         }
+        valid_ans = all([all(lst) for key, lst in response.items()])
+        if valid_ans and request.session.get("last_completed_step", 0) < 11:
+            request.session["last_completed_step"] = 11
+
         return JsonResponse(response)
 
     selected_model = get_selected_model(
@@ -432,6 +520,7 @@ def experiment_planning_11(request):
         "experiment_planning": request.experiment_planning,
         "calculated_values": calculated_values,
         "coefficients": list(zip(coefficient_names, request.calculations["model_coefficients"])),
+        "last_completed_step": request.session.get("last_completed_step", 0),
     }
     return render(request, "experiment_planning/11.html", context)
 
@@ -439,6 +528,7 @@ def experiment_planning_11(request):
 @login_required
 @check_variant_number
 @get_experiment_data()
+@track_user_progress(stage=12)
 def experiment_planning_12(request):
     prefix = "stage12_"
 
@@ -452,6 +542,10 @@ def experiment_planning_12(request):
                     alpha=request.experiment_planning.alpha,
                 ) if given_css else False,
         }
+        valid_ans = all([val for key, val in response.items()])
+        if valid_ans and request.session.get("last_completed_step", 0) < 12:
+            request.session["last_completed_step"] = 12
+
         return JsonResponse(response)
 
     context = {
@@ -462,6 +556,7 @@ def experiment_planning_12(request):
         "alpha": request.experiment_planning.alpha,
         "N": 2**request.factors_num,
         "student_matrix": {},
+        "last_completed_step": request.session.get("last_completed_step", 0),
     }
     return render(request, "experiment_planning/12.html", context)
 
@@ -469,6 +564,7 @@ def experiment_planning_12(request):
 @login_required
 @check_variant_number
 @get_experiment_data(do_calculations=True, prefix="stage13_")
+@track_user_progress(stage=13)
 def experiment_planning_13(request):
     prefix = "stage13_"
     selected_model = get_selected_model(
@@ -500,6 +596,10 @@ def experiment_planning_13(request):
                 el in true_significance for el in significance_mapping
             ]
         }
+        valid_ans = all([all(lst) for key, lst in response.items()])
+        if valid_ans and request.session.get("last_completed_step", 0) < 13:
+            request.session["last_completed_step"] = 13
+
         return JsonResponse(response)
 
     context = {
@@ -512,6 +612,7 @@ def experiment_planning_13(request):
             request.calculations["t_criterion"],
         )),
         "student_coef": student_coef,
+        "last_completed_step": request.session.get("last_completed_step", 0),
     }
     return render(request, "experiment_planning/13.html", context)
 
@@ -519,6 +620,7 @@ def experiment_planning_13(request):
 @login_required
 @check_variant_number
 @get_experiment_data(do_calculations=True, prefix="stage14_")
+@track_user_progress(stage=14)
 def experiment_planning_14(request):
     prefix = "stage14_"
     selected_model = get_selected_model(
@@ -541,6 +643,10 @@ def experiment_planning_14(request):
             prefix + "specified_model":
                 true_specified_model == given_components,
         }
+        valid_ans = all([val for key, val in response.items()])
+        if valid_ans and request.session.get("last_completed_step", 0) < 14:
+            request.session["last_completed_step"] = 14
+
         return JsonResponse(response)
 
     context = {
@@ -549,6 +655,7 @@ def experiment_planning_14(request):
         "experiment_planning": request.experiment_planning,
         "selected_model": selected_model,
         "coefficients": coefficients,
+        "last_completed_step": request.session.get("last_completed_step", 0),
     }
     return render(request, "experiment_planning/14.html", context)
 
@@ -556,6 +663,7 @@ def experiment_planning_14(request):
 @login_required
 @check_variant_number
 @get_experiment_data(do_calculations=True, prefix="stage15_")
+@track_user_progress(stage=15)
 def experiment_planning_15(request):
     prefix = "stage15_"
     selected_model = get_selected_model(
@@ -597,6 +705,10 @@ def experiment_planning_15(request):
             prefix + "specified_model_with_initial_factors":
                 given_specified_model_with_initial_factors == true_specified_model_with_initial_factors,
         }
+        valid_ans = all([val for key, val in response.items()])
+        if valid_ans and request.session.get("last_completed_step", 0) < 15:
+            request.session["last_completed_step"] = 15
+
         return JsonResponse(response)
 
     context = {
@@ -608,6 +720,7 @@ def experiment_planning_15(request):
         "deltas": deltas,
         "positive_levels": positive_levels,
         "negative_levels": negative_levels,
+        "last_completed_step": request.session.get("last_completed_step", 0),
     }
     return render(request, "experiment_planning/15.html", context)
 
@@ -615,6 +728,7 @@ def experiment_planning_15(request):
 @login_required
 @check_variant_number
 @get_experiment_data(do_calculations=True, prefix="stage16_")
+@track_user_progress(stage=16)
 def experiment_planning_16(request):
     prefix = "stage16_"
     x_cols_dct = get_planning_matrix_dct(
@@ -640,6 +754,10 @@ def experiment_planning_16(request):
                                    [request.calculations["s2_ad"]]
                                )],
         }
+        valid_ans = all([all(lst) for key, lst in response.items()])
+        if valid_ans and request.session.get("last_completed_step", 0) < 16:
+            request.session["last_completed_step"] = 16
+
         return JsonResponse(response)
 
     context = {
@@ -650,6 +768,7 @@ def experiment_planning_16(request):
         "y_columns": ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"],
         "calculated_values": calculated_values,
         "x_cols_dct": x_cols_dct,
+        "last_completed_step": request.session.get("last_completed_step", 0),
     }
     return render(request, "experiment_planning/16.html", context)
 
@@ -657,6 +776,7 @@ def experiment_planning_16(request):
 @login_required
 @check_variant_number
 @get_experiment_data(do_calculations=True, prefix="stage17_")
+@track_user_progress(stage=17)
 def experiment_planning_17(request):
     prefix = "stage17_"
 
@@ -671,6 +791,10 @@ def experiment_planning_17(request):
             prefix + "f_table": true_f_table == float(given_f_table) if given_f_table else False,
             prefix + "is_adequate": request.POST.get(prefix + "is_adequate") == is_adequate_answer,
         }
+        valid_ans = all([val for key, val in response.items()])
+        if valid_ans and request.session.get("last_completed_step", 0) < 17:
+            request.session["last_completed_step"] = 17
+
         return JsonResponse(response)
 
     context = {
@@ -684,5 +808,6 @@ def experiment_planning_17(request):
         "s2_ad": request.calculations["s2_ad"],
         "fisher_matrix_0": get_fisher_matrix(alpha=0.05),
         "fisher_matrix_1": get_fisher_matrix(alpha=0.1),
+        "last_completed_step": request.session.get("last_completed_step", 0),
     }
     return render(request, "experiment_planning/17.html", context)

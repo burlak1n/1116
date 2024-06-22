@@ -1,3 +1,27 @@
+// Функция для проверки, все ли поля успешно прошли проверку
+function checkFormValidity(fieldsToCheck) {
+    for (let field of fieldsToCheck) {
+        const inputs = document.getElementsByName(field);
+        for (let i = 0; i < inputs.length; i++) {
+            if (!inputs[i].classList.contains('success')) {
+                return false; // Если хотя бы одно поле не прошло проверку, возвращаем false
+            }
+        }
+    }
+    return true;
+}
+
+// Функция для управления активацией кнопки "Далее"
+function toggleNextButton(enabled) {
+    const nextButton = document.querySelector('.next-button');
+    if (enabled) {
+        nextButton.classList.remove('disabled');
+    } else {
+        nextButton.classList.add('disabled');
+    }
+}
+
+// Функция для настройки валидации формы
 function setupFormValidation(fieldsToCheck, formId) {
     const form = document.getElementById(formId);
     if (!form) {
@@ -20,6 +44,8 @@ function setupFormValidation(fieldsToCheck, formId) {
         .then(response => response.json())
         .then(data => {
             highlightCells(data, fieldsToCheck);
+            const isValid = checkFormValidity(fieldsToCheck);
+            toggleNextButton(isValid); // Активируем кнопку "Далее", если форма валидна
         })
         .catch(error => {
             console.error('Error during form submission:', error);
@@ -27,7 +53,7 @@ function setupFormValidation(fieldsToCheck, formId) {
     });
 }
 
-
+// Функция для подсветки ячеек таблицы в зависимости от результатов валидации
 function highlightCells(result, fieldsToHighlight) {
     fieldsToHighlight.forEach(field => {
         document.getElementsByName(field).forEach((input, index) => {

@@ -21,7 +21,7 @@
     </button>
   </div>
   <div id="chatBot"
-    class="absolute float-right right-32 bottom-20 bg-white h-[45%] w-[20%] rounded-xl shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] hidden">
+    class="absolute float-right right-32 bottom-20 bg-white h-[45%] w-[20%] z-10 rounded-xl shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] hidden">
     <div class="absolute bg-button w-full h-16 rounded-t-xl flex justify-center items-center text-white text-2xl">
       <span>Бот</span>
       <button id="chatClose" class="absolute float-right right-4">
@@ -72,7 +72,6 @@
       </div>
     </div>
   </div>
-<!--  <script src="script.js"></script>-->
   <script src="{% static 'app/js/script.js' %}"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
@@ -83,7 +82,7 @@
         labels: ['Участник 1', 'Участник 2', 'Участник 3', 'Участник 4', 'Участник 5', 'Участник 6', 'Участник 7'], // Подписи по оси X
         datasets: [{
           label: 'Количество пройденных этапов', // Подпись данных
-          data: [2, 4, 3, 9, 2, 3, 8], // Моковые данные
+          data: [2, 4, 3, 17, 2, 3, 8], // Моковые данные
           backgroundColor: 'rgba(255, 99, 132, 0.2)', // Цвет заливки под линией
           borderColor: 'rgba(255, 99, 132, 1)', // Цвет линии
           borderWidth: 1 // Толщина линии
@@ -98,4 +97,3 @@
       }
     });
   </script>
-<!--  <script src="{% static 'app/js/script.js' %}"></script>-->

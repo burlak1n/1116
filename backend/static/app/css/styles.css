@@ -1485,3 +1485,8 @@ input.error {
     border-color: red;
     box-shadow: 0 0 3px red;
 }
+
+next-button.disabled {
+    background-color: grey;
+    cursor: not-allowed;
+}

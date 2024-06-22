@@ -32,20 +32,7 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 
-// Отображение и скрытие инфоблока
-// const infoBtn = document.getElementById('infoBtn');
-// const info = document.getElementById('info');
-
-// infoBtn.addEventListener('click', function () {
-//   if (info.classList.contains('hidden')) {
-//     info.classList.remove('hidden');
-//     info.classList.add('grid');
-//   } else {
-//     info.classList.remove('grid');
-//     info.classList.add('hidden');
-//   }
-// });
-
+//Отображение и скрытие инфоблока
 const infoBtn = document.getElementById('infoBtn');
 const info = document.getElementById('info');
 const tableLeft = document.getElementById('tableLeft');

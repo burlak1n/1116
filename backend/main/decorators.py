@@ -1,7 +1,10 @@
+from http.client import HTTPException
+
+from django.db.models import Max
 from django.shortcuts import redirect
 from functools import wraps
 
-from main.models import Factors, ExperimentPlannings
+from main.models import Factors, ExperimentPlannings, UserActions
 from main.services import make_experiments_results_matrix, dict_to_lists, get_planning_matrix_dct, make_calculations
 
 
@@ -13,6 +16,44 @@ def check_variant_number(view_func):
             return redirect("profile")
         return view_func(request, *args, **kwargs)
     return _wrapped_view
+
+
+def track_user_progress(stage=1):
+    def decorator(view_func):
+        @wraps(view_func)
+        def _wrapped_view(request, *args, **kwargs):
+
+            debug = True  # TODO: temp
+            if not debug:
+                if not request.session.get("last_completed_step", 0) + 1 >= stage:
+                    raise HTTPException(403)
+
+            last_attempt_num = UserActions.objects.filter(
+                user_id=request.user.id,
+                regression_analysis_type="EXPERIMENT_PLANNING",
+            ).aggregate(Max('attempt_num'))['attempt_num__max']
+            variant_number = request.session.get("variant_number")
+
+            prev_step_already_done = UserActions.objects.filter(
+                attempt_num=last_attempt_num,
+                completed_step_num=stage - 1,
+                regression_analysis_type="EXPERIMENT_PLANNING",
+                user_id=request.user.id,
+            ).exists()
+
+            if not prev_step_already_done:
+                user_action = UserActions(
+                    attempt_num=last_attempt_num,
+                    completed_step_num=stage - 1,
+                    regression_analysis_type="EXPERIMENT_PLANNING",
+                    user_id=request.user.id,
+                    variant_num=variant_number,
+                )
+                user_action.save()
+
+            return view_func(request, *args, **kwargs)
+        return _wrapped_view
+    return decorator
 
 
 def get_experiment_data(do_calculations=False, prefix=""):

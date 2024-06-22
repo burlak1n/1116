@@ -10,12 +10,14 @@
     <div class="profile-body">
         <p><strong>Email:</strong> {{ user.email }}</p>
         <p><strong>Joined:</strong> {{ user.date_joined|date:"Y-m-d" }}</p>
-        <!-- Add more user fields if necessary -->
     </div>
     <div class="profile-footer">
-        <a href="{% url 'account_logout' %}" class="logout-button">Logout</a>
-        <a href="{% url 'experiment_planning_1' %}" class="logout-button">Начать</a>
+        <a href="{% url 'account_logout' %}" class="logout-button">Выйти</a>
+
+        <button id="start-test-btn" class="logout-button" data-url="{% url 'start_experiment_planning' %}"
+         data-redirect-url="{% url 'experiment_planning_1' %}">Начать планирование эксперимента</button>
     </div>
+    <script src="{% static 'app/js/start_experiment_planning.js' %}"></script>
 </div>
 {% endblock %}
 
