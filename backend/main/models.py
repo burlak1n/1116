@@ -1,3 +1,4 @@
+from django.contrib.auth.models import User
 from django.db import models
 
 
@@ -18,3 +19,19 @@ class Factors(models.Model):
 
     class Meta:
         db_table = "factors"
+
+
+class UserActions(models.Model):
+    class RegressionAnalysisType(models.TextChoices):
+        EXPERIMENT_PLANNING = "EXPERIMENT_PLANNING"
+        TRADITIONAL = "TRADITIONAL"
+
+    user = models.ForeignKey(to=User, on_delete=models.CASCADE)
+    attempt_num = models.IntegerField()
+    completed_step_num = models.IntegerField()
+    completed_step_at = models.DateTimeField(auto_now_add=True)
+    regression_analysis_type = models.CharField(max_length=50, choices=RegressionAnalysisType.choices)
+    variant_num = models.IntegerField()
+
+    class Meta:
+        db_table = "user_actions"
