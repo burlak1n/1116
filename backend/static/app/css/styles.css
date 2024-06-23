@@ -193,6 +193,10 @@ table {
     border-collapse: collapse;
 }
 
+.narrow-cell {
+    width: 50px;
+}
+
 /*
 1. Change the font styles in all browsers.
 2. Remove the margin in Firefox and Safari.

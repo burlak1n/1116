@@ -18,16 +18,16 @@ function pasteRow(button) {
 }
 
 function saveFormData() {
-        const groups = {};
-        document.querySelectorAll('[data-save-group]').forEach(input => {
-            const group = input.getAttribute('data-save-group');
-            if (!groups[group]) {
-                groups[group] = [];
-            }
-            groups[group].push(input.value);
-        });
+    const groups = {};
+    document.querySelectorAll('[data-save-group]').forEach(input => {
+        const group = input.getAttribute('data-save-group');
+        if (!groups[group]) {
+            groups[group] = [];
+        }
+        groups[group].push(input.value);
+    });
 
-        Object.keys(groups).forEach(group => {
-            sessionStorage.setItem(group, JSON.stringify(groups[group]));
-        });
-    }
+    Object.keys(groups).forEach(group => {
+        localStorage.setItem(group, JSON.stringify(groups[group]));
+    });
+}

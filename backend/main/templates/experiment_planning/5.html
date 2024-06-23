@@ -27,6 +27,7 @@
                   <td class="cellHeader">S</td>
                   <td class="cellHeader">Umin</td>
                   <td class="cellHeader">Umax</td>
+                  <td class="cellHeader"></td>
                 </tr>
               </thead>
               <tbody>
@@ -43,10 +44,17 @@
                   {% for col in calculation_matrix_columns %}
                   <td class="borderCell"><input class="pl-2 w-14" type="number" name="{{ col }}" data-save-group="{{ col }}" step="any"></td>
                   {% endfor %}
+
+                  {% if i == '0' %}
+                  <td class="borderCell bg-cell narrow-cell" rowspan="8"><button class="px-1" onclick="pasteFromClipboard()">
+                    Вставить вычисления из Excel (разделитель -- табуляция)</button>
+                  {% endif %}
                 </tr>
                 {% endfor %}
               </tbody>
             </table>
+            {% load static %}
+            <script src="{% static 'app/js/paste_from_clipboard.js' %}"></script>
           </div>
 
         </div>
@@ -56,7 +64,6 @@
           class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
       </div>
       </form>
-      {% load static %}
       <script src="{% static 'app/js/form_saver.js' %}"></script>
       <script src="{% static 'app/js/table_form_validation.js' %}"></script>
       <script>
