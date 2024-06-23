@@ -1,24 +1,13 @@
 from http.client import HTTPException
 
 from django.db.models import Max
-from django.shortcuts import redirect
 from functools import wraps
 
 from main.models import Factors, ExperimentPlannings, UserActions
 from main.services import make_experiments_results_matrix, dict_to_lists, get_planning_matrix_dct, make_calculations
 
 
-def check_variant_number(view_func):
-    @wraps(view_func)
-    def _wrapped_view(request, *args, **kwargs):
-        variant_number = request.session.get("variant_number")
-        if not variant_number:
-            return redirect("profile")
-        return view_func(request, *args, **kwargs)
-    return _wrapped_view
-
-
-def track_user_progress(stage=1):
+def track_user_progress(stage):
     def decorator(view_func):
         @wraps(view_func)
         def _wrapped_view(request, *args, **kwargs):
@@ -60,7 +49,10 @@ def get_experiment_data(do_calculations=False, prefix=""):
     def decorator(view_func):
         @wraps(view_func)
         def _wrapped_view(request, *args, **kwargs):
-            variant_number = request.session.get("variant_number")
+            if "variant_number" not in request.session:
+                raise HTTPException(403)
+
+            variant_number = request.session["variant_number"]
             request.factors = Factors.objects.filter(experiment_planning=variant_number)
             request.experiment_planning = ExperimentPlannings.objects.filter(pk=variant_number).first()
             request.factors_num = request.factors.exclude(delta_value=0).count()

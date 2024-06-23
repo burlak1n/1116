@@ -1,10 +1,13 @@
+from http.client import HTTPException
+
 from django.db.models import Max
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
+from django.urls import reverse
 from django.views.decorators.csrf import csrf_protect
 
-from main.decorators import check_variant_number, get_experiment_data, track_user_progress
+from main.decorators import get_experiment_data, track_user_progress
 from main.models import ExperimentPlannings, UserActions
 from main.services import (is_model_appropriate, make_experiments_results_matrix, make_initial_results_matrix,
                            lists_to_dict, get_grubbs_criterion, get_fisher,
@@ -32,21 +35,31 @@ def user_profile(request):
 
     :template:`account/profile.html`
     """
-
-    experiment_planning = ExperimentPlannings.objects.order_by("?").first()
-    if experiment_planning:
-        request.session["variant_number"] = experiment_planning.id
+    continue_exp_planning_url = None
+    if "variant_number" in request.session and "last_completed_step" in request.session:
+        step = str(request.session["last_completed_step"])
+        continue_exp_planning_url = reverse("experiment_planning_" + step)
 
     return render(request, "account/profile.html", {
-        "user": request.user
+        "user": request.user,
+        "continue_exp_planning_url": continue_exp_planning_url,
     })
 
 
 @login_required
-@check_variant_number
 @csrf_protect
 def start_experiment_planning(request):
     if request.method == "POST":
+        request.session.pop("variant_number", None)
+        request.session.pop("last_completed_step", None)
+        request.session.pop("selected_optional_model_component", None)
+
+        experiment_planning = ExperimentPlannings.objects.order_by("?").first()
+        if experiment_planning:
+            request.session["variant_number"] = experiment_planning.id
+        else:
+            raise HTTPException(404)
+
         last_attempt_num = UserActions.objects.filter(
             user_id=request.user.id,
             regression_analysis_type="EXPERIMENT_PLANNING",
@@ -57,18 +70,17 @@ def start_experiment_planning(request):
             completed_step_num=0,
             regression_analysis_type="EXPERIMENT_PLANNING",
             user_id=request.user.id,
-            variant_num=request.session.get("variant_number"),
+            variant_num=request.session["variant_number"],
         )
 
         request.session["test_started"] = True  # TODO: is it needed?
         request.session["last_completed_step"] = 1
 
-        return JsonResponse({"message": "Тест начат успешно!"}, status=200)
+        return JsonResponse({"message": ""}, status=200)
     return JsonResponse({"message": "Метод не поддерживается."}, status=405)
 
 
 @login_required
-@check_variant_number
 @get_experiment_data()
 @track_user_progress(stage=1)
 def experiment_planning_1(request):
@@ -81,7 +93,6 @@ def experiment_planning_1(request):
 
 
 @login_required
-@check_variant_number
 @get_experiment_data()
 @track_user_progress(stage=2)
 def experiment_planning_2(request):
@@ -122,7 +133,6 @@ def experiment_planning_2(request):
 
 
 @login_required
-@check_variant_number
 @get_experiment_data()
 @track_user_progress(stage=3)
 def experiment_planning_3(request):
@@ -162,7 +172,6 @@ def experiment_planning_3(request):
 
 
 @login_required
-@check_variant_number
 @get_experiment_data()
 @track_user_progress(stage=4)
 def experiment_planning_4(request):
@@ -216,7 +225,6 @@ def experiment_planning_4(request):
 
 
 @login_required
-@check_variant_number
 @get_experiment_data(do_calculations=True, prefix="stage5_")
 @track_user_progress(stage=5)
 def experiment_planning_5(request):
@@ -259,7 +267,6 @@ def experiment_planning_5(request):
 
 
 @login_required
-@check_variant_number
 @get_experiment_data(do_calculations=True, prefix="stage6_")
 @track_user_progress(stage=6)
 def experiment_planning_6(request):
@@ -299,7 +306,6 @@ def experiment_planning_6(request):
 
 
 @login_required
-@check_variant_number
 @get_experiment_data(do_calculations=True, prefix="stage7_")
 @track_user_progress(stage=7)
 def experiment_planning_7(request):
@@ -350,7 +356,6 @@ def experiment_planning_7(request):
 
 
 @login_required
-@check_variant_number
 @get_experiment_data()
 @track_user_progress(stage=8)
 def experiment_planning_8(request):
@@ -381,7 +386,6 @@ def experiment_planning_8(request):
 
 
 @login_required
-@check_variant_number
 @get_experiment_data(do_calculations=True, prefix="stage9_")
 @track_user_progress(stage=9)
 def experiment_planning_9(request):
@@ -423,7 +427,6 @@ def experiment_planning_9(request):
 
 
 @login_required
-@check_variant_number
 @get_experiment_data(do_calculations=True, prefix="stage10_")
 @track_user_progress(stage=10)
 def experiment_planning_10(request):
@@ -474,7 +477,6 @@ def experiment_planning_10(request):
 
 
 @login_required
-@check_variant_number
 @get_experiment_data(do_calculations=True, prefix="stage11_")
 @track_user_progress(stage=11)
 def experiment_planning_11(request):
@@ -526,7 +528,6 @@ def experiment_planning_11(request):
 
 
 @login_required
-@check_variant_number
 @get_experiment_data()
 @track_user_progress(stage=12)
 def experiment_planning_12(request):
@@ -562,7 +563,6 @@ def experiment_planning_12(request):
 
 
 @login_required
-@check_variant_number
 @get_experiment_data(do_calculations=True, prefix="stage13_")
 @track_user_progress(stage=13)
 def experiment_planning_13(request):
@@ -618,7 +618,6 @@ def experiment_planning_13(request):
 
 
 @login_required
-@check_variant_number
 @get_experiment_data(do_calculations=True, prefix="stage14_")
 @track_user_progress(stage=14)
 def experiment_planning_14(request):
@@ -661,7 +660,6 @@ def experiment_planning_14(request):
 
 
 @login_required
-@check_variant_number
 @get_experiment_data(do_calculations=True, prefix="stage15_")
 @track_user_progress(stage=15)
 def experiment_planning_15(request):
@@ -726,7 +724,6 @@ def experiment_planning_15(request):
 
 
 @login_required
-@check_variant_number
 @get_experiment_data(do_calculations=True, prefix="stage16_")
 @track_user_progress(stage=16)
 def experiment_planning_16(request):
@@ -774,7 +771,6 @@ def experiment_planning_16(request):
 
 
 @login_required
-@check_variant_number
 @get_experiment_data(do_calculations=True, prefix="stage17_")
 @track_user_progress(stage=17)
 def experiment_planning_17(request):
