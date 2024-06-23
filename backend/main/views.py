@@ -46,6 +46,21 @@ def user_profile(request):
     })
 
 
+def experiment_planning_users_activity(request):
+    """Сначала фильтровать из таблицы UserActions по regression_analysis_type="EXPERIMENT_PLANNING",
+    далее по условию (например все записи за последний час).
+    Затем брать максимальные completed_step_num из максимальных (последних) попыток каждого польз-ля.
+    """
+
+    response = {
+        "users": ["Участник 1", "Участник 2", "Участник 3", "Участник 4", "Участник 5",
+                   "Участник 6", "Участник 7", "Участник 8", "Участник 9", "Участник 10"],
+        "completed_steps": [2, 4, 3, 17, 2, 3, 16, 8, 12, 2],
+    }
+
+    return JsonResponse(response)
+
+
 @login_required
 @csrf_protect
 def start_experiment_planning(request):

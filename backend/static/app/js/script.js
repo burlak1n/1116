@@ -17,21 +17,6 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 
-//Отображение и скрытие дашборда
-document.addEventListener("DOMContentLoaded", function () {
-  const DBBtn = document.getElementById('DBBtn');
-  const DB = document.getElementById('DB');
-  const DBClose = document.getElementById('DBClose');
-
-  DBBtn.addEventListener('click', function () {
-    DB.classList.remove('hidden');
-  });
-
-  DBClose.addEventListener('click', function () {
-    DB.classList.add('hidden');
-  });
-});
-
 //Отображение и скрытие инфоблока
 const infoBtn = document.getElementById('infoBtn');
 const info = document.getElementById('info');

@@ -1,0 +1,52 @@
+document.addEventListener('DOMContentLoaded', (event) => {
+    let activityChart = null;
+
+    const fetchActivityData = () => {
+        const apiUrl = '/experiment-planning/activity/';
+        fetch(apiUrl)
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('activityChart').getContext('2d');
+
+                if (activityChart) {
+                    activityChart.destroy();
+                }
+
+                activityChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: data.users,
+                        datasets: [{
+                            label: 'Количество пройденных этапов',
+                            data: data.completed_steps,
+                            backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(error => console.error('Error fetching activity data:', error));
+    };
+
+    const DashboardBtn = document.getElementById('DashboardBtn');
+    const Dashboard = document.getElementById('Dashboard');
+    const DashboardClose = document.getElementById('DashboardClose');
+
+    DashboardBtn.addEventListener('click', function () {
+      Dashboard.classList.remove('hidden');
+      fetchActivityData();
+    });
+
+    DashboardClose.addEventListener('click', function () {
+      Dashboard.classList.add('hidden');
+    });
+
+});
