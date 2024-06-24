@@ -822,3 +822,16 @@ def experiment_planning_17(request):
         "last_completed_step": request.session.get("last_completed_step", 0),
     }
     return render(request, "experiment_planning/17.html", context)
+
+
+@login_required
+@track_user_progress(stage=18)
+def experiment_planning_completed(request):
+    request.session.pop("variant_number", None)
+    request.session.pop("last_completed_step", None)
+    request.session.pop("selected_optional_model_component", None)
+
+    context = {
+        "user": request.user,
+    }
+    return render(request, "experiment_planning/completed.html", context)

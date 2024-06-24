@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+{% include 'head.html' %}
+<body class="bg-bg text-text">
+  {% include 'menu.html' %}
+  {% load static %}
+  <main class="flex items-center justify-center w-screen mt-10 px-40">
+    <div class="flex flex-col bg-white w-full h-[33rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-5 relative">
+      <h1 class="flex justify-center font-semibold text-3xl">{{ user }}, вы успешно провели планирование эксперимента!</h1>
+      <hr class="mt-4 border-[1.5px] border-cell2">
+      <div class="grid justify-center items-center gap-y-8 px-40">
+        <br>
+        <img src="{% static 'app/img/never-gonna-give-you-up.jpg' %}" width="500" height="300">
+      </div>
+    </div>
+  </main>
+  <div class="flex items-center justify-end w-screen mt-10 px-40">
+    <a href="{% url 'profile' %}"
+      class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Перейти в профиль</a>
+  </div>
+  {% include 'sidebar.html' %}
+</body>
+</html>
