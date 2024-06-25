@@ -17,14 +17,20 @@ planning_experiments = [
 ]
 
 for m, alpha in planning_experiments:
-    cursor.execute('''
+    cursor.execute(
+        """
     INSERT INTO experiment_plannings (m, alpha) VALUES (?, ?)
-    ''', (m, alpha))
+    """,
+        (m, alpha),
+    )
 
 for experiment_id, factor_name, factor_value, delta_name, delta_value in factors:
-    cursor.execute('''
+    cursor.execute(
+        """
     INSERT INTO factors (experiment_planning_id, factor_name, factor_value, delta_name, delta_value) VALUES (?, ?, ?, ?, ?)
-    ''', (experiment_id, factor_name, factor_value, delta_name, delta_value))
+    """,
+        (experiment_id, factor_name, factor_value, delta_name, delta_value),
+    )
 
 conn.commit()
 conn.close()

@@ -2,7 +2,9 @@ import itertools
 from typing import Any
 
 
-def is_model_appropriate(model: str, experiments_amt: int, degrees_of_freedom: int) -> bool:
+def is_model_appropriate(
+    model: str, experiments_amt: int, degrees_of_freedom: int
+) -> bool:
     """Check whether user's given model is good or not."""
     true_summands_amt = experiments_amt - degrees_of_freedom
     given_components = set(split_model(model))
@@ -15,13 +17,25 @@ def is_model_appropriate(model: str, experiments_amt: int, degrees_of_freedom: i
     optional_components = ["a12x1x2", "a13x1x3", "a23x2x3", "a123x1x2x3"]
     if true_summands_amt == 6:
         required_components.append("a4x4")
-        optional_components.extend(["a14x1x4", "a24x2x4", "a34x3x4", "a124x1x2x4", "a134x1x3x4", "a234x2x3x4", "a1234x1x2x3x4"])
+        optional_components.extend(
+            [
+                "a14x1x4",
+                "a24x2x4",
+                "a34x3x4",
+                "a124x1x2x4",
+                "a134x1x3x4",
+                "a234x2x3x4",
+                "a1234x1x2x3x4",
+            ]
+        )
 
     for req_component in required_components:
         if req_component not in given_components:
             return False
 
-    optional_components_count = sum(1 for component in optional_components if component in given_components)
+    optional_components_count = sum(
+        1 for component in optional_components if component in given_components
+    )
     if optional_components_count != 1:
         return False
 
@@ -47,7 +61,9 @@ def get_specified_model(coefficients: dict[str, str], selected_model: str) -> li
     return true_components
 
 
-def get_specified_model_with_initial_factors(variant: int, optional_component: str) -> str:
+def get_specified_model_with_initial_factors(
+    variant: int, optional_component: str
+) -> str:
     if variant == 1:
         base = "65.556-1.869(X1-0.5)/0.5+1.081(X2-6)/1+17.806(X3-10)/2"
         if optional_component == "x1x2":
@@ -87,19 +103,28 @@ def get_planning_matrix_col(column: str, factors_num: int) -> list[int | None]:
     combinations = list(itertools.product(values, repeat=factors_num))
 
     if column == "x0":
-        return [1 for _ in range(2 ** factors_num)]
+        return [1 for _ in range(2**factors_num)]
 
     if len(column) == 2:
         idx = int(column[-1]) - 1
         return [comb[idx] for comb in combinations]
 
-    return [None for _ in range(2 ** factors_num)]
+    return [None for _ in range(2**factors_num)]
 
 
 def make_initial_results_matrix() -> dict[str, list]:  # TODO: generate this
     matrix = {
         "x1": [0, 1, 1, 0, 1, 0, 0, 1],
-        "x2": [5, 5, 7, 7, 7, 7, 5, 5, ],
+        "x2": [
+            5,
+            5,
+            7,
+            7,
+            7,
+            7,
+            5,
+            5,
+        ],
         "x3": [12, 12, 12, 12, 8, 8, 8, 8],
         "y1": [90.4, 92.6, 81.2, 70, 20.2, 94.9, 12.9, 62.5],
         "y2": [91.4, 91.6, 80.2, 71, 19.2, 95.9, 13.9, 61.5],
@@ -108,15 +133,15 @@ def make_initial_results_matrix() -> dict[str, list]:  # TODO: generate this
         "y5": [91.4, 92.6, 80.2, 72, 20.2, 93.9, 13.9, 62.5],
         "y6": [91.4, 93.6, 81.2, 71, 20.2, 94.9, 12.9, 60.5],
         "y7": [91.4, 91.6, 81.2, 69, 21.2, 92.9, 14.9, 62.5],
-        "y8": [92.4, 90.6, 83.2, 70, 18.2, 95.9, 13.9, 63.5]
+        "y8": [92.4, 90.6, 83.2, 70, 18.2, 95.9, 13.9, 63.5],
     }
     return matrix
 
 
 def make_experiments_results_matrix(
-        initial_experiment_results: dict[str, list],
-        model_matrix: dict[str, list],
-        prefix: str
+    initial_experiment_results: dict[str, list],
+    model_matrix: dict[str, list],
+    prefix: str,
 ) -> dict[str, list]:
     # TODO: generate this
     result_matrix = {
@@ -133,9 +158,9 @@ def make_experiments_results_matrix(
 
 
 def get_planning_matrix_dct(
-        planning_matrix_columns: list[str],
-        optional_component: str,
-        factors_num: int,
+    planning_matrix_columns: list[str],
+    optional_component: str,
+    factors_num: int,
 ) -> dict[str, list[int]]:
 
     matrix_dct = {}
@@ -146,7 +171,10 @@ def get_planning_matrix_dct(
         )
 
     step = 2
-    x_cols_to_multiply = [optional_component[i:i + step] for i in range(0, len(optional_component), step)]
+    x_cols_to_multiply = [
+        optional_component[i : i + step]
+        for i in range(0, len(optional_component), step)
+    ]
     product_col = matrix_dct[x_cols_to_multiply[0]]
     for x_value in x_cols_to_multiply[1:]:
         product_col = [a * b for a, b in zip(product_col, matrix_dct[x_value])]
@@ -155,8 +183,13 @@ def get_planning_matrix_dct(
     return matrix_dct
 
 
-def make_calculations(m: float, matrix: list[list[float | None]], factors_num: int, planning_matrix_dct: dict[str, [int | None]]) -> dict[str, Any]:
-    N = 2 ** factors_num
+def make_calculations(
+    m: float,
+    matrix: list[list[float | None]],
+    factors_num: int,
+    planning_matrix_dct: dict[str, [int | None]],
+) -> dict[str, Any]:
+    N = 2**factors_num
     s2_vals = []
     avg_vals = []
     y_vals: list[list[float]] = []
@@ -166,10 +199,12 @@ def make_calculations(m: float, matrix: list[list[float | None]], factors_num: i
         avg = sum(vals) / m
         s2 = (1 / (m - 1)) * (sum((val - avg) ** 2 for val in vals))
         s2_vals.append(s2)
-        s = s2 ** 0.5
+        s = s2**0.5
         u_min = abs(avg - min(vals)) / s
         u_max = abs(avg - max(vals)) / s
-        result.append([avg, round(s2, 3), round(s, 3), round(u_min, 3), round(u_max, 3)])
+        result.append(
+            [avg, round(s2, 3), round(s, 3), round(u_min, 3), round(u_max, 3)]
+        )
         avg_vals.append(avg)
         y_vals.append(vals)
 
@@ -187,21 +222,24 @@ def make_calculations(m: float, matrix: list[list[float | None]], factors_num: i
     for r in range(len(x_r_vals)):
         a_r_vals.append(sum(x_r * avg for x_r, avg in zip(x_r_vals[r], avg_vals)) / N)
 
-    tp_vals = [abs(a_r) / s2_a ** 0.5 for a_r in a_r_vals]
+    tp_vals = [abs(a_r) / s2_a**0.5 for a_r in a_r_vals]
 
     y_triangle_vals = []
     for i in range(len(x_r_vals[0])):
         y_triangle = (
-                a_r_vals[0] +
-                a_r_vals[1] * x_r_vals[1][i] +
-                a_r_vals[2] * x_r_vals[2][i] +
-                a_r_vals[3] * x_r_vals[3][i] +
-                a_r_vals[4] * x_r_vals[4][i]
+            a_r_vals[0]
+            + a_r_vals[1] * x_r_vals[1][i]
+            + a_r_vals[2] * x_r_vals[2][i]
+            + a_r_vals[3] * x_r_vals[3][i]
+            + a_r_vals[4] * x_r_vals[4][i]
         )
         y_triangle_vals.append(y_triangle)
 
-    s2_ad = sum((y_triangle - avg) ** 2 for y_triangle, avg in zip(y_triangle_vals, avg_vals)) / (
-                N - 5)  # 5 - кол-во значимых коэф
+    s2_ad = sum(
+        (y_triangle - avg) ** 2 for y_triangle, avg in zip(y_triangle_vals, avg_vals)
+    ) / (
+        N - 5
+    )  # 5 - кол-во значимых коэф
 
     f_criterion = s2_ad / s2_y
 
@@ -230,7 +268,9 @@ def lists_to_dict(lists: list[list], columns: list[str]) -> dict[str, list]:
     return result
 
 
-def dict_to_lists(dct: dict[str, list[float | None]], rows_amt: int) -> list[list[float | None]]:
+def dict_to_lists(
+    dct: dict[str, list[float | None]], rows_amt: int
+) -> list[list[float | None]]:
     lists_matrix = [[] for _ in range(rows_amt)]
     for key, lst in dct.items():
         for i, val in enumerate(lst):
@@ -252,20 +292,16 @@ def get_grubbs_matrix() -> dict[float, list[float]]:
 
 def get_grubbs_criterion(m: float, alpha: float) -> float:
     table = get_grubbs_matrix()
-    if alpha in table and m-3 < len(table[alpha]):
-        return table[alpha][int(m-3)]
+    if alpha in table and m - 3 < len(table[alpha]):
+        return table[alpha][int(m - 3)]
 
 
 def get_fisher_matrix(alpha: float) -> dict[str, list[float]]:
     matrix = {}
     if alpha == 0.05:
-        matrix.update({
-
-        })
+        matrix.update({})
     if alpha == 0.1:
-        matrix.update({
-
-        })
+        matrix.update({})
     return matrix
 
 

@@ -11,7 +11,9 @@ class ExperimentPlannings(models.Model):
 
 
 class Factors(models.Model):
-    experiment_planning = models.ForeignKey(to=ExperimentPlannings, on_delete=models.CASCADE)
+    experiment_planning = models.ForeignKey(
+        to=ExperimentPlannings, on_delete=models.CASCADE
+    )
     factor_name = models.CharField(max_length=20)
     factor_value = models.FloatField()
     delta_name = models.CharField(max_length=20)
@@ -30,7 +32,9 @@ class UserActions(models.Model):
     attempt_num = models.IntegerField()
     completed_step_num = models.IntegerField()
     completed_step_at = models.DateTimeField(auto_now_add=True)
-    regression_analysis_type = models.CharField(max_length=50, choices=RegressionAnalysisType.choices)
+    regression_analysis_type = models.CharField(
+        max_length=50, choices=RegressionAnalysisType.choices
+    )
     variant_num = models.IntegerField()
 
     class Meta:

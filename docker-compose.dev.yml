@@ -23,5 +23,3 @@ services:
     env_file: .env.dependencies
     ports:
       - 5432:5432
-
-

@@ -4,7 +4,12 @@ from django.db.models import Max
 from functools import wraps
 
 from main.models import Factors, ExperimentPlannings, UserActions
-from main.services import make_experiments_results_matrix, dict_to_lists, get_planning_matrix_dct, make_calculations
+from main.services import (
+    make_experiments_results_matrix,
+    dict_to_lists,
+    get_planning_matrix_dct,
+    make_calculations,
+)
 
 
 def track_user_progress(stage):
@@ -20,7 +25,7 @@ def track_user_progress(stage):
             last_attempt_num = UserActions.objects.filter(
                 user_id=request.user.id,
                 regression_analysis_type="EXPERIMENT_PLANNING",
-            ).aggregate(Max('attempt_num'))['attempt_num__max']
+            ).aggregate(Max("attempt_num"))["attempt_num__max"]
             variant_number = request.session.get("variant_number")
 
             prev_step_already_done = UserActions.objects.filter(
@@ -41,7 +46,9 @@ def track_user_progress(stage):
                 user_action.save()
 
             return view_func(request, *args, **kwargs)
+
         return _wrapped_view
+
     return decorator
 
 
@@ -54,23 +61,61 @@ def get_experiment_data(do_calculations=False, prefix=""):
 
             variant_number = request.session["variant_number"]
             request.factors = Factors.objects.filter(experiment_planning=variant_number)
-            request.experiment_planning = ExperimentPlannings.objects.filter(pk=variant_number).first()
+            request.experiment_planning = ExperimentPlannings.objects.filter(
+                pk=variant_number
+            ).first()
             request.factors_num = request.factors.exclude(delta_value=0).count()
-            request.experiment_results_columns = ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"]
+            request.experiment_results_columns = [
+                "y1",
+                "y2",
+                "y3",
+                "y4",
+                "y5",
+                "y6",
+                "y7",
+                "y8",
+            ]
             if request.factors_num == 3:
-                request.planning_matrix_columns = ["x0", "x1", "x2", "x3", "x1x2", "x1x3", "x2x3", "x1x2x3"]
+                request.planning_matrix_columns = [
+                    "x0",
+                    "x1",
+                    "x2",
+                    "x3",
+                    "x1x2",
+                    "x1x3",
+                    "x2x3",
+                    "x1x2x3",
+                ]
             if request.factors_num == 4:
                 request.planning_matrix_columns = [
-                    "x0", "x1", "x2", "x3", "x4", "x1x2", "x1x3", "x1x4",
-                    "x2x3", "x2x4", "x1x2x3", "x1x2x4", "x2x3x4", "x1x2x3x4"
+                    "x0",
+                    "x1",
+                    "x2",
+                    "x3",
+                    "x4",
+                    "x1x2",
+                    "x1x3",
+                    "x1x4",
+                    "x2x3",
+                    "x2x4",
+                    "x1x2x3",
+                    "x1x2x4",
+                    "x2x3x4",
+                    "x1x2x3x4",
                 ]
 
             if do_calculations:
-                true_exp_results = make_experiments_results_matrix({}, {}, prefix=prefix)
-                true_exp_results_lists = dict_to_lists(true_exp_results, 2**request.factors_num)
+                true_exp_results = make_experiments_results_matrix(
+                    {}, {}, prefix=prefix
+                )
+                true_exp_results_lists = dict_to_lists(
+                    true_exp_results, 2**request.factors_num
+                )
                 planning_matrix_dct = get_planning_matrix_dct(
                     planning_matrix_columns=request.planning_matrix_columns,
-                    optional_component=request.session.get("selected_optional_model_component", "x1x2"),
+                    optional_component=request.session.get(
+                        "selected_optional_model_component", "x1x2"
+                    ),
                     factors_num=request.factors_num,
                 )
                 request.calculations = make_calculations(
@@ -81,6 +126,7 @@ def get_experiment_data(do_calculations=False, prefix=""):
                 )
 
             return view_func(request, *args, **kwargs)
+
         return _wrapped_view
 
     return decorator
