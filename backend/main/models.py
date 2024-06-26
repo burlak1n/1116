@@ -39,3 +39,16 @@ class UserActions(models.Model):
 
     class Meta:
         db_table = "user_actions"
+        indexes = [
+            models.Index(fields=["completed_step_at"], name="idx_completed_step_at"),
+            models.Index(
+                fields=["user_id", "attempt_num"], name="idx_user_id_attempt_num"
+            ),
+            models.Index(
+                fields=["regression_analysis_type"], name="idx_regression_analysis_type"
+            ),
+            models.Index(
+                fields=["regression_analysis_type", "completed_step_at"],
+                name="idx_reg_type_completed_step_at",
+            ),
+        ]
