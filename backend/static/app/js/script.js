@@ -17,6 +17,23 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 
+//Отображение и скрытие обратной связи
+document.addEventListener("DOMContentLoaded", function () {
+  const feedbackBtn = document.getElementById("feedbackBtn");
+  const feedback = document.getElementById("feedbackPopUp");
+  const feedbackClose = document.getElementById("feedbackClose");
+
+  feedbackBtn.addEventListener("click", function () {
+    feedback.classList.remove("hidden");
+    feedback.classList.add("flex");
+  });
+
+  feedbackClose.addEventListener("click", function () {
+    feedback.classList.remove("flex");
+    feedback.classList.add("hidden");
+  });
+});
+
 //Отображение и скрытие инфоблока
 const infoBtn = document.getElementById('infoBtn');
 const info = document.getElementById('info');

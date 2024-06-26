@@ -1,21 +1,38 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-{% include 'head.html' %}
+  {% include 'head.html' %}
+  <body class="overflow-x-hidden bg-bg text-text">
+    {% include 'menu.html' %}
+    <main class="px-40 mt-10 flex w-screen items-center justify-center">
+      <div class="flex flex-col bg-white w-full h-[33rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-3 relative">
+        <div class="flex justify-between items-center px-10">
+          <h1></h1>
+          <h1 class="flex justify-center text-3xl font-semibold py-2">Этап 4. Заполнение матрицы планирования</h1>
+          {% include 'feedback_button.html' %}
+        </div>
+        <hr class="border-[1.5px] border-cell2" />
+        <form id="experimentForm" action="{% url 'experiment_planning_4' %}" method="post">
+          {% csrf_token %}
+        <div class="mt-4 px-10 text-center">
+          <span class="text-center text-lg">Заданная вами модель: {{ selected_model }} <br></span>
+          <span class="text-center font-medium">Заполните необходимые поля результатов опытов</span>
+          <div class="flex justify-center items-center tracking-tighter gap-4 text-[12px] tracking-tighter mt-8">
+            <style>
+              input.success {
+                  border-color: green;
+                  box-shadow: 0 0 2px green;
+              }
 
-<body class="bg-bg text-text overflow-x-hidden">
-{% include 'menu.html' %}
-  <main class="flex items-center justify-center w-screen mt-10 px-40">
-    <div class="flex flex-col bg-white w-full h-[50rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-5 relative">
-      <h1 class="flex justify-center font-semibold text-3xl">Этап 4. Заполнение матрицы планирования</h1>
-      <hr class="mt-4 border-[1.5px] border-cell2">
-      <form id="experimentForm" action="{% url 'experiment_planning_4' %}" method="post">
-        {% csrf_token %}
-      <div class="px-40 mt-2">
-        <span class="flex text-center text-lg font-semibold">Заданная вами модель: <br> {{ selected_model }}</span>
-        <div class="flex justify-center gap-x-20">
-          <div class="grid items-center justify-center">
-            <span class="text-center">Заполните только необходимые поля</span>
-            <table>
+              input.error {
+                  border-color: red;
+                  box-shadow: 0 0 2px red;
+              }
+              .cellHeader {
+                padding-left: 0rem;
+                padding-right: 0rem;
+              }
+            </style>
+            <table style="border-spacing: 1px;">
               <thead>
                 <tr>
                   <td class="cellHeader">№</td>
@@ -29,16 +46,13 @@
                 <tr>
                   <td class="cellHeader">{{ i }}</td>
                   {% for col in planning_matrix_columns_save_data %}
-                  <td class="borderCell"><input class="pl-2 w-13" type="number" name="{{ col }}" data-save-group="{{ col }}"></td>
+                  <td class="borderCell"><input class="pl-0.5 w-4" type="number" name="{{ col }}" data-save-group="{{ col }}"></td>
                   {% endfor %}
                 </tr>
                 {% endfor %}
               </tbody>
             </table>
-          </div>
-          <div class="grid items-end justify-center">
-            <span class="text-center">Заполните поля результатов опытов</span>
-            <table>
+            <table style="border-spacing: 1px;">
               <thead>
                 <tr>
                   <td class="cellHeader">№</td>
@@ -53,17 +67,14 @@
                 <tr>
                   <td class="cellHeader">{{ row }}</td>
                   {% for col in experiment_results_columns_save_data %}
-                    <td class="borderCell"><input class="pl-2 w-13" type="number" step="any" name="{{ col }}" data-save-group="{{ col }}"></td>
+                    <td class="borderCell"><input class="pl-0.5 w-6" type="number" step="any" name="{{ col }}" data-save-group="{{ col }}"></td>
                   {% endfor %}
                   <td class="borderCell bg-cell"><button type="button" class="px-1" onclick="pasteRow(this)">Вставить</button></td>
                 </tr>
                 {% endfor %}
               </tbody>
             </table>
-          </div>
-        </div>
-        <div class="flex justify-center gap-x-40 mt-5">
-            <table class="shadow-[0_0_10px_0px_rgba(0,0,0,0.3)]">
+            <table style="border-spacing: 1px;">
               <thead>
                 <tr>
                   {% for header_cell in initial_results_matrix.keys %}
@@ -82,25 +93,25 @@
                 {% endfor %}
               </thead>
             </table>
+          </div>
         </div>
-        
+        <div class="absolute bottom-5 flex w-full items-center justify-center">
+          <button class="rounded-lg bg-button px-14 py-3 font-semibold text-white shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">
+            Проверить
+          </button>
+        </div>
+        </form>
+        {% load static %}
+        <script src="{% static 'app/js/copy_paste_table_rows.js' %}"></script>
+        <script src="{% static 'app/js/form_saver.js' %}"></script>
+        <script src="{% static 'app/js/table_form_validation.js' %}"></script>
+        <script>
+          var fieldsToCheck = {{ cols_to_check|safe }};
+          setupFormValidation(fieldsToCheck, 'experimentForm');
+        </script>
       </div>
-      <div class="flex items-center justify-center absolute bottom-5 w-full">
-        <button
-          class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
-      </div>
-      </form>
-      {% load static %}
-      <script src="{% static 'app/js/copy_paste_table_rows.js' %}"></script>
-      <script src="{% static 'app/js/form_saver.js' %}"></script>
-      <script src="{% static 'app/js/table_form_validation.js' %}"></script>
-      <script>
-        var fieldsToCheck = {{ cols_to_check|safe }};
-        setupFormValidation(fieldsToCheck, 'experimentForm');
-      </script>
-    </div>
-  </main>
-  <div class="flex items-center justify-between w-screen my-8 px-40">
+    </main>
+    <div class="flex items-center justify-between w-screen mt-10 px-40">
     <a href="{% url 'experiment_planning_3' %}"
       class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Назад</a>
         {% if last_completed_step >= 4 or True %}
@@ -112,5 +123,5 @@
     {% endif %}
   </div>
 {% include 'sidebar.html' %}
-</body>
+  </body>
 </html>

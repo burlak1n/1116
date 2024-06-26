@@ -1,9 +1,7 @@
-from collections import defaultdict
 from datetime import timedelta
 from http.client import HTTPException
 
-from django.contrib.postgres.aggregates import ArrayAgg
-from django.db.models import Max, Subquery, OuterRef, IntegerField
+from django.db.models import Max, Subquery, OuterRef
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required

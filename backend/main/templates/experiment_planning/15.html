@@ -6,7 +6,11 @@
   <main class="flex items-center justify-center w-screen mt-10 px-40">
     <div class="flex flex-col bg-white w-full h-[33rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-5 relative">
       {% include 'experiment_planning/info_button.html' %}
-      <h1 class="flex justify-center font-semibold text-3xl text-center">Этап 15. Уточнённая модель с исходными факторами</h1>
+      <div class="flex justify-between px-10">
+        <h1></h1>
+        <h1 class="flex justify-center text-3xl font-semibold">Этап 15. Уточнённая модель с исходными факторами</h1>
+        {% include 'feedback_button.html' %}
+      </div>
       <hr class="mt-4 border-[1.5px] border-cell2">
       <form id="experimentForm" action="{% url 'experiment_planning_15' %}" method="post">
       {% csrf_token %}
