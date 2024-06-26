@@ -1,10 +1,14 @@
+from collections import defaultdict
+from datetime import timedelta
 from http.client import HTTPException
 
-from django.db.models import Max
+from django.contrib.postgres.aggregates import ArrayAgg
+from django.db.models import Max, Subquery, OuterRef, IntegerField
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.csrf import csrf_protect
 
 from main.decorators import get_experiment_data, track_user_progress
@@ -68,20 +72,32 @@ def experiment_planning_users_activity(request):
     Затем брать максимальные completed_step_num из максимальных (последних) попыток каждого польз-ля.
     """
 
+    recent_actions = UserActions.objects.filter(
+        regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
+        completed_step_at__gte=timezone.now() - timedelta(hours=1),
+    )
+    user_actions = UserActions.objects.filter(
+        regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
+        completed_step_at__gte=timezone.now() - timedelta(hours=1),
+        attempt_num=Subquery(
+            recent_actions.filter(user_id=OuterRef("user_id"))
+            .values("user_id")
+            .annotate(max_attempt_num=Max("attempt_num"))
+            .values("max_attempt_num")[:1]
+        ),
+    )
+
+    user_and_max_step = {}
+    for action in user_actions:
+        # print(action.user_id, action.attempt_num, action.completed_step_num)
+        if action.user_id not in user_and_max_step:
+            user_and_max_step[action.user_id] = action.completed_step_num
+        elif action.completed_step_num > user_and_max_step[action.user_id]:
+            user_and_max_step[action.user_id] = action.completed_step_num
+
     response = {
-        "users": [
-            "Участник 1",
-            "Участник 2",
-            "Участник 3",
-            "Участник 4",
-            "Участник 5",
-            "Участник 6",
-            "Участник 7",
-            "Участник 8",
-            "Участник 9",
-            "Участник 10",
-        ],
-        "completed_steps": [2, 4, 3, 17, 2, 3, 16, 8, 12, 2],
+        "users": [f"Участник {idx+1}" for idx in range(len(user_and_max_step))],
+        "completed_steps": list(user_and_max_step.values()),
     }
 
     return JsonResponse(response)

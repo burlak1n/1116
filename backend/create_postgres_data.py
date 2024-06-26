@@ -1,7 +1,17 @@
-import psycopg2
-
 import environ
+import os
 
+import psycopg2
+from datetime import datetime, timedelta
+
+from django.contrib.auth.hashers import make_password
+from psycopg2 import sql
+
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "backend.settings")
+
+import django
+
+django.setup()
 
 env = environ.Env()
 env.read_env(env.str("ENV_PATH", "../.env.dependencies"))
@@ -26,8 +36,98 @@ planning_experiments = [
     # (3.0, 0.01),
 ]
 
+test_users = [
+    {"username": "user1", "password": "pass1", "email": "user1@example.com"},
+    {"username": "user2", "password": "pass2", "email": "user2@example.com"},
+    {"username": "user3", "password": "pass3", "email": "user3@example.com"},
+    {"username": "user4", "password": "pass4", "email": "user4@example.com"},
+    {"username": "user5", "password": "pass5", "email": "user5@example.com"},
+    {"username": "user6", "password": "pass6", "email": "user6@example.com"},
+    {"username": "user7", "password": "pass7", "email": "user7@example.com"},
+    {"username": "admin", "password": "admin", "email": "admin@admin.ru"},
+    {"username": "vasya", "password": "promprog", "email": "vasya@vasya.ru"},
+]
+
+test_data = [
+    (1, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=30), 1, 5, 2),
+    (1, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=30), 2, 4, 3),
+    (1, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=20), 1, 10, 2),
+    # должно вывести 4 (за последний час сделал несколько попыток)
+    (2, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=10), 1, 7, 1),
+    (
+        2,
+        "EXPERIMENT_PLANNING",
+        datetime.now() - timedelta(minutes=5),
+        1,
+        15,
+        1,
+    ),  # attempt, completed_step, variant
+    # должно вывести 15 (одна попытка, несколько выполненных шагов)
+    (3, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=37), 3, 3, 1),
+    (3, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=35), 3, 8, 1),
+    (3, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=35), 3, 9, 1),
+    # должно вывести 9 (одна попытка, несколько выполненных шагов)
+    (4, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=35), 1, 10, 3),
+    # должно вывести 10 (одна попытка, один выполненный шаг)
+    (5, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=86), 3, 0, 1),
+    (5, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=85), 3, 1, 1),
+    # должно вывести ничего (все попытки за пределами часа)
+    (6, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=80), 1, 9, 1),
+    (
+        6,
+        "EXPERIMENT_PLANNING",
+        datetime.now() - timedelta(minutes=37),
+        2,
+        3,
+        1,
+    ),  # attempt, completed_step, variant
+    # должно вывести 3 (одна попытка за пределом часа)
+    (7, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=30), 1, 5, 2),
+    (7, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=30), 2, 3, 1),
+    (7, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=20), 1, 10, 2),
+    # должно вывести 3 (за последний час сделал несколько попыток)
+    (8, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=80), 1, 5, 2),
+    (8, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=30), 2, 7, 1),
+    (8, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=80), 1, 10, 2),
+    # должно вывести 7 (некоторые попытки за пределом часа)
+    (9, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=10), 2, 7, 1),
+    (
+        9,
+        "EXPERIMENT_PLANNING",
+        datetime.now() - timedelta(minutes=5),
+        2,
+        14,
+        1,
+    ),  # attempt, completed_step, variant
+    # должно вывести 14 (одна попытка, несколько выполненных шагов)
+    # итого 4 15 9 10 3 3 7 14
+]
+
 with psycopg2.connect(**db_config) as conn:
     with conn.cursor() as cursor:
+        cursor.execute(
+            "TRUNCATE TABLE auth_user, experiment_plannings, factors, user_actions RESTART IDENTITY CASCADE;"
+        )
+
+        for user_data in test_users:
+            hashed_password = make_password(user_data["password"])
+            cursor.execute(
+                """
+                INSERT INTO auth_user (username, password, email, is_superuser, is_staff, is_active, date_joined, first_name, last_name)
+                VALUES (%s, %s, %s, %s, %s, %s, NOW(), %s, %s)
+                """,
+                (
+                    user_data["username"],
+                    hashed_password,
+                    user_data["email"],
+                    False,
+                    False,
+                    True,
+                    "",
+                    "",
+                ),
+            )
+
         for m, alpha in planning_experiments:
             cursor.execute(
                 """
@@ -49,3 +149,13 @@ with psycopg2.connect(**db_config) as conn:
             """,
                 (experiment_id, factor_name, factor_value, delta_name, delta_value),
             )
+
+        insert_query = sql.SQL(
+            """
+                    INSERT INTO user_actions (user_id, regression_analysis_type, completed_step_at, attempt_num, completed_step_num, variant_num)
+                    VALUES (%s, %s, %s, %s, %s, %s)
+                """
+        )
+
+        for record in test_data:
+            cursor.execute(insert_query, record)

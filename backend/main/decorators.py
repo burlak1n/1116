@@ -24,22 +24,22 @@ def track_user_progress(stage):
 
             last_attempt_num = UserActions.objects.filter(
                 user_id=request.user.id,
-                regression_analysis_type="EXPERIMENT_PLANNING",
+                regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
             ).aggregate(Max("attempt_num"))["attempt_num__max"]
             variant_number = request.session.get("variant_number")
 
-            prev_step_already_done = UserActions.objects.filter(
+            prev_step_already_tracked = UserActions.objects.filter(
                 attempt_num=last_attempt_num,
                 completed_step_num=stage - 1,
-                regression_analysis_type="EXPERIMENT_PLANNING",
+                regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
                 user_id=request.user.id,
             ).exists()
 
-            if not prev_step_already_done:
+            if not prev_step_already_tracked:
                 user_action = UserActions(
                     attempt_num=last_attempt_num,
                     completed_step_num=stage - 1,
-                    regression_analysis_type="EXPERIMENT_PLANNING",
+                    regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
                     user_id=request.user.id,
                     variant_num=variant_number,
                 )

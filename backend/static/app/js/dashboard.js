@@ -19,8 +19,8 @@ document.addEventListener('DOMContentLoaded', (event) => {
                         datasets: [{
                             label: 'Количество пройденных этапов',
                             data: data.completed_steps,
-                            backgroundColor: 'rgba(255, 99, 132, 0.2)',
-                            borderColor: 'rgba(255, 99, 132, 1)',
+                            backgroundColor: 'rgba(143, 213, 149, 0.4)',
+                            borderColor: 'rgba(143, 213, 149, 1)',
                             borderWidth: 1
                         }]
                     },
