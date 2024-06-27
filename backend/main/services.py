@@ -2,6 +2,19 @@ import itertools
 from typing import Any
 
 
+def get_base_context(request, stage: int) -> dict[str, Any]:
+    base_context = {
+        "user": request.user,
+        "factors": request.factors,
+        "experiment_planning": request.experiment_planning,
+        "last_completed_step": request.session.get("last_completed_step", 0),
+        "steps": get_steps(),
+        "current_step": request.session.get("last_completed_step", 0) + 1,
+        "opened_step": stage
+    }
+    return base_context
+
+
 def is_model_appropriate(
     model: str, experiments_amt: int, degrees_of_freedom: int
 ) -> bool:

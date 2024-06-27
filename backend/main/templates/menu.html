@@ -5,13 +5,15 @@
     </a>
     <ol class="flex">
         {% for step in steps %}
-            {% if last_completed_step >= step.number %}
-                <li><a href="{% url step.url %}" class="headerA headerCompleted step-{{ step.number }}">{{ step.number }}</a></li>
-            {% elif step.number == current_step %}
-                <li><a href="{% url step.url %}" class="headerA headerCurrent step-{{ step.number }}">{{ step.number }}</a></li>
-            {% else %}
-                <li><a href="" class="headerA headerUnavailable step-{{ step.number }}">{{ step.number }}</a></li>
-            {% endif %}
+            <li>
+                <a href="{% if last_completed_step >= step.number or step.number == current_step %}{% url step.url %}{% else %}{% endif %}"
+                   class="headerA
+                          {% if last_completed_step >= step.number %}headerCompleted{% elif step.number == current_step %}headerCurrent{% else %}headerUnavailable{% endif %}
+                          step-{{ step.number }}
+                          {% if step.number == opened_step %}headerOpened{% endif %}">
+                    {{ step.number }}
+                </a>
+            </li>
         {% endfor %}
     </ol>
     <button
