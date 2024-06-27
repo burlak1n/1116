@@ -295,20 +295,22 @@ def experiment_planning_4(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=4)
-    context.update({
-        "selected_model": selected_model,
-        "initial_results_matrix": initial_results_matrix,
-        "planning_matrix_columns": request.planning_matrix_columns,
-        "planning_matrix_columns_save_data": [
-            prefix + col for col in request.planning_matrix_columns
-        ],
-        "experiment_results_columns": request.experiment_results_columns,
-        "experiment_results_columns_save_data": [
-            prefix + col for col in request.experiment_results_columns
-        ],
-        "cols_to_check": [prefix + col for col in request.planning_matrix_columns]
-        + [prefix + col for col in request.experiment_results_columns],
-    })
+    context.update(
+        {
+            "selected_model": selected_model,
+            "initial_results_matrix": initial_results_matrix,
+            "planning_matrix_columns": request.planning_matrix_columns,
+            "planning_matrix_columns_save_data": [
+                prefix + col for col in request.planning_matrix_columns
+            ],
+            "experiment_results_columns": request.experiment_results_columns,
+            "experiment_results_columns_save_data": [
+                prefix + col for col in request.experiment_results_columns
+            ],
+            "cols_to_check": [prefix + col for col in request.planning_matrix_columns]
+            + [prefix + col for col in request.experiment_results_columns],
+        }
+    )
     return render(request, "experiment_planning/4.html", context)
 
 
@@ -371,18 +373,20 @@ def experiment_planning_5(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=5)
-    context.update({
-        "y_columns": ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"],
-        "experiments_result_matrix": make_experiments_results_matrix(
-            {}, {}, prefix=prefix
-        ),
-        "calculation_matrix_inactive_columns": [
-            prefix + el for el in ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"]
-        ],
-        "calculation_matrix_columns": [
-            prefix + el for el in ["y_avg", "s2", "s", "u_min", "u_max"]
-        ],
-    })
+    context.update(
+        {
+            "y_columns": ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"],
+            "experiments_result_matrix": make_experiments_results_matrix(
+                {}, {}, prefix=prefix
+            ),
+            "calculation_matrix_inactive_columns": [
+                prefix + el for el in ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"]
+            ],
+            "calculation_matrix_columns": [
+                prefix + el for el in ["y_avg", "s2", "s", "u_min", "u_max"]
+            ],
+        }
+    )
     return render(request, "experiment_planning/5.html", context)
 
 
@@ -417,10 +421,12 @@ def experiment_planning_6(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=6)
-    context.update({
-        "calculated_values": calculated_values,
-        "grubbs_matrix": get_grubbs_matrix(),
-    })
+    context.update(
+        {
+            "calculated_values": calculated_values,
+            "grubbs_matrix": get_grubbs_matrix(),
+        }
+    )
     return render(request, "experiment_planning/6.html", context)
 
 
@@ -459,16 +465,18 @@ def experiment_planning_7(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=7)
-    context.update({
-        "experiments_result_matrix": make_experiments_results_matrix(
-            {}, {}, prefix=prefix
-        ),
-        "y_columns": ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"],
-        "calculated_values": calculated_values,
-        "u_table": get_grubbs_criterion(
-            m=request.experiment_planning.m, alpha=request.experiment_planning.alpha
-        ),
-    })
+    context.update(
+        {
+            "experiments_result_matrix": make_experiments_results_matrix(
+                {}, {}, prefix=prefix
+            ),
+            "y_columns": ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"],
+            "calculated_values": calculated_values,
+            "u_table": get_grubbs_criterion(
+                m=request.experiment_planning.m, alpha=request.experiment_planning.alpha
+            ),
+        }
+    )
     return render(request, "experiment_planning/7.html", context)
 
 
@@ -497,12 +505,14 @@ def experiment_planning_8(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=8)
-    context.update({
-        "fisher_matrix_0": get_fisher_matrix(alpha=0.05),
-        "fisher_matrix_1": get_fisher_matrix(alpha=0.1),
-        "m": request.experiment_planning.m,
-        "alpha": request.experiment_planning.alpha,
-    })
+    context.update(
+        {
+            "fisher_matrix_0": get_fisher_matrix(alpha=0.05),
+            "fisher_matrix_1": get_fisher_matrix(alpha=0.1),
+            "m": request.experiment_planning.m,
+            "alpha": request.experiment_planning.alpha,
+        }
+    )
     return render(request, "experiment_planning/8.html", context)
 
 
@@ -536,17 +546,21 @@ def experiment_planning_9(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=9)
-    context.update({
-        "experiments_result_matrix": make_experiments_results_matrix(
-            {}, {}, prefix=prefix
-        ),
-        "y_columns": ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"],
-        "calculated_values": calculated_values,
-        "u_table": get_grubbs_criterion(
-            m=request.experiment_planning.m, alpha=request.experiment_planning.alpha
-        ),
-        "f_table": get_fisher(row=3, col=3, alpha=request.experiment_planning.alpha),
-    })
+    context.update(
+        {
+            "experiments_result_matrix": make_experiments_results_matrix(
+                {}, {}, prefix=prefix
+            ),
+            "y_columns": ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"],
+            "calculated_values": calculated_values,
+            "u_table": get_grubbs_criterion(
+                m=request.experiment_planning.m, alpha=request.experiment_planning.alpha
+            ),
+            "f_table": get_fisher(
+                row=3, col=3, alpha=request.experiment_planning.alpha
+            ),
+        }
+    )
     return render(request, "experiment_planning/9.html", context)
 
 
@@ -596,15 +610,17 @@ def experiment_planning_10(request):
     ]
 
     context = get_base_context(request=request, stage=10)
-    context.update({
-        "coefficient_names": coefficient_names,
-        "experiments_result_matrix": make_experiments_results_matrix(
-            {}, {}, prefix=prefix
-        ),
-        "y_columns": ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"],
-        "calculated_values": calculated_values,
-        "x_cols_dct": x_cols_dct,
-    })
+    context.update(
+        {
+            "coefficient_names": coefficient_names,
+            "experiments_result_matrix": make_experiments_results_matrix(
+                {}, {}, prefix=prefix
+            ),
+            "y_columns": ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"],
+            "calculated_values": calculated_values,
+            "x_cols_dct": x_cols_dct,
+        }
+    )
     return render(request, "experiment_planning/10.html", context)
 
 
@@ -662,12 +678,14 @@ def experiment_planning_11(request):
     ]
 
     context = get_base_context(request=request, stage=11)
-    context.update({
-        "calculated_values": calculated_values,
-        "coefficients": list(
-            zip(coefficient_names, request.calculations["model_coefficients"])
-        ),
-    })
+    context.update(
+        {
+            "calculated_values": calculated_values,
+            "coefficients": list(
+                zip(coefficient_names, request.calculations["model_coefficients"])
+            ),
+        }
+    )
     return render(request, "experiment_planning/11.html", context)
 
 
@@ -699,12 +717,14 @@ def experiment_planning_12(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=12)
-    context.update({
-        "m": request.experiment_planning.m,
-        "alpha": request.experiment_planning.alpha,
-        "N": 2**request.factors_num,
-        "student_matrix": {},
-    })
+    context.update(
+        {
+            "m": request.experiment_planning.m,
+            "alpha": request.experiment_planning.alpha,
+            "N": 2**request.factors_num,
+            "student_matrix": {},
+        }
+    )
     return render(request, "experiment_planning/12.html", context)
 
 
@@ -754,16 +774,18 @@ def experiment_planning_13(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=13)
-    context.update({
-        "coefficients_and_t": list(
-            zip(
-                coefficient_names,
-                request.calculations["model_coefficients"],
-                request.calculations["t_criterion"],
-            )
-        ),
-        "student_coef": student_coef,
-    })
+    context.update(
+        {
+            "coefficients_and_t": list(
+                zip(
+                    coefficient_names,
+                    request.calculations["model_coefficients"],
+                    request.calculations["t_criterion"],
+                )
+            ),
+            "student_coef": student_coef,
+        }
+    )
     return render(request, "experiment_planning/13.html", context)
 
 
@@ -804,10 +826,12 @@ def experiment_planning_14(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=14)
-    context .update({
-        "selected_model": selected_model,
-        "coefficients": coefficients,
-    })
+    context.update(
+        {
+            "selected_model": selected_model,
+            "coefficients": coefficients,
+        }
+    )
     return render(request, "experiment_planning/14.html", context)
 
 
@@ -880,13 +904,15 @@ def experiment_planning_15(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=15)
-    context.update({
-        "specified_model": specified_model_str,
-        "central_values": central_values,
-        "deltas": deltas,
-        "positive_levels": positive_levels,
-        "negative_levels": negative_levels,
-    })
+    context.update(
+        {
+            "specified_model": specified_model_str,
+            "central_values": central_values,
+            "deltas": deltas,
+            "positive_levels": positive_levels,
+            "negative_levels": negative_levels,
+        }
+    )
     return render(request, "experiment_planning/15.html", context)
 
 
@@ -933,14 +959,16 @@ def experiment_planning_16(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=16)
-    context.update({
-        "experiments_result_matrix": make_experiments_results_matrix(
-            {}, {}, prefix=prefix
-        ),
-        "y_columns": ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"],
-        "calculated_values": calculated_values,
-        "x_cols_dct": x_cols_dct,
-    })
+    context.update(
+        {
+            "experiments_result_matrix": make_experiments_results_matrix(
+                {}, {}, prefix=prefix
+            ),
+            "y_columns": ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"],
+            "calculated_values": calculated_values,
+            "x_cols_dct": x_cols_dct,
+        }
+    )
     return render(request, "experiment_planning/16.html", context)
 
 
@@ -979,15 +1007,17 @@ def experiment_planning_17(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=17)
-    context.update({
-        "m": request.experiment_planning.m,
-        "alpha": request.experiment_planning.alpha,
-        "N": 2**request.factors_num,
-        "s2_y": request.calculations["s2_y"],
-        "s2_ad": request.calculations["s2_ad"],
-        "fisher_matrix_0": get_fisher_matrix(alpha=0.05),
-        "fisher_matrix_1": get_fisher_matrix(alpha=0.1),
-    })
+    context.update(
+        {
+            "m": request.experiment_planning.m,
+            "alpha": request.experiment_planning.alpha,
+            "N": 2**request.factors_num,
+            "s2_y": request.calculations["s2_y"],
+            "s2_ad": request.calculations["s2_ad"],
+            "fisher_matrix_0": get_fisher_matrix(alpha=0.05),
+            "fisher_matrix_1": get_fisher_matrix(alpha=0.1),
+        }
+    )
     return render(request, "experiment_planning/17.html", context)
 
 

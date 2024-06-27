@@ -10,7 +10,7 @@ def get_base_context(request, stage: int) -> dict[str, Any]:
         "last_completed_step": request.session.get("last_completed_step", 0),
         "steps": get_steps(),
         "current_step": request.session.get("last_completed_step", 0) + 1,
-        "opened_step": stage
+        "opened_step": stage,
     }
     return base_context
 
