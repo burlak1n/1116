@@ -85,7 +85,7 @@
       <script src="{% static 'app/js/table_form_validation.js' %}"></script>
       <script>
           var fieldsToCheck = ['stage10_model_coefficients'];
-          setupFormValidation(fieldsToCheck, 'experimentForm', 10);
+          setupFormValidation(fieldsToCheck, 'experimentForm', 10, "{% url 'experiment_planning_11' %}");
       </script>
     </div>
   </main>

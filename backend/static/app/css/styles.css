@@ -1588,7 +1588,7 @@ next-button.disabled {
   background-color: rgb(166 173 200 / var(--tw-bg-opacity));
   padding-left: 1.25rem;
   padding-right: 1.25rem;
-  font-size: 1.25rem;
+  font-size: 1.35rem;
   line-height: 1.75rem;
   font-weight: 400;
   --tw-text-opacity: 1;
@@ -1596,7 +1596,7 @@ next-button.disabled {
 }
 
 .headerCompleted {
-    color: rgb(153 255 153 / var(--tw-bg-opacity));
+    color: rgb(128 255 0 / var(--tw-bg-opacity));
 }
 
 .headerUnavailable {

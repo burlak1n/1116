@@ -49,7 +49,7 @@
       <script src="{% static 'app/js/form_validation.js' %}"></script>
       <script>
           var fieldsToCheck = ['stage14_specified_model'];
-          setupFormValidation(fieldsToCheck, 'experimentForm', 14);
+          setupFormValidation(fieldsToCheck, 'experimentForm', 14, "{% url 'experiment_planning_15' %}");
       </script>
     </div>
   </main>

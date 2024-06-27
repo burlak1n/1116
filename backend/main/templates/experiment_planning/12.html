@@ -32,7 +32,7 @@
       <script src="{% static 'app/js/form_validation.js' %}"></script>
       <script>
           var fieldsToCheck = ['stage12_coefficient_stat_significance'];
-          setupFormValidation(fieldsToCheck, 'experimentForm', 12);
+          setupFormValidation(fieldsToCheck, 'experimentForm', 12, "{% url 'experiment_planning_13' %}");
       </script>
       <div class="grid absolute bottom-5 left-8 gap-y-5">
         <button id="table12Btn"

@@ -78,7 +78,7 @@
       <script src="{% static 'app/js/table_form_validation.js' %}"></script>
       <script>
           var fieldsToCheck = ['stage11_s2_y', 'stage11_s2_a', 'stage11_t_criterion'];
-          setupFormValidation(fieldsToCheck, 'experimentForm', 11);
+          setupFormValidation(fieldsToCheck, 'experimentForm', 11, "{% url 'experiment_planning_12' %}");
       </script>
     </div>
   </main>

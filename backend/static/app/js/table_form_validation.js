@@ -12,7 +12,7 @@ function checkFormValidity(fieldsToCheck) {
 }
 
 // Функция для управления активацией кнопки "Далее"
-function toggleNextButton(enabled, currentStepNumber) {
+function toggleNextButton(enabled, currentStepNumber, urlToNextStep) {
     const nextButton = document.querySelector('.next-button');
     const currentStep = document.querySelector(`.step-${currentStepNumber}`);
     const nextStep = document.querySelector(`.step-${currentStepNumber+1}`);
@@ -24,6 +24,7 @@ function toggleNextButton(enabled, currentStepNumber) {
         currentStep.classList.add('headerCompleted');
         if (!nextStep.classList.contains('headerCompleted')) {
             nextStep.classList.add('headerCurrent');
+            nextStep.href = urlToNextStep;
         }
     } else {
         nextButton.classList.add('disabled');
@@ -31,7 +32,7 @@ function toggleNextButton(enabled, currentStepNumber) {
 }
 
 // Функция для настройки валидации формы
-function setupFormValidation(fieldsToCheck, formId, currentStepNumber) {
+function setupFormValidation(fieldsToCheck, formId, currentStepNumber, urlToNextStep) {
     const form = document.getElementById(formId);
     if (!form) {
         console.error(`Form with id ${formId} not found.`);
@@ -54,7 +55,7 @@ function setupFormValidation(fieldsToCheck, formId, currentStepNumber) {
         .then(data => {
             highlightCells(data, fieldsToCheck);
             const isValid = checkFormValidity(fieldsToCheck);
-            toggleNextButton(isValid, currentStepNumber); // Передаем currentStepNumber в toggleNextButton
+            toggleNextButton(isValid, currentStepNumber, urlToNextStep); // Передаем currentStepNumber в toggleNextButton
         })
         .catch(error => {
             console.error('Error during form submission:', error);

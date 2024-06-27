@@ -31,7 +31,7 @@
       <script src="{% static 'app/js/table_form_validation.js' %}"></script>
       <script>
           var fieldsToCheck = ['stage8_fisher'];
-          setupFormValidation(fieldsToCheck, 'experimentForm', 8);
+          setupFormValidation(fieldsToCheck, 'experimentForm', 8, "{% url 'experiment_planning_9' %}");
       </script>
 
       <div class="grid absolute bottom-5 left-8 gap-y-3">
