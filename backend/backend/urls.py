@@ -37,6 +37,11 @@ urlpatterns = [
         name="start_experiment_planning",
     ),
     path(
+        "experiment-planning/feedback/",
+        main_views.experiment_planning_feedback,
+        name="experiment_planning_feedback",
+    ),
+    path(
         "experiment-planning/1/",
         main_views.experiment_planning_1,
         name="experiment_planning_1",

@@ -1,14 +1,16 @@
 from datetime import timedelta
 from http.client import HTTPException
 
+from django.core.mail import send_mail
 from django.db.models import Max, Subquery, OuterRef
 from django.http import JsonResponse
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_protect
 
+from backend import settings
 from main.decorators import get_experiment_data, track_user_progress
 from main.models import ExperimentPlannings, UserActions
 from main.services import (
@@ -136,7 +138,32 @@ def start_experiment_planning(request):
         request.session["last_completed_step"] = 1
 
         return JsonResponse({"message": ""}, status=200)
-    return JsonResponse({"message": "Метод не поддерживается."}, status=405)
+    return JsonResponse({"message": "Метод не поддерживается"}, status=405)
+
+
+@login_required
+def experiment_planning_feedback(request):
+    if request.method == "POST":
+        message = request.POST.get("message")
+        stage = int(request.POST.get("stage"))
+
+        subject = "Новый отзыв по планированию эксперимента"
+        email_message = f"""Сообщение от пользователя {request.user}: {message}
+            Этап: {stage}
+            Вариант: {request.session.get("variant_number")}"""
+        recipient_list = [settings.EMAIL_HOST_USER]
+
+        if message:
+            send_mail(
+                subject,
+                email_message,
+                settings.DEFAULT_FROM_EMAIL,
+                recipient_list,
+                fail_silently=True,
+            )
+
+        return redirect(reverse(f"experiment_planning_{stage}"))
+    return JsonResponse({"message": "Метод не поддерживается"}, status=405)
 
 
 @login_required
