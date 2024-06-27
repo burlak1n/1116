@@ -889,6 +889,10 @@ video {
   width: 4rem;
 }
 
+.w-15 {
+  width: 5rem;
+}
+
 .w-2\/3 {
   width: 66.666667%;
 }
@@ -1588,7 +1592,25 @@ next-button.disabled {
   line-height: 1.75rem;
   font-weight: 400;
   --tw-text-opacity: 1;
-  color: rgb(255 255 255 / var(--tw-text-opacity));
+
+}
+
+.headerCompleted {
+    color: rgb(153 255 153 / var(--tw-bg-opacity));
+}
+
+.headerUnavailable {
+    color: rgb(255 255 255 / var(--tw-bg-opacity));
+}
+
+.headerCurrent {
+  color: rgb(255 223 0 / var(--tw-text-opacity));
+  font-weight: 700; /* Жирный шрифт для выделения текущего шага */
+}
+
+.headerOpened {
+  --tw-bg-opacity: 1;
+  background-color: rgb(139 146 172 / var(--tw-bg-opacity));
 }
 
 .headerA:hover {

@@ -28,6 +28,7 @@ from main.services import (
     get_specified_model_with_initial_factors,
     partly_int_format,
     get_fisher_matrix,
+    get_steps,
 )
 
 
@@ -146,6 +147,9 @@ def experiment_planning_1(request):
         "user": request.user,
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
+        "last_completed_step": request.session.get("last_completed_step", 0),
+        "steps": get_steps(),
+        "current_step": request.session.get("last_completed_step", 0) + 1,
     }
     return render(request, "experiment_planning/1.html", context)
 
@@ -154,6 +158,7 @@ def experiment_planning_1(request):
 @get_experiment_data()
 @track_user_progress(stage=2)
 def experiment_planning_2(request):
+
     if request.method == "POST":
         true_factors = request.factors.exclude(delta_value=0)
 
@@ -199,10 +204,8 @@ def experiment_planning_2(request):
             ],
         }
         valid_ans = all([all(lst) for key, lst in response.items()])
-        if valid_ans:
+        if valid_ans and request.session.get("last_completed_step", 0) < 2:
             request.session["last_completed_step"] = 2
-        else:
-            request.session["last_completed_step"] = 1
 
         return JsonResponse(response)
 
@@ -211,6 +214,8 @@ def experiment_planning_2(request):
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
         "last_completed_step": request.session.get("last_completed_step", 0),
+        "steps": get_steps(),
+        "current_step": request.session.get("last_completed_step", 0) + 1,
     }
     return render(request, "experiment_planning/2.html", context)
 
@@ -253,6 +258,8 @@ def experiment_planning_3(request):
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
         "last_completed_step": request.session.get("last_completed_step", 0),
+        "steps": get_steps(),
+        "current_step": request.session.get("last_completed_step", 0) + 1,
     }
     return render(request, "experiment_planning/3.html", context)
 
@@ -325,6 +332,8 @@ def experiment_planning_4(request):
         "cols_to_check": [prefix + col for col in request.planning_matrix_columns]
         + [prefix + col for col in request.experiment_results_columns],
         "last_completed_step": request.session.get("last_completed_step", 0),
+        "steps": get_steps(),
+        "current_step": request.session.get("last_completed_step", 0) + 1,
     }
     return render(request, "experiment_planning/4.html", context)
 
@@ -402,6 +411,8 @@ def experiment_planning_5(request):
             prefix + el for el in ["y_avg", "s2", "s", "u_min", "u_max"]
         ],
         "last_completed_step": request.session.get("last_completed_step", 0),
+        "steps": get_steps(),
+        "current_step": request.session.get("last_completed_step", 0) + 1,
     }
     return render(request, "experiment_planning/5.html", context)
 
@@ -431,10 +442,8 @@ def experiment_planning_6(request):
             ]
         }
         valid_ans = all([all(lst) for key, lst in response.items()])
-        if valid_ans:
+        if valid_ans and request.session.get("last_completed_step", 0) < 6:
             request.session["last_completed_step"] = 6
-        else:
-            request.session["last_completed_step"] = 5
 
         return JsonResponse(response)
 
@@ -445,6 +454,8 @@ def experiment_planning_6(request):
         "calculated_values": calculated_values,
         "grubbs_matrix": get_grubbs_matrix(),
         "last_completed_step": request.session.get("last_completed_step", 0),
+        "steps": get_steps(),
+        "current_step": request.session.get("last_completed_step", 0) + 1,
     }
     return render(request, "experiment_planning/6.html", context)
 
@@ -496,6 +507,8 @@ def experiment_planning_7(request):
             m=request.experiment_planning.m, alpha=request.experiment_planning.alpha
         ),
         "last_completed_step": request.session.get("last_completed_step", 0),
+        "steps": get_steps(),
+        "current_step": request.session.get("last_completed_step", 0) + 1,
     }
     return render(request, "experiment_planning/7.html", context)
 
@@ -533,6 +546,8 @@ def experiment_planning_8(request):
         "m": request.experiment_planning.m,
         "alpha": request.experiment_planning.alpha,
         "last_completed_step": request.session.get("last_completed_step", 0),
+        "steps": get_steps(),
+        "current_step": request.session.get("last_completed_step", 0) + 1,
     }
     return render(request, "experiment_planning/8.html", context)
 
@@ -580,6 +595,8 @@ def experiment_planning_9(request):
         ),
         "f_table": get_fisher(row=3, col=3, alpha=request.experiment_planning.alpha),
         "last_completed_step": request.session.get("last_completed_step", 0),
+        "steps": get_steps(),
+        "current_step": request.session.get("last_completed_step", 0) + 1,
     }
     return render(request, "experiment_planning/9.html", context)
 
@@ -641,6 +658,8 @@ def experiment_planning_10(request):
         "calculated_values": calculated_values,
         "x_cols_dct": x_cols_dct,
         "last_completed_step": request.session.get("last_completed_step", 0),
+        "steps": get_steps(),
+        "current_step": request.session.get("last_completed_step", 0) + 1,
     }
     return render(request, "experiment_planning/10.html", context)
 
@@ -707,6 +726,8 @@ def experiment_planning_11(request):
             zip(coefficient_names, request.calculations["model_coefficients"])
         ),
         "last_completed_step": request.session.get("last_completed_step", 0),
+        "steps": get_steps(),
+        "current_step": request.session.get("last_completed_step", 0) + 1,
     }
     return render(request, "experiment_planning/11.html", context)
 
@@ -747,6 +768,8 @@ def experiment_planning_12(request):
         "N": 2**request.factors_num,
         "student_matrix": {},
         "last_completed_step": request.session.get("last_completed_step", 0),
+        "steps": get_steps(),
+        "current_step": request.session.get("last_completed_step", 0) + 1,
     }
     return render(request, "experiment_planning/12.html", context)
 
@@ -809,6 +832,8 @@ def experiment_planning_13(request):
         ),
         "student_coef": student_coef,
         "last_completed_step": request.session.get("last_completed_step", 0),
+        "steps": get_steps(),
+        "current_step": request.session.get("last_completed_step", 0) + 1,
     }
     return render(request, "experiment_planning/13.html", context)
 
@@ -856,6 +881,8 @@ def experiment_planning_14(request):
         "selected_model": selected_model,
         "coefficients": coefficients,
         "last_completed_step": request.session.get("last_completed_step", 0),
+        "steps": get_steps(),
+        "current_step": request.session.get("last_completed_step", 0) + 1,
     }
     return render(request, "experiment_planning/14.html", context)
 
@@ -938,6 +965,8 @@ def experiment_planning_15(request):
         "positive_levels": positive_levels,
         "negative_levels": negative_levels,
         "last_completed_step": request.session.get("last_completed_step", 0),
+        "steps": get_steps(),
+        "current_step": request.session.get("last_completed_step", 0) + 1,
     }
     return render(request, "experiment_planning/15.html", context)
 
@@ -995,6 +1024,8 @@ def experiment_planning_16(request):
         "calculated_values": calculated_values,
         "x_cols_dct": x_cols_dct,
         "last_completed_step": request.session.get("last_completed_step", 0),
+        "steps": get_steps(),
+        "current_step": request.session.get("last_completed_step", 0) + 1,
     }
     return render(request, "experiment_planning/16.html", context)
 
@@ -1045,6 +1076,8 @@ def experiment_planning_17(request):
         "fisher_matrix_0": get_fisher_matrix(alpha=0.05),
         "fisher_matrix_1": get_fisher_matrix(alpha=0.1),
         "last_completed_step": request.session.get("last_completed_step", 0),
+        "steps": get_steps(),
+        "current_step": request.session.get("last_completed_step", 0) + 1,
     }
     return render(request, "experiment_planning/17.html", context)
 
@@ -1058,5 +1091,6 @@ def experiment_planning_completed(request):
 
     context = {
         "user": request.user,
+        "last_completed_step": 0,
     }
     return render(request, "experiment_planning/completed.html", context)

@@ -329,3 +329,7 @@ def get_student(m: float, N: int, alpha: float) -> float | None:
 
 def partly_int_format(values: list[float]) -> list[float | int]:
     return [int(el) if int(el) == el else el for el in values]
+
+
+def get_steps() -> list[dict[str, Any]]:
+    return [{"number": i, "url": f"experiment_planning_{i}"} for i in range(1, 18)]

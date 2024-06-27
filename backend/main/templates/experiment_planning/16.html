@@ -65,10 +65,10 @@
               </tr>
               {% for i in '01234567'|make_list %}
               <tr>
-                <td class="borderCell"><input class="pl-2 w-13" type="number" step="any"
+                <td class="borderCell"><input class="pl-2 w-15" type="number" step="any"
                                               name="stage16_y_triangle" data-save-group="stage16_y_triangle"></td>
                 {% if i == '0' %}
-                <td class="borderCell" rowspan="8"><input class="pl-2 w-14 h-56" type="number" step="any"
+                <td class="borderCell" rowspan="8"><input class="pl-2 w-15 h-56" type="number" step="any"
                                               name="stage16_s2_ad" data-save-group="stage16_s2_ad"></td>
                 {% endif %}
               </tr>
@@ -87,7 +87,7 @@
       <script src="{% static 'app/js/table_form_validation.js' %}"></script>
       <script>
           var fieldsToCheck = ['stage16_y_triangle', 'stage16_s2_ad'];
-          setupFormValidation(fieldsToCheck, 'experimentForm');
+          setupFormValidation(fieldsToCheck, 'experimentForm', 16);
       </script>
     </div>
   </main>

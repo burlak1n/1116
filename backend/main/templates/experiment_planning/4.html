@@ -107,7 +107,7 @@
         <script src="{% static 'app/js/table_form_validation.js' %}"></script>
         <script>
           var fieldsToCheck = {{ cols_to_check|safe }};
-          setupFormValidation(fieldsToCheck, 'experimentForm');
+          setupFormValidation(fieldsToCheck, 'experimentForm', 4);
         </script>
       </div>
     </main>

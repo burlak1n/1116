@@ -12,17 +12,26 @@ function checkFormValidity(fieldsToCheck) {
 }
 
 // Функция для управления активацией кнопки "Далее"
-function toggleNextButton(enabled) {
+function toggleNextButton(enabled, currentStepNumber) {
     const nextButton = document.querySelector('.next-button');
+    const currentStep = document.querySelector(`.step-${currentStepNumber}`);
+    const nextStep = document.querySelector(`.step-${currentStepNumber+1}`);
+
     if (enabled) {
         nextButton.classList.remove('disabled');
+
+        currentStep.classList.remove('headerCurrent');
+        currentStep.classList.add('headerCompleted');
+        if (!nextStep.classList.contains('headerCompleted')) {
+            nextStep.classList.add('headerCurrent');
+        }
     } else {
         nextButton.classList.add('disabled');
     }
 }
 
 // Функция для настройки валидации формы
-function setupFormValidation(fieldsToCheck, formId) {
+function setupFormValidation(fieldsToCheck, formId, currentStepNumber) {
     const form = document.getElementById(formId);
     if (!form) {
         console.error(`Form with id ${formId} not found.`);
@@ -45,7 +54,7 @@ function setupFormValidation(fieldsToCheck, formId) {
         .then(data => {
             highlightCells(data, fieldsToCheck);
             const isValid = checkFormValidity(fieldsToCheck);
-            toggleNextButton(isValid); // Активируем кнопку "Далее", если форма валидна
+            toggleNextButton(isValid, currentStepNumber); // Активируем кнопку "Далее", если форма валидна
         })
         .catch(error => {
             console.error('Error during form submission:', error);

@@ -63,7 +63,7 @@
 
         </div>
       </div>
-      <div class="flex items-center justify-center absolute bottom-5   w-full">
+      <div class="flex items-center justify-center absolute bottom-5 w-full">
         <button
           class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
       </div>
@@ -72,7 +72,7 @@
       <script src="{% static 'app/js/table_form_validation.js' %}"></script>
       <script>
           var fieldsToCheck = ['stage5_y_avg', 'stage5_s2', 'stage5_s', 'stage5_u_min', 'stage5_u_max'];
-          setupFormValidation(fieldsToCheck, 'experimentForm');
+          setupFormValidation(fieldsToCheck, 'experimentForm', 5);
       </script>
     </div>
   </main>

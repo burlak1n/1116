@@ -61,12 +61,12 @@
             <table class="justify-center">
               <thead>
                 <tr>
-                  <td class="cellHeader" colspan="2">Коэффициенты</td>
+                  <td class="cellHeader " colspan="2">Коэффициенты</td>
                 </tr>
               {% for coef in coefficient_names %}
                 <tr>
                   <td class="cellInactive px-5">{{ coef }}</td>
-                  <td class="borderCell"><input class="pl-2 w-full" type="number" step="any" name="stage10_model_coefficients"
+                  <td class="borderCell"><input class="pl-2 w-15" type="number" step="any" name="stage10_model_coefficients"
                   data-save-group="stage10_model_coefficients"></td>
                 </tr>
               {% endfor %}
@@ -85,7 +85,7 @@
       <script src="{% static 'app/js/table_form_validation.js' %}"></script>
       <script>
           var fieldsToCheck = ['stage10_model_coefficients'];
-          setupFormValidation(fieldsToCheck, 'experimentForm');
+          setupFormValidation(fieldsToCheck, 'experimentForm', 10);
       </script>
     </div>
   </main>
