@@ -78,9 +78,9 @@ test_data = [
         2,
         3,
         1,
-    ),  # attempt, completed_step, variant
+    ),
     # должно вывести 3 (одна попытка за пределом часа)
-    (7, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=30), 1, 5, 2),
+    (7, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=30), 1, 5, 2),  # attempt, completed_step, variant
     (7, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=30), 2, 3, 1),
     (7, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=20), 1, 10, 2),
     # должно вывести 3 (за последний час сделал несколько попыток)
@@ -98,7 +98,7 @@ test_data = [
         1,
     ),  # attempt, completed_step, variant
     # должно вывести 14 (одна попытка, несколько выполненных шагов)
-    # итого 4 15 9 10 3 3 7 14
+    # итого 4 15 9 10 3 3 7 14 (актуально только при фильтре в час)
 ]
 
 with psycopg2.connect(**db_config) as conn:

@@ -75,11 +75,11 @@ def experiment_planning_users_activity(request):
 
     recent_actions = UserActions.objects.filter(
         regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
-        completed_step_at__gte=timezone.now() - timedelta(hours=1),
+        # completed_step_at__gte=timezone.now() - timedelta(hours=1),
     )
     user_actions = UserActions.objects.filter(
         regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
-        completed_step_at__gte=timezone.now() - timedelta(hours=1),
+        # completed_step_at__gte=timezone.now() - timedelta(hours=1),
         attempt_num=Subquery(
             recent_actions.filter(user_id=OuterRef("user_id"))
             .values("user_id")
