@@ -3,12 +3,14 @@ from django.urls import path, include
 from django.views.generic.base import RedirectView
 
 from main import views as main_views
+from main.views import logout_view
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", main_views.main, name="main"),
     path("accounts/profile/", main_views.user_profile, name="profile"),
     path("accounts/", include("allauth.urls")),
+    path("accounts/logout/", logout_view, name="logout"),
     path(
         "experiment-planning/activity/",
         main_views.experiment_planning_users_activity,

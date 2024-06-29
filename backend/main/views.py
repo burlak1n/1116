@@ -1,6 +1,7 @@
 from datetime import timedelta
 from http.client import HTTPException
 
+from allauth.account.views import logout
 from django.core.mail import send_mail
 from django.db.models import Max, Subquery, OuterRef
 from django.http import JsonResponse
@@ -38,7 +39,6 @@ def main(request):
     """
     This is the main page view.
     """
-    print(request.user)
     return render(
         request,
         "main.html",
@@ -46,6 +46,12 @@ def main(request):
             "user": request.user,
         },
     )
+
+
+@login_required
+def logout_view(request):
+    logout(request)
+    return redirect("main")
 
 
 @login_required
