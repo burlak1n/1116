@@ -12,8 +12,6 @@
         <p><strong>Joined:</strong> {{ user.date_joined|date:"Y-m-d" }}</p>
     </div>
     <div class="profile-footer">
-        <a href="{% url 'account_logout' %}" class="logout-button">Выйти</a>
-
         <button id="start-test-btn" class="logout-button" data-url="{% url 'start_experiment_planning' %}"
          data-redirect-url="{% url 'experiment_planning_1' %}">Начать планирование эксперимента</button>
 

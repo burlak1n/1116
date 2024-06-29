@@ -643,6 +643,10 @@ video {
   height: 22rem;
 }
 
+.h-\[25rem\] {
+  height: 25rem;
+}
+
 .h-\[33rem\] {
   height: 33rem;
 }
@@ -1151,6 +1155,11 @@ video {
   padding-bottom: 0.25rem;
 }
 
+.py-\[\.6rem\] {
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+
 .pb-1 {
   padding-bottom: 0.25rem;
 }
@@ -1298,6 +1307,12 @@ video {
 .shadow-\[0_2px_6px_0px_rgba\(0\2c 0\2c 0\2c 0\.4\)\] {
   --tw-shadow: 0 2px 6px 0px rgba(0,0,0,0.4);
   --tw-shadow-colored: 0 2px 6px 0px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+
+.shadow-\[0_0_20px_0px_rgba\(0\2c 0\2c 0\2c 0\.15\)\] {
+  --tw-shadow: 0 0 20px 0px #00000026;
+  --tw-shadow-colored: 0 0 20px 0px var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
