@@ -647,6 +647,10 @@ video {
   height: 25rem;
 }
 
+.h-\[30rem\] {
+  height: 30rem;
+}
+
 .h-\[33rem\] {
   height: 33rem;
 }
@@ -1583,8 +1587,10 @@ span.text-center {
 .error-message {
   color: red;
   font-size: 14px;
+  max-width: 22rem;        /* Ограничиваем ширину */
+  word-wrap: break-word;   /* Переносим длинные слова */
 }
-
-.grid input {
-    margin-bottom: -14px;
+.errorlist {
+  list-style-type: none; /* Убираем маркеры */
+  padding: 0;            /* Убираем отступы */
 }
