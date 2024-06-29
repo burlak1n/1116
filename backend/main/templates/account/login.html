@@ -19,11 +19,17 @@
 
           <div class="grid gap-y-4" style="margin-top: -2rem;">
             <input class="input2 w-96" type="text" name="login" placeholder="Имя пользователя"/>
-            {{ form.login.errors }}
+            <div class="error-message">
+              {{ form.login.errors }}
+            </div>
             <input class="input2 w-96" type="password" name="password" placeholder="Пароль"/>
-            {{ form.password.errors }}
+            <div class="error-message">
+              {{ form.password.errors }}
+            </div>
           </div>
-          {{ form.non_field_errors }}
+          <div class="error-message">
+            {{ form.non_field_errors }}
+          </div>
           <div class="flex items-center justify-center gap-x-5">
             <button
               type="submit"

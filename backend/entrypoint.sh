@@ -1,7 +1,7 @@
 #!/bin/sh
 
 # Wait for a short period to ensure that the database is ready
-sleep 10
+sleep 5
 
 # Create and run migrations
 python manage.py makemigrations

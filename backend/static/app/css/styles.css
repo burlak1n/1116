@@ -1579,3 +1579,12 @@ div.w-[13rem] {
 span.text-center {
   text-align: center;
 }
+
+.error-message {
+  color: red;
+  font-size: 14px;
+}
+
+.grid input {
+    margin-bottom: -14px;
+}
