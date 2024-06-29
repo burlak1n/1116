@@ -34,11 +34,18 @@ from main.services import (
 )
 
 
-def home(request):
+def main(request):
     """
-    This is the home page view.
+    This is the main page view.
     """
-    return render(request, "home.html")
+    print(request.user)
+    return render(
+        request,
+        "main.html",
+        {
+            "user": request.user,
+        },
+    )
 
 
 @login_required
