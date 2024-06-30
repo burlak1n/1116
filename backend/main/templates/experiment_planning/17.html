@@ -152,7 +152,7 @@
       class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Назад</a>
     {% if last_completed_step >= 17 or True %}
     <a href="{% url 'experiment_planning_completed' %}"
-      class="bg-redButton rounded-lg text-white px-10 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] next-button">Завершить</a>
+      class="bg-redButton rounded-lg text-white px-10 py-3 font-semibold next-button">Завершить</a>
     {% else %}
     <a href="{% url 'experiment_planning_completed' %}"
       class="bg-button rounded-lg text-white px-10 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton next-button disabled">Завершить</a>

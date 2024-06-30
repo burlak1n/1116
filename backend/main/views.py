@@ -126,7 +126,6 @@ def experiment_planning_users_activity(request):
 
 
 @login_required
-@csrf_protect
 def start_experiment_planning(request):
     if request.method == "POST":
         request.session.pop("variant_number", None)
@@ -158,7 +157,7 @@ def start_experiment_planning(request):
         request.session["test_started"] = True  # TODO: is it needed?
         request.session["last_completed_step"] = 1
 
-        return JsonResponse({"message": ""}, status=200)
+        return redirect(reverse("experiment_planning_1"))
     return JsonResponse({"message": "Метод не поддерживается"}, status=405)
 
 

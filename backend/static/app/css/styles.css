@@ -1052,9 +1052,12 @@ video {
 }
 
 .bg-redButton {
+  --tw-shadow: 0 2px 6px 0px rgba(238, 96, 85, 0.7); /* определение тени */
+  --tw-shadow-colored: 0 2px 6px 0px var(--tw-shadow-color); /* если требуется использовать переменную цвета */
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
   --tw-bg-opacity: 1;
-  background-color: rgb(238 96 85 / var(--tw-bg-opacity));
-  transition: background-color 0.3s ease;
+  background-color: rgb(238, 96, 85, var(--tw-bg-opacity)); /* определение цвета фона */
+  transition: background-color 0.3s ease; /* анимация перехода цвета фона */
 }
 
 .bg-redButton:hover {
