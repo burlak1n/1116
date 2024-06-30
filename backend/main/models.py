@@ -1,5 +1,26 @@
-from django.contrib.auth.models import User
+from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.utils.translation import gettext_lazy as _
+
+from main.validators import CustomUsernameValidator
+
+
+class CustomUser(AbstractUser):
+    username_validator = CustomUsernameValidator()
+
+    username = models.CharField(
+        _("username"),
+        max_length=20,
+        unique=True,
+        help_text=_("Required. 20 characters or fewer. Letters, digits and @/./+/_ only."),
+        validators=[username_validator],
+        error_messages={
+            "unique": _("A user with that username already exists."),
+        },
+    )
+
+    class Meta:
+        db_table = "auth_user"
 
 
 class ExperimentPlannings(models.Model):
@@ -28,7 +49,7 @@ class UserActions(models.Model):
         EXPERIMENT_PLANNING = "EXPERIMENT_PLANNING"
         TRADITIONAL = "TRADITIONAL"
 
-    user = models.ForeignKey(to=User, on_delete=models.CASCADE)
+    user = models.ForeignKey(to=CustomUser, on_delete=models.CASCADE)
     attempt_num = models.IntegerField()
     completed_step_num = models.IntegerField()
     completed_step_at = models.DateTimeField(auto_now_add=True)

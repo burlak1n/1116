@@ -19,7 +19,7 @@ env = environ.Env()
 env.read_env(env.str("ENV_PATH", "../../.env.dependencies"))
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-# env.read_env(os.path.join(BASE_DIR, "../.env.dependencies"))
+env.read_env(os.path.join(BASE_DIR, "../.env.dependencies"))  # for local usage
 
 
 # Quick-start development settings - unsuitable for production
@@ -110,18 +110,18 @@ DATABASES = {
 # https://docs.djangoproject.com/en/3.2/ref/settings/#auth-password-validators
 
 AUTH_PASSWORD_VALIDATORS = [
-    # {
-    #     "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
-    # },
-    # {
-    #     "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
-    # },
-    # {
-    #     "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
-    # },
-    # {
-    #     "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
-    # },
+    {
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
+    },
 ]
 
 AUTHENTICATION_BACKENDS = [
@@ -130,9 +130,7 @@ AUTHENTICATION_BACKENDS = [
 ]
 
 ACCOUNT_EMAIL_REQUIRED = True
-# Email needs to be unique
 ACCOUNT_UNIQUE_EMAIL = True
-# Enable email verification
 # ACCOUNT_EMAIL_VERIFICATION = "mandatory"  # TODO: turn on
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
@@ -177,3 +175,5 @@ STATICFILES_DIRS = [
 LOGIN_REDIRECT_URL = "/"
 # ACCOUNT_SIGNUP_REDIRECT_URL = "/"
 # ACCOUNT_LOGIN_REDIRECT_URL = "/"
+
+AUTH_USER_MODEL = "main.CustomUser"
