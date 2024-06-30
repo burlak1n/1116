@@ -80,6 +80,14 @@ def user_profile(request):
     )
 
 
+def error_403(request, exception):
+    return render(request, "403.html")
+
+
+def error_404(request, exception):
+    return render(request, "404.html")
+
+
 def experiment_planning_users_activity(request):
     """Сначала фильтровать из таблицы UserActions по regression_analysis_type="EXPERIMENT_PLANNING",
     далее по условию (например все записи за последний час).

@@ -1,5 +1,4 @@
-from http.client import HTTPException
-
+from django.core.exceptions import PermissionDenied
 from django.db.models import Max
 from functools import wraps
 
@@ -20,7 +19,7 @@ def track_user_progress(stage):
             debug = True  # TODO: temp
             if not debug:
                 if not request.session.get("last_completed_step", 0) + 1 >= stage:
-                    raise HTTPException(403)
+                    raise PermissionDenied
 
             last_attempt_num = UserActions.objects.filter(
                 user_id=request.user.id,
@@ -57,7 +56,7 @@ def get_experiment_data(do_calculations=False, prefix=""):
         @wraps(view_func)
         def _wrapped_view(request, *args, **kwargs):
             if "variant_number" not in request.session:
-                raise HTTPException(403)
+                raise PermissionDenied
 
             variant_number = request.session["variant_number"]
             request.factors = Factors.objects.filter(experiment_planning=variant_number)

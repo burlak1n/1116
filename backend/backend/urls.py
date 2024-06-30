@@ -5,6 +5,8 @@ from django.views.generic.base import RedirectView
 from main import views as main_views
 from main.views import logout_view
 
+handler403 = "main.views.error_403"
+handler404 = "main.views.error_404"
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", main_views.main, name="main"),
