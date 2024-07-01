@@ -15,9 +15,7 @@ def get_base_context(request, stage: int) -> dict[str, Any]:
     return base_context
 
 
-def is_model_appropriate(
-    model: str, experiments_amt: int, degrees_of_freedom: int
-) -> bool:
+def is_model_appropriate(model: str, experiments_amt: int, degrees_of_freedom: int) -> bool:
     """Check whether user's given model is good or not."""
     true_summands_amt = experiments_amt - degrees_of_freedom
     given_components = set(split_model(model))
@@ -46,9 +44,7 @@ def is_model_appropriate(
         if req_component not in given_components:
             return False
 
-    optional_components_count = sum(
-        1 for component in optional_components if component in given_components
-    )
+    optional_components_count = sum(1 for component in optional_components if component in given_components)
     if optional_components_count != 1:
         return False
 
@@ -74,9 +70,7 @@ def get_specified_model(coefficients: dict[str, str], selected_model: str) -> li
     return true_components
 
 
-def get_specified_model_with_initial_factors(
-    variant: int, optional_component: str
-) -> str:
+def get_specified_model_with_initial_factors(variant: int, optional_component: str) -> str:
     if variant == 1:
         base = "65.556-1.869(X1-0.5)/0.5+1.081(X2-6)/1+17.806(X3-10)/2"
         if optional_component == "x1x2":
@@ -184,10 +178,7 @@ def get_planning_matrix_dct(
         )
 
     step = 2
-    x_cols_to_multiply = [
-        optional_component[i : i + step]
-        for i in range(0, len(optional_component), step)
-    ]
+    x_cols_to_multiply = [optional_component[i : i + step] for i in range(0, len(optional_component), step)]
     product_col = matrix_dct[x_cols_to_multiply[0]]
     for x_value in x_cols_to_multiply[1:]:
         product_col = [a * b for a, b in zip(product_col, matrix_dct[x_value])]
@@ -215,9 +206,7 @@ def make_calculations(
         s = s2**0.5
         u_min = abs(avg - min(vals)) / s
         u_max = abs(avg - max(vals)) / s
-        result.append(
-            [avg, round(s2, 3), round(s, 3), round(u_min, 3), round(u_max, 3)]
-        )
+        result.append([avg, round(s2, 3), round(s, 3), round(u_min, 3), round(u_max, 3)])
         avg_vals.append(avg)
         y_vals.append(vals)
 
@@ -248,9 +237,7 @@ def make_calculations(
         )
         y_triangle_vals.append(y_triangle)
 
-    s2_ad = sum(
-        (y_triangle - avg) ** 2 for y_triangle, avg in zip(y_triangle_vals, avg_vals)
-    ) / (
+    s2_ad = sum((y_triangle - avg) ** 2 for y_triangle, avg in zip(y_triangle_vals, avg_vals)) / (
         N - 5
     )  # 5 - кол-во значимых коэф
 
@@ -281,9 +268,7 @@ def lists_to_dict(lists: list[list], columns: list[str]) -> dict[str, list]:
     return result
 
 
-def dict_to_lists(
-    dct: dict[str, list[float | None]], rows_amt: int
-) -> list[list[float | None]]:
+def dict_to_lists(dct: dict[str, list[float | None]], rows_amt: int) -> list[list[float | None]]:
     lists_matrix = [[] for _ in range(rows_amt)]
     for key, lst in dct.items():
         for i, val in enumerate(lst):

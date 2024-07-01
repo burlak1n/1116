@@ -9,7 +9,7 @@
     <section class="flex h-[90vh] mt-6 flex-col">
       <div>
         <div class="flex flex-col mr-6">
-          <p><strong>Email:</strong> {{ user.email }}</p>
+          <p id="profileEmail"><strong>Email:</strong> {{ user.email }}</p>
           <p><strong>Дата регистрации:</strong> {{ user.date_joined|date:"Y-m-d" }}</p>
         </div>
         <div class="flex flex-col items-end">
@@ -42,27 +42,31 @@
 
       <section class="grid mb-20">
         <span class="text-2xl font-semibold">Изменить данные</span>
-        <form action="" class="mt-4 grid justify-center gap-y-10">
+        <div id="message-container"></div>
+        <form id="update-profile-form" action="{% url 'profile' %}" method="post" class="mt-4 grid justify-center gap-y-10">
+          {% csrf_token %}
           <div class="flex items-center justify-between gap-x-10">
-            <span>Обновить имя</span>
-            <input class="input2 w-[30rem]" type="text" name="" placeholder="Введите новое имя пользователя" />
+            <span>Имя</span>
+            <input class="input2 w-[30rem]" type="text" name="new_username" value="{% if form.username.value is not None %}{{ form.username.value }}{% endif %}"
+                   placeholder="Введите новое имя пользователя"/>
           </div>
           <div class="flex items-center justify-between gap-x-10">
-            <span>Обновить email</span>
-            <input class="input2 w-[30rem]" type="email" name="" placeholder="Введите новый email" />
+            <span>Email</span>
+            <input class="input2 w-[30rem]" type="email" name="new_email" value="{% if form.email.value is not None %}{{ form.email.value }}{% endif %}"
+                   placeholder="Введите новый email"/>
           </div>
           <div class="flex items-start justify-between gap-x-10">
-            <span>Обновить пароль</span>
+            <span>Пароль</span>
             <div class="grid gap-y-2">
-              <input class="input2 w-[30rem]" type="text" name="" placeholder="Старый пароль" />
-              <input class="input2 mt-0.5 w-[30rem]" type="password" name="" placeholder="Новый пароль" />
-              <input class="input2 w-[30rem]" type="password" name="" placeholder="Подтвердите новый пароль" />
+              <input class="input2 w-[30rem]" type="password" name="old_password" placeholder="Старый пароль"/>
+              <input class="input2 mt-0.5 w-[30rem]" type="password" name="new_password1" placeholder="Новый пароль"/>
+              <input class="input2 w-[30rem]" type="password" name="new_password2" placeholder="Подтвердите новый пароль"/>
             </div>
           </div>
           <div class="flex justify-center gap-x-5">
-            <button class="flex justify-center rounded-lg bg-[#f2f2f2] px-10 py-[.6rem] font-semibold text-[#5f6368] shadow-md hover:bg-[#e9e9e9]">
-              Отменить изменения
-            </button>
+<!--            <button class="flex justify-center rounded-lg bg-[#f2f2f2] px-10 py-[.6rem] font-semibold text-[#5f6368] shadow-md hover:bg-[#e9e9e9]">-->
+<!--              Отменить изменения-->
+<!--            </button>-->
             <button
               class="rounded-lg bg-button px-10 py-[.6rem] font-semibold text-white shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton"
               type="submit">
@@ -70,6 +74,8 @@
             </button>
           </div>
         </form>
+
+        <script src="{% static 'app/js/update_profile.js' %}"></script>
       </section>
 
     </main>

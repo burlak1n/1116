@@ -80,7 +80,14 @@ test_data = [
         1,
     ),
     # должно вывести 3 (одна попытка за пределом часа)
-    (7, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=30), 1, 5, 2),  # attempt, completed_step, variant
+    (
+        7,
+        "EXPERIMENT_PLANNING",
+        datetime.now() - timedelta(minutes=30),
+        1,
+        5,
+        2,
+    ),  # attempt, completed_step, variant
     (7, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=30), 2, 3, 1),
     (7, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=20), 1, 10, 2),
     # должно вывести 3 (за последний час сделал несколько попыток)

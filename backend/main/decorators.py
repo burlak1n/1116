@@ -60,9 +60,7 @@ def get_experiment_data(do_calculations=False, prefix=""):
 
             variant_number = request.session["variant_number"]
             request.factors = Factors.objects.filter(experiment_planning=variant_number)
-            request.experiment_planning = ExperimentPlannings.objects.filter(
-                pk=variant_number
-            ).first()
+            request.experiment_planning = ExperimentPlannings.objects.filter(pk=variant_number).first()
             request.factors_num = request.factors.exclude(delta_value=0).count()
             request.experiment_results_columns = [
                 "y1",
@@ -104,17 +102,11 @@ def get_experiment_data(do_calculations=False, prefix=""):
                 ]
 
             if do_calculations:
-                true_exp_results = make_experiments_results_matrix(
-                    {}, {}, prefix=prefix
-                )
-                true_exp_results_lists = dict_to_lists(
-                    true_exp_results, 2**request.factors_num
-                )
+                true_exp_results = make_experiments_results_matrix({}, {}, prefix=prefix)
+                true_exp_results_lists = dict_to_lists(true_exp_results, 2**request.factors_num)
                 planning_matrix_dct = get_planning_matrix_dct(
                     planning_matrix_columns=request.planning_matrix_columns,
-                    optional_component=request.session.get(
-                        "selected_optional_model_component", "x1x2"
-                    ),
+                    optional_component=request.session.get("selected_optional_model_component", "x1x2"),
                     factors_num=request.factors_num,
                 )
                 request.calculations = make_calculations(
