@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const messageContainer = document.getElementById('message-container');
     const profileUsernameHeader = document.getElementById('profileUsernameHeader');
     const profileEmail = document.getElementById('profileEmail');
+    const profileUsername = document.getElementById('profileUsername');
 
     form.addEventListener('submit', function(event) {
         event.preventDefault();
@@ -26,9 +27,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 messageContainer.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
                 if (data.new_username) {
                     profileUsernameHeader.textContent = data.new_username;
+                    profileUsername.innerHTML = `<strong>Пользователь:</strong> ${data.new_username}`;
                 }
                 if (data.new_email) {
-                    profileEmail.innerHTML = `<strong>Email:</strong> ${data.new_email}`;
+                    profileEmail.innerHTML = `<strong>Почта:</strong> ${data.new_email}`;
                 }
                 form.reset();
             } else {

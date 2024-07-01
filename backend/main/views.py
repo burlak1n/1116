@@ -101,7 +101,7 @@ def user_profile(request):
                 errors.append("Неверный старый пароль")
             else:
                 user.set_password(new_password1)
-                update_session_auth_hash(request, user)  # Обновить сессию, чтобы пользователь не был разлогинен
+                update_session_auth_hash(request, user)
 
         if not errors:
             user.save()
@@ -124,6 +124,20 @@ def user_profile(request):
             "continue_exp_planning_url": continue_exp_planning_url,
         },
     )
+
+
+@login_required
+def user_profile_stats(request):
+    personal_stats = [1, 2, 1, 2, 1, 2, 2, 1, 2, 1, 2, 1, 2, 1, 2, 2, 2, 1, 2]  # TODO: get from DB
+    session_stats = [1, 2, 1, 2, 1, 2, 2, 1, 2, 1, 15, 1, 2, 1, 2, 2, 2, 1, 2]
+    common_stats = [10, 2, 1, 2, 1, 2, 2, 1, 2, 1, 2, 1, 2, 1, 2, 2, 2, 1, 2]
+    response_data = {
+        "labels": list(range(1, 18)),
+        "personalStats": personal_stats,
+        "sessionStats": session_stats,
+        "commonStats": common_stats,
+    }
+    return JsonResponse(response_data)
 
 
 def error_403(request, exception):

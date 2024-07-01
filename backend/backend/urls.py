@@ -10,9 +10,10 @@ handler404 = "main.views.error_404"
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", main_views.main, name="main"),
-    path("accounts/profile/", main_views.user_profile, name="profile"),
     path("accounts/", include("allauth.urls")),
     path("accounts/logout/", logout_view, name="logout"),
+    path("accounts/profile/", main_views.user_profile, name="profile"),
+    path("accounts/profile/statistics/", main_views.user_profile_stats, name="profile_stats"),
     path(
         "experiment-planning/activity/",
         main_views.experiment_planning_users_activity,
