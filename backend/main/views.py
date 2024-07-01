@@ -80,35 +80,30 @@ def user_profile(request):
         new_password2 = request.POST.get("new_password2")
 
         user = request.user
-        has_error = False
         errors = []
 
         if new_username:
             if CustomUser.objects.filter(username=new_username).exclude(pk=user.pk).exists():
                 errors.append("Пользователь с таким именем уже существует")
-                has_error = True
             else:
                 user.username = new_username
 
         if new_email:
             if CustomUser.objects.filter(email=new_email).exclude(pk=user.pk).exists():
                 errors.append("Пользователь с таким email уже существует")
-                has_error = True
             else:
                 user.email = new_email
 
         if old_password and new_password1 and new_password2:
             if new_password1 != new_password2:
                 errors.append("Новые пароли не совпадают")
-                has_error = True
             elif not user.check_password(old_password):
                 errors.append("Неверный старый пароль")
-                has_error = True
             else:
                 user.set_password(new_password1)
                 update_session_auth_hash(request, user)  # Обновить сессию, чтобы пользователь не был разлогинен
 
-        if not has_error:
+        if not errors:
             user.save()
             return JsonResponse(
                 {
