@@ -8,6 +8,8 @@ document.addEventListener('DOMContentLoaded', (event) => {
             .then(data => {
                 const ctx = document.getElementById('activityChart').getContext('2d');
 
+                const currentUserIndex = data.users.indexOf(data.current_user_label);
+
                 if (activityChart) {
                     activityChart.destroy();
                 }
@@ -19,8 +21,12 @@ document.addEventListener('DOMContentLoaded', (event) => {
                         datasets: [{
                             label: 'Количество пройденных этапов',
                             data: data.completed_steps,
-                            backgroundColor: 'rgba(143, 213, 149, 0.4)',
-                            borderColor: 'rgba(143, 213, 149, 1)',
+                            backgroundColor: data.users.map((user, index) =>
+                                index === currentUserIndex ? 'rgba(54, 162, 235, 0.4)' : 'rgba(143, 213, 149, 0.4)'
+                            ),
+                            borderColor: data.users.map((user, index) =>
+                                index === currentUserIndex ? 'rgba(54, 162, 235, 1)' : 'rgba(143, 213, 149, 1)'
+                            ),
                             borderWidth: 1
                         }]
                     },

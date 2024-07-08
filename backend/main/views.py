@@ -178,9 +178,19 @@ def experiment_planning_users_activity(request):
         elif action.completed_step_num > user_and_max_step[action.user_id]:
             user_and_max_step[action.user_id] = action.completed_step_num
 
+    current_user_label = None
+    anon_and_max_step = {}
+    for i, (key, value) in enumerate(user_and_max_step.items()):
+        anon_user = f"Участник {i + 1}"
+        anon_and_max_step[anon_user] = value
+        if key == request.user.id:
+            current_user_label = anon_user
+
+    anon_and_max_step = dict(sorted(anon_and_max_step.items(), key=lambda item: item[1]))
     response = {
-        "users": [f"Участник {idx+1}" for idx in range(len(user_and_max_step))],
-        "completed_steps": list(user_and_max_step.values()),
+        "users": list(anon_and_max_step.keys()),
+        "completed_steps": list(anon_and_max_step.values()),
+        "current_user_label": current_user_label,
     }
 
     return JsonResponse(response)
