@@ -47,8 +47,7 @@
                                                   name="{{ header_cell }}" data-save-group="{{ header_cell }}"></td>
                   {% endfor %}
                   {% if i == '0' %}
-                  <td class="borderCell w-14" rowspan="8"><input class="w-14 h-56 pl-2" type="number" step="any" value="{{ u_table }}"
-                                                  name="stage7_u_table" data-save-group="stage7_u_table"></td>
+                  <td class="cellInactive" rowspan="8">{{ u_table }}</td>
                   {% endif %}
                 </tr>
                 {% endfor %}
