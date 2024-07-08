@@ -31,6 +31,12 @@ function toggleNextButton(enabled, currentStepNumber, urlToNextStep) {
     }
 }
 
+// Функция для сброса стиля ячеек при изменении
+function resetCellStyle(event) {
+    event.target.classList.remove('success', 'error');
+    event.target.classList.add('modified');  // Добавляем класс 'modified' для черного цвета или другого стиля
+}
+
 // Функция для настройки валидации формы
 function setupFormValidation(fieldsToCheck, formId, currentStepNumber, urlToNextStep) {
     const form = document.getElementById(formId);
@@ -38,6 +44,13 @@ function setupFormValidation(fieldsToCheck, formId, currentStepNumber, urlToNext
         console.error(`Form with id ${formId} not found.`);
         return;
     }
+
+    // Добавляем обработчики событий для сброса стиля ячеек при изменении
+    fieldsToCheck.forEach(field => {
+        document.getElementsByName(field).forEach(input => {
+            input.addEventListener('input', resetCellStyle);
+        });
+    });
 
     form.addEventListener('submit', function(event) {
         event.preventDefault(); // Предотвращаем отправку формы
@@ -63,16 +76,15 @@ function setupFormValidation(fieldsToCheck, formId, currentStepNumber, urlToNext
     });
 }
 
-
 // Функция для подсветки ячеек таблицы в зависимости от результатов валидации
 function highlightCells(result, fieldsToHighlight) {
     fieldsToHighlight.forEach(field => {
         document.getElementsByName(field).forEach((input, index) => {
             if (result[field][index]) {
-                input.classList.remove('error');
+                input.classList.remove('modified', 'error');
                 input.classList.add('success');
             } else {
-                input.classList.remove('success');
+                input.classList.remove('modified', 'success');
                 input.classList.add('error');
             }
         });

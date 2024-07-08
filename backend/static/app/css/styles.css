@@ -1428,6 +1428,11 @@ input.error {
     box-shadow: 0 0 3px red;
 }
 
+input.modified {
+    border-color: gray;
+    box-shadow: 0 0 3px gray;
+}
+
 next-button.disabled {
     background-color: grey;
     cursor: not-allowed;
