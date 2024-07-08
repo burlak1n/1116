@@ -331,3 +331,9 @@ def partly_int_format(values: list[float]) -> list[float | int]:
 
 def get_steps() -> list[dict[str, Any]]:
     return [{"number": i, "url": f"experiment_planning_{i}"} for i in range(1, 18)]
+
+
+def is_almost_equal(given_value: float, true_value: float, precision: float) -> bool:
+    if abs(true_value - given_value) < precision + 1e-9:
+        return True
+    return False

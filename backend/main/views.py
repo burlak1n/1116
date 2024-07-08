@@ -34,6 +34,7 @@ from main.services import (
     partly_int_format,
     get_fisher_matrix,
     get_base_context,
+    is_almost_equal,
 )
 
 
@@ -585,7 +586,11 @@ def experiment_planning_9(request):
         response = {
             prefix
             + "fisher_value": (
-                float(given_fisher_value) == request.calculations["fisher"] if given_fisher_value else False
+                is_almost_equal(
+                    given_value=float(given_fisher_value), true_value=request.calculations["fisher"], precision=0.001
+                )
+                if given_fisher_value
+                else False
             ),
             prefix + "is_homogenous": request.POST.get(prefix + "is_homogenous") == is_homogenous_answer,
         }
@@ -674,7 +679,7 @@ def experiment_planning_11(request):
         response = {
             prefix
             + "s2_y": [
-                float(val) == ref if val else ref is None
+                is_almost_equal(given_value=float(val), true_value=ref, precision=0.001) if val else ref is None
                 for val, ref in zip(
                     request.POST.getlist(prefix + "s2_y"),
                     [request.calculations["s2_y"]],
@@ -682,7 +687,7 @@ def experiment_planning_11(request):
             ],
             prefix
             + "s2_a": [
-                float(val) == ref if val else ref is None
+                is_almost_equal(given_value=float(val), true_value=ref, precision=0.001) if val else ref is None
                 for val, ref in zip(
                     request.POST.getlist(prefix + "s2_a"),
                     [request.calculations["s2_a"]],
@@ -690,7 +695,7 @@ def experiment_planning_11(request):
             ],
             prefix
             + "t_criterion": [
-                float(val) == ref if val else ref is None
+                is_almost_equal(given_value=float(val), true_value=ref, precision=0.001) if val else ref is None
                 for val, ref in zip(
                     request.POST.getlist(prefix + "t_criterion"),
                     request.calculations["t_criterion"],
@@ -931,7 +936,7 @@ def experiment_planning_16(request):
         response = {
             prefix
             + "y_triangle": [
-                float(val) == ref if val else ref is None
+                is_almost_equal(given_value=float(val), true_value=ref, precision=0.001) if val else ref is None
                 for val, ref in zip(
                     request.POST.getlist(prefix + "y_triangle"),
                     request.calculations["y_triangle"],
@@ -939,7 +944,7 @@ def experiment_planning_16(request):
             ],
             prefix
             + "s2_ad": [
-                float(val) == ref if val else ref is None
+                is_almost_equal(given_value=float(val), true_value=ref, precision=0.001) if val else ref is None
                 for val, ref in zip(
                     request.POST.getlist(prefix + "s2_ad"),
                     [request.calculations["s2_ad"]],
@@ -977,7 +982,14 @@ def experiment_planning_17(request):
         is_adequate_answer = "yes" if request.calculations["f_calc"] <= true_f_table else "no"
 
         response = {
-            prefix + "f_calc": (request.calculations["f_calc"] == float(given_f_calc) if given_f_calc else False),
+            prefix
+            + "f_calc": (
+                is_almost_equal(
+                    given_value=float(given_f_calc), true_value=request.calculations["f_calc"], precision=0.001
+                )
+                if given_f_calc
+                else False
+            ),
             prefix + "f_table": (true_f_table == float(given_f_table) if given_f_table else False),
             prefix + "is_adequate": request.POST.get(prefix + "is_adequate") == is_adequate_answer,
         }
