@@ -42,7 +42,7 @@
                     {% if lst|index:i != None %}
                     <td class="cellInactive">{{ lst|index:i }}</td>
                     {% else %}
-                    <td class="cellInactive"></td>
+                    <td class="cellInactive pl-2"></td>
                     {% endif %}
                   {% endfor %}
                   {% for col in calculation_matrix_columns %}
@@ -51,7 +51,7 @@
 
                   {% if i == '0' %}
                   <td class="borderCell bg-cell narrow-cell" rowspan="8"><button class="px-1" onclick="pasteFromClipboard()">
-                    Вставить вычисления из Excel (разделитель — табуляция)</button>
+                    Нажмите, чтобы вставить вычисления из буфера обмена (разделитель — табуляция)</button>
                   {% endif %}
                 </tr>
                 {% endfor %}
@@ -77,7 +77,7 @@
     </div>
   </main>
   <div class="flex items-center justify-between w-screen mt-10 px-40">
-    <a href="{% url 'experiment_planning_4' %}"
+    <a href="{% url 'experiment_planning_4_2' %}"
       class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Назад</a>
         {% if last_completed_step >= 5 or True %}
     <a href="{% url 'experiment_planning_6' %}"

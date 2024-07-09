@@ -70,7 +70,7 @@ def user_profile(request):
     """
     continue_exp_planning_url = None
     if "variant_number" in request.session and "last_completed_step" in request.session:
-        step = str(request.session["last_completed_step"])
+        step = str(request.session["last_completed_step"]).replace(".", "_")
         continue_exp_planning_url = reverse("experiment_planning_" + step)
 
     if request.method == "POST":
@@ -236,7 +236,7 @@ def start_experiment_planning(request):
 def experiment_planning_feedback(request):
     if request.method == "POST":
         message = request.POST.get("message")
-        stage = int(request.POST.get("stage"))
+        stage = float(request.POST.get("stage"))
 
         subject = "Новый отзыв по планированию эксперимента"
         email_message = f"""Сообщение от пользователя {request.user}: {message}
@@ -335,24 +335,65 @@ def experiment_planning_3(request):
 
 @login_required
 @get_experiment_data()
-@track_user_progress(stage=4)
-def experiment_planning_4(request):
-    prefix = "stage4_"
+@track_user_progress(stage=4.1)
+def experiment_planning_4_1(request):
+    prefix = "stage4_1_"
+
+    if request.method == "POST":
+        given_planning_matrix_columns = request.POST.getlist(prefix + "columns")
+        planning_matrix_columns_mapping = [None for _ in range(len(request.planning_matrix_columns))]
+        for i, col in enumerate(given_planning_matrix_columns):
+            if col in request.planning_matrix_columns:
+                planning_matrix_columns_mapping[request.planning_matrix_columns.index(col)] = col
+        optional_component = request.session.get("selected_optional_model_component", "x1x2")
+
+        true_planning_matrix_columns = request.planning_matrix_columns.copy()
+        for i in range(len(true_planning_matrix_columns)):
+            if (
+                true_planning_matrix_columns[i] not in {"x0", "x1", "x2", "x3", "x4"}
+                and true_planning_matrix_columns[i] != optional_component
+            ):
+                true_planning_matrix_columns[i] = None
+        response = {
+            prefix
+            + "columns": [val == ref for val, ref in zip(planning_matrix_columns_mapping, true_planning_matrix_columns)]
+        }
+        valid_ans = all([val for key, val in response.items()])
+        if valid_ans and request.session.get("last_completed_step", 0) < 4.1:
+            request.session["last_completed_step"] = 4.1
+
+        return JsonResponse(response)
+
+    context = get_base_context(request=request, stage=4.1)
+    context.update(
+        {
+            "planning_matrix_columns": request.planning_matrix_columns,
+        }
+    )
+    return render(request, "experiment_planning/4.1.html", context)
+
+
+@login_required
+@get_experiment_data()
+@track_user_progress(stage=4.2)
+def experiment_planning_4_2(request):
+    prefix = "stage4_2_"
     initial_results_matrix = make_initial_results_matrix()
     selected_model = get_selected_model(
         optional_component=request.session.get("selected_optional_model_component", "x1x2"),
         factors_num=request.factors_num,
     )
+    true_cols_dct = get_planning_matrix_dct(
+        request.planning_matrix_columns,
+        optional_component=request.session.get("selected_optional_model_component", "x1x2"),
+        factors_num=request.factors_num,
+    )
+    true_experiments_results_matrix = make_experiments_results_matrix(
+        initial_results_matrix, model_matrix={}, prefix=prefix
+    )
 
     if request.method == "POST":
-        true_cols_dct = get_planning_matrix_dct(
-            request.planning_matrix_columns,
-            optional_component=request.session.get("selected_optional_model_component", "x1x2"),
-            factors_num=request.factors_num,
-        )
-        true_experiments_results_matrix = make_experiments_results_matrix(
-            initial_results_matrix, model_matrix={}, prefix=prefix
-        )
+
         response = {
             prefix
             + col: [
@@ -375,25 +416,25 @@ def experiment_planning_4(request):
             }
         )
         valid_ans = all([all(lst) for key, lst in response.items()])
-        if valid_ans and request.session.get("last_completed_step", 0) < 4:
-            request.session["last_completed_step"] = 4
+        if valid_ans and request.session.get("last_completed_step", 0) < 4.2:
+            request.session["last_completed_step"] = 4.2
 
         return JsonResponse(response)
 
-    context = get_base_context(request=request, stage=4)
+    context = get_base_context(request=request, stage=4.2)
     context.update(
         {
             "selected_model": selected_model,
             "initial_results_matrix": initial_results_matrix,
-            "planning_matrix_columns": request.planning_matrix_columns,
-            "planning_matrix_columns_save_data": [prefix + col for col in request.planning_matrix_columns],
+            "planning_matrix_columns": list(true_cols_dct.keys()),
+            "planning_matrix_columns_save_data": [prefix + col for col in list(true_cols_dct.keys())],
             "experiment_results_columns": request.experiment_results_columns,
             "experiment_results_columns_save_data": [prefix + col for col in request.experiment_results_columns],
-            "cols_to_check": [prefix + col for col in request.planning_matrix_columns]
+            "cols_to_check": [prefix + col for col in list(true_cols_dct.keys())]
             + [prefix + col for col in request.experiment_results_columns],
         }
     )
-    return render(request, "experiment_planning/4.html", context)
+    return render(request, "experiment_planning/4.2.html", context)
 
 
 @login_required
@@ -453,11 +494,8 @@ def experiment_planning_5(request):
     context = get_base_context(request=request, stage=5)
     context.update(
         {
-            "y_columns": ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"],
+            "y_columns": request.experiment_results_columns,
             "experiments_result_matrix": make_experiments_results_matrix({}, {}, prefix=prefix),
-            "calculation_matrix_inactive_columns": [
-                prefix + el for el in ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"]
-            ],
             "calculation_matrix_columns": [prefix + el for el in ["y_avg", "s2", "s", "u_min", "u_max"]],
         }
     )
@@ -519,10 +557,6 @@ def experiment_planning_7(request):
             prefix + "y2": [True for _ in range(2**request.factors_num)],
             prefix + "y3": [True for _ in range(2**request.factors_num)],
             prefix + "y4": [True for _ in range(2**request.factors_num)],
-            prefix + "y5": [True for _ in range(2**request.factors_num)],
-            prefix + "y6": [True for _ in range(2**request.factors_num)],
-            prefix + "y7": [True for _ in range(2**request.factors_num)],
-            prefix + "y8": [True for _ in range(2**request.factors_num)],
             prefix + "y_avg": [True for _ in range(2**request.factors_num)],
             prefix + "s2": [True for _ in range(2**request.factors_num)],
             prefix + "s": [True for _ in range(2**request.factors_num)],
@@ -540,7 +574,7 @@ def experiment_planning_7(request):
     context.update(
         {
             "experiments_result_matrix": make_experiments_results_matrix({}, {}, prefix=prefix),
-            "y_columns": ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"],
+            "y_columns": request.experiment_results_columns,
             "calculated_values": calculated_values,
             "u_table": get_grubbs_criterion(m=request.experiment_planning.m, alpha=request.experiment_planning.alpha),
         }
@@ -614,7 +648,7 @@ def experiment_planning_9(request):
     context.update(
         {
             "experiments_result_matrix": make_experiments_results_matrix({}, {}, prefix=prefix),
-            "y_columns": ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"],
+            "y_columns": request.experiment_results_columns,
             "calculated_values": calculated_values,
             "u_table": get_grubbs_criterion(m=request.experiment_planning.m, alpha=request.experiment_planning.alpha),
             "f_table": get_fisher(row=3, col=3, alpha=request.experiment_planning.alpha),
@@ -667,7 +701,7 @@ def experiment_planning_10(request):
         {
             "coefficient_names": coefficient_names,
             "experiments_result_matrix": make_experiments_results_matrix({}, {}, prefix=prefix),
-            "y_columns": ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"],
+            "y_columns": request.experiment_results_columns,
             "calculated_values": calculated_values,
             "x_cols_dct": x_cols_dct,
         }
@@ -971,7 +1005,7 @@ def experiment_planning_16(request):
     context.update(
         {
             "experiments_result_matrix": make_experiments_results_matrix({}, {}, prefix=prefix),
-            "y_columns": ["y1", "y2", "y3", "y4", "y5", "y6", "y7", "y8"],
+            "y_columns": request.experiment_results_columns,
             "calculated_values": calculated_values,
             "x_cols_dct": x_cols_dct,
         }

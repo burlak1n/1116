@@ -35,7 +35,7 @@
       <script src="{% static 'app/js/form_validation.js' %}"></script>
       <script>
         var fieldsToCheck = ['experiments_amt', 'm', 'model'];
-        setupFormValidation(fieldsToCheck, 'experimentForm', 3, "{% url 'experiment_planning_4' %}");
+        setupFormValidation(fieldsToCheck, 'experimentForm', 3, "{% url 'experiment_planning_4_1' %}");
       </script>
 
     </div>
@@ -44,10 +44,10 @@
     <a href="{% url 'experiment_planning_2' %}"
       class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Назад</a>
     {% if last_completed_step >= 3 or True %}
-    <a href="{% url 'experiment_planning_4' %}"
+    <a href="{% url 'experiment_planning_4_1' %}"
       class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton next-button">Далее</a>
     {% else %}
-    <a href="{% url 'experiment_planning_4' %}"
+    <a href="{% url 'experiment_planning_4_1' %}"
       class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton next-button disabled">Далее</a>
     {% endif %}
   </div>

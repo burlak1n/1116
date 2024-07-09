@@ -37,21 +37,13 @@
                 {% for i in '01234567'|make_list %}
                 <tr>
                   {% for header_cell, lst in x_cols_dct.items %}
-                    {% if lst|index:i != None %}
-                      <td class="borderCell pl-2">{{ lst|index:i }}</td>
-                    {% else %}
-                      <td class="cellInactive"></td>
-                    {% endif %}
+                    <td class="cellInactive">{{ lst|index:i }}</td>
                   {% endfor %}
                   {% for header_cell, lst in experiments_result_matrix.items %}
-                    {% if lst|index:i != None %}
-                      <td class="borderCell pl-2">{{ lst|index:i }}</td>
-                    {% else %}
-                      <td class="cellInactive"></td>
-                    {% endif %}
+                    <td class="cellInactive">{{ lst|index:i }}</td>
                   {% endfor %}
                   {% for header_cell, lst in calculated_values.items %}
-                    <td class="borderCell pl-2">{{ lst|index:i }}</td>
+                    <td class="cellInactive">{{ lst|index:i }}</td>
                   {% endfor %}
                 </tr>
                 {% endfor %}

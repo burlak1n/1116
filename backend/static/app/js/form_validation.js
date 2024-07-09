@@ -14,8 +14,25 @@ function checkFormValidity(fieldsToCheck) {
 // Функция для управления активацией кнопки "Далее"
 function toggleNextButton(enabled, currentStepNumber, urlToNextStep) {
     const nextButton = document.querySelector('.next-button');
-    const currentStep = document.querySelector(`.step-${currentStepNumber}`);
-    const nextStep = document.querySelector(`.step-${currentStepNumber+1}`);
+    let currentStep;
+    let nextStep;
+
+    if (currentStepNumber == 3) {
+        currentStep = document.querySelector(`.step-${currentStepNumber}`);
+        nextStep = document.querySelector(`.step-4\\.1`);
+    }
+    else if (currentStepNumber == 4.1) {
+        currentStep = document.querySelector(`.step-4\\.1`);
+        nextStep = document.querySelector(`.step-4\\.2`);
+    }
+    else if (currentStepNumber == 4.2) {
+        currentStep = document.querySelector(`.step-4\\.2`);
+        nextStep = document.querySelector(`.step-5`);
+    }
+    else {
+        currentStep = document.querySelector(`.step-${currentStepNumber}`);
+        nextStep = document.querySelector(`.step-${currentStepNumber+1}`);
+    }
 
     if (enabled) {
         nextButton.classList.remove('disabled');

@@ -45,9 +45,14 @@ urlpatterns = [
         name="experiment_planning_3",
     ),
     path(
-        "experiment-planning/4/",
-        main_views.experiment_planning_4,
-        name="experiment_planning_4",
+        "experiment-planning/4/1/",
+        main_views.experiment_planning_4_1,
+        name="experiment_planning_4_1",
+    ),
+    path(
+        "experiment-planning/4/2/",
+        main_views.experiment_planning_4_2,
+        name="experiment_planning_4_2",
     ),
     path(
         "experiment-planning/5/",

@@ -2,14 +2,21 @@ import itertools
 from typing import Any
 
 
-def get_base_context(request, stage: int) -> dict[str, Any]:
+def get_base_context(request, stage: int | float) -> dict[str, Any]:
+    last_completed_step = request.session.get("last_completed_step", 0)
+    current_step = None
+    steps = get_steps()
+    for idx, step in enumerate(steps):
+        if step["number"] == last_completed_step and idx < len(steps) - 1:
+            current_step = steps[idx + 1]["number"]
+
     base_context = {
         "user": request.user,
         "factors": request.factors,
         "experiment_planning": request.experiment_planning,
-        "last_completed_step": request.session.get("last_completed_step", 0),
-        "steps": get_steps(),
-        "current_step": request.session.get("last_completed_step", 0) + 1,
+        "last_completed_step": last_completed_step,
+        "steps": steps,
+        "current_step": current_step,
         "opened_step": stage,
     }
     return base_context
@@ -122,25 +129,16 @@ def get_planning_matrix_col(column: str, factors_num: int) -> list[int | None]:
 def make_initial_results_matrix() -> dict[str, list]:  # TODO: generate this
     matrix = {
         "x1": [0, 1, 1, 0, 1, 0, 0, 1],
-        "x2": [
-            5,
-            5,
-            7,
-            7,
-            7,
-            7,
-            5,
-            5,
-        ],
+        "x2": [5, 5, 7, 7, 7, 7, 5, 5],
         "x3": [12, 12, 12, 12, 8, 8, 8, 8],
         "y1": [90.4, 92.6, 81.2, 70, 20.2, 94.9, 12.9, 62.5],
         "y2": [91.4, 91.6, 80.2, 71, 19.2, 95.9, 13.9, 61.5],
         "y3": [89.4, 90.6, 82.2, 72, 20.2, 94.9, 14.9, 62.5],
         "y4": [91.4, 90.6, 79.2, 70, 22.2, 92.9, 12.9, 62.5],
-        "y5": [91.4, 92.6, 80.2, 72, 20.2, 93.9, 13.9, 62.5],
-        "y6": [91.4, 93.6, 81.2, 71, 20.2, 94.9, 12.9, 60.5],
-        "y7": [91.4, 91.6, 81.2, 69, 21.2, 92.9, 14.9, 62.5],
-        "y8": [92.4, 90.6, 83.2, 70, 18.2, 95.9, 13.9, 63.5],
+        # "y5": [91.4, 92.6, 80.2, 72, 20.2, 93.9, 13.9, 62.5],
+        # "y6": [91.4, 93.6, 81.2, 71, 20.2, 94.9, 12.9, 60.5],
+        # "y7": [91.4, 91.6, 81.2, 69, 21.2, 92.9, 14.9, 62.5],
+        # "y8": [92.4, 90.6, 83.2, 70, 18.2, 95.9, 13.9, 63.5],
     }
     return matrix
 
@@ -156,10 +154,10 @@ def make_experiments_results_matrix(
         prefix + "y2": [13.9, 91.4, 95.9, 71, 61.5, 91.6, 19.2, 80.2],
         prefix + "y3": [14.9, 89.4, 94.9, 72, 62.5, 90.6, 20.2, 82.2],
         prefix + "y4": [12.9, 91.4, 92.9, 70, 62.5, 90.6, 22.2, 79.2],
-        prefix + "y5": [None for _ in range(8)],
-        prefix + "y6": [None for _ in range(8)],
-        prefix + "y7": [None for _ in range(8)],
-        prefix + "y8": [None for _ in range(8)],
+        # prefix + "y5": [None for _ in range(8)],
+        # prefix + "y6": [None for _ in range(8)],
+        # prefix + "y7": [None for _ in range(8)],
+        # prefix + "y8": [None for _ in range(8)],
     }
     return result_matrix
 
@@ -172,10 +170,12 @@ def get_planning_matrix_dct(
 
     matrix_dct = {}
     for col in planning_matrix_columns:
-        matrix_dct[col] = get_planning_matrix_col(
+        next_col = get_planning_matrix_col(
             column=col,
             factors_num=factors_num,
         )
+        if any(next_col):
+            matrix_dct[col] = next_col
 
     step = 2
     x_cols_to_multiply = [optional_component[i : i + step] for i in range(0, len(optional_component), step)]
@@ -330,7 +330,10 @@ def partly_int_format(values: list[float]) -> list[float | int]:
 
 
 def get_steps() -> list[dict[str, Any]]:
-    return [{"number": i, "url": f"experiment_planning_{i}"} for i in range(1, 18)]
+    steps = [{"number": i, "url": f"experiment_planning_{i}"} for i in range(1, 18)]
+    steps[3] = {"number": 4.1, "url": f"experiment_planning_4_1"}
+    steps.insert(4, {"number": 4.2, "url": f"experiment_planning_4_2"})
+    return steps
 
 
 def is_almost_equal(given_value: float, true_value: float, precision: float) -> bool:

@@ -7,16 +7,16 @@
       <div class="flex flex-col bg-white w-full h-[33rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-3 relative">
         <div class="flex justify-between items-center px-10">
           <h1></h1>
-          <h1 class="flex justify-center text-3xl font-semibold py-2">Этап 4. Заполнение матрицы планирования</h1>
+          <h1 class="flex justify-center text-3xl font-semibold py-2">Этап 4.2: заполнение матрицы планирования</h1>
           {% include 'feedback_button.html' %}
         </div>
         <hr class="border-[1.5px] border-cell2" />
-        <form id="experimentForm" action="{% url 'experiment_planning_4' %}" method="post">
+        <form id="experimentForm" action="{% url 'experiment_planning_4_2' %}" method="post">
           {% csrf_token %}
         <div class="mt-4 px-10 text-center">
           <span class="text-center text-lg">Заданная вами модель: {{ selected_model }} <br></span>
           <span class="text-center font-medium">Заполните необходимые поля результатов опытов</span>
-          <div class="flex justify-center items-center tracking-tighter gap-4 text-[12px] tracking-tighter mt-8">
+          <div class="flex justify-center items-center tracking-tighter gap-4 text-[15px] tracking-tighter mt-8">
             <style>
               input.success {
                   border-color: green;
@@ -42,11 +42,11 @@
                 </tr>
               </thead>
               <tbody>
-                {% for i in '01234567'|make_list %}
+                {% for i in '12345678'|make_list %}
                 <tr>
-                  <td class="cellHeader">{{ i }}</td>
+                  <td class="cellInactive w-4">{{ i }}</td>
                   {% for col in planning_matrix_columns_save_data %}
-                  <td class="borderCell"><input class="pl-0.5 w-4" type="number" name="{{ col }}" data-save-group="{{ col }}"></td>
+                  <td class="borderCell"><input class="pl-2 w-6" type="number" name="{{ col }}" data-save-group="{{ col }}"></td>
                   {% endfor %}
                 </tr>
                 {% endfor %}
@@ -63,11 +63,11 @@
                 </tr>
               </thead>
               <tbody>
-                {% for row in '01234567'|make_list %}
+                {% for row in '12345678'|make_list %}
                 <tr>
-                  <td class="cellHeader">{{ row }}</td>
+                  <td class="cellInactive w-4">{{ row }}</td>
                   {% for col in experiment_results_columns_save_data %}
-                    <td class="borderCell"><input class="pl-0.5 w-6" type="number" step="any" name="{{ col }}" data-save-group="{{ col }}"></td>
+                    <td class="borderCell"><input class="pl-2 w-13" type="number" step="any" name="{{ col }}" data-save-group="{{ col }}"></td>
                   {% endfor %}
                   <td class="borderCell bg-cell"><button type="button" class="px-1" onclick="pasteRow(this)">Вставить</button></td>
                 </tr>
@@ -86,7 +86,7 @@
                 {% for i in '01234567'|make_list %}
                 <tr>
                   {% for header_cell, lst in initial_results_matrix.items %}
-                  <td class="borderCell text-center bg-white px-2">{{ lst|index:i }}</td>
+                  <td class="borderCell text-center bg-white px-3">{{ lst|index:i }}</td>
                   {% endfor %}
                   <td class="borderCell bg-cell"><button type="button" class="px-1" onclick="copyRow(this)">Копировать</button></td>
                 </tr>
@@ -107,12 +107,12 @@
         <script src="{% static 'app/js/table_form_validation.js' %}"></script>
         <script>
           var fieldsToCheck = {{ cols_to_check|safe }};
-          setupFormValidation(fieldsToCheck, 'experimentForm', 4, "{% url 'experiment_planning_5' %}");
+          setupFormValidation(fieldsToCheck, 'experimentForm', 4.2, "{% url 'experiment_planning_5' %}");
         </script>
       </div>
     </main>
     <div class="flex items-center justify-between w-screen mt-8 px-40">
-    <a href="{% url 'experiment_planning_3' %}"
+    <a href="{% url 'experiment_planning_4_1' %}"
       class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Назад</a>
         {% if last_completed_step >= 4 or True %}
     <a href="{% url 'experiment_planning_5' %}"

@@ -18,7 +18,12 @@ def track_user_progress(stage):
 
             debug = True  # TODO: temp
             if not debug:
-                if not request.session.get("last_completed_step", 0) + 1 >= stage:
+                available_step = request.session.get("last_completed_step", 0) + 1
+                if available_step == 4:
+                    available_step = 4.1
+                if available_step == 5.1:
+                    available_step = 4.2
+                if not available_step >= stage:
                     raise PermissionDenied
 
             last_attempt_num = UserActions.objects.filter(
@@ -29,7 +34,7 @@ def track_user_progress(stage):
 
             prev_step_already_tracked = UserActions.objects.filter(
                 attempt_num=last_attempt_num,
-                completed_step_num=stage - 1,
+                completed_step_num=int(stage - 1),
                 regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
                 user_id=request.user.id,
             ).exists()
@@ -67,10 +72,10 @@ def get_experiment_data(do_calculations=False, prefix=""):
                 "y2",
                 "y3",
                 "y4",
-                "y5",
-                "y6",
-                "y7",
-                "y8",
+                # "y5",
+                # "y6",
+                # "y7",
+                # "y8",
             ]
             if request.factors_num == 3:
                 request.planning_matrix_columns = [
