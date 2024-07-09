@@ -33,7 +33,9 @@
           var fieldsToCheck = ['stage8_fisher'];
           setupFormValidation(fieldsToCheck, 'experimentForm', 8, "{% url 'experiment_planning_9' %}");
       </script>
-
+      <div class="flex items-center absolute bottom-6 left-64">
+        <span class="score-display">Балл: <span id="score">0</span></span>
+      </div>
       <div class="grid absolute bottom-5 left-8 gap-y-3">
         <button id="table80Btn"
           class="bg-button rounded-lg text-white px-4 tracking-tight leading-5 py-2 shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Табличное распределение Фишера <br> для alpha = 0.05</button>

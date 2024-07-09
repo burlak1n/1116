@@ -80,6 +80,9 @@
           var fieldsToCheck = ['stage11_s2_y', 'stage11_s2_a', 'stage11_t_criterion'];
           setupFormValidation(fieldsToCheck, 'experimentForm', 11, "{% url 'experiment_planning_12' %}");
       </script>
+      <div class="flex items-center absolute bottom-6 left-64">
+        <span class="score-display">Балл: <span id="score">0</span></span>
+      </div>
     </div>
   </main>
   <div class="flex items-center justify-between w-screen mt-8 px-40">

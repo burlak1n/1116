@@ -84,6 +84,9 @@
           var fieldsToCheck = ['stage9_fisher_value', 'stage9_is_homogenous'];
           setupFormValidation(fieldsToCheck, 'experimentForm', 9, "{% url 'experiment_planning_10' %}");
       </script>
+      <div class="flex items-center absolute bottom-6 left-64">
+        <span class="score-display">Балл: <span id="score">0</span></span>
+      </div>
     </div>
   </main>
   <div class="flex items-center justify-between w-screen mt-8 px-40">

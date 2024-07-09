@@ -60,7 +60,9 @@
           var fieldsToCheck = ['stage6_u_table_value'];
           setupFormValidation(fieldsToCheck, 'experimentForm', 6, "{% url 'experiment_planning_7' %}");
       </script>
-
+      <div class="flex items-center absolute bottom-6 left-64">
+        <span class="score-display">Балл: <span id="score">0</span></span>
+      </div>
       <div class="flex absolute bottom-5 left-8">
         <button id="table6Btn"
           class="bg-button rounded-lg text-white px-8 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Значения критерия Граббса</button>

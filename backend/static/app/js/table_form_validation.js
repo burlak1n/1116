@@ -20,16 +20,13 @@ function toggleNextButton(enabled, currentStepNumber, urlToNextStep) {
     if (currentStepNumber == 3) {
         currentStep = document.querySelector(`.step-${currentStepNumber}`);
         nextStep = document.querySelector(`.step-4\\.1`);
-    }
-    else if (currentStepNumber == 4.1) {
+    } else if (currentStepNumber == 4.1) {
         currentStep = document.querySelector(`.step-4\\.1`);
         nextStep = document.querySelector(`.step-4\\.2`);
-    }
-    else if (currentStepNumber == 4.2) {
+    } else if (currentStepNumber == 4.2) {
         currentStep = document.querySelector(`.step-4\\.2`);
         nextStep = document.querySelector(`.step-5`);
-    }
-    else {
+    } else {
         currentStep = document.querySelector(`.step-${currentStepNumber}`);
         nextStep = document.querySelector(`.step-${currentStepNumber+1}`);
     }
@@ -39,9 +36,11 @@ function toggleNextButton(enabled, currentStepNumber, urlToNextStep) {
 
         currentStep.classList.remove('headerCurrent');
         currentStep.classList.add('headerCompleted');
-        if (!nextStep.classList.contains('headerCompleted')) {
-            nextStep.classList.add('headerCurrent');
-            nextStep.href = urlToNextStep;
+        if (nextStep) {
+            if (!nextStep.classList.contains('headerCompleted')) {
+                nextStep.classList.add('headerCurrent');
+                nextStep.href = urlToNextStep;
+            }
         }
     } else {
         nextButton.classList.add('disabled');
@@ -51,7 +50,7 @@ function toggleNextButton(enabled, currentStepNumber, urlToNextStep) {
 // Функция для сброса стиля ячеек при изменении
 function resetCellStyle(event) {
     event.target.classList.remove('success', 'error');
-    event.target.classList.add('modified');  // Добавляем класс 'modified' для черного цвета или другого стиля
+    event.target.classList.add('modified');
 }
 
 // Функция для настройки валидации формы
@@ -85,7 +84,8 @@ function setupFormValidation(fieldsToCheck, formId, currentStepNumber, urlToNext
         .then(data => {
             highlightCells(data, fieldsToCheck);
             const isValid = checkFormValidity(fieldsToCheck);
-            toggleNextButton(isValid, currentStepNumber, urlToNextStep); // Передаем currentStepNumber в toggleNextButton
+            toggleNextButton(isValid, currentStepNumber, urlToNextStep);
+            updateScore(data);
         })
         .catch(error => {
             console.error('Error during form submission:', error);
@@ -106,4 +106,27 @@ function highlightCells(result, fieldsToHighlight) {
             }
         });
     });
+}
+
+// Функция для подсчета количества True и обновления счета в HTML
+function updateScore(data) {
+    let count = 0;
+    let total = 0;
+    for (const key in data) {
+        if (Array.isArray(data[key])) {
+            data[key].forEach(value => {
+                if (value === true) {
+                    count++;
+                }
+                total++;
+            });
+        } else {
+            if (data[key] === true) {
+                count++;
+            }
+            total++;
+        }
+    }
+    const scoreElement = document.getElementById('score');
+    scoreElement.textContent = `${count}/${total}`;
 }

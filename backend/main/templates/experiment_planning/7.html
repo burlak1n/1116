@@ -69,6 +69,9 @@
           'stage7_y8', 'stage7_y_avg', 'stage7_s2', 'stage7_s', 'stage7_u_min', 'stage7_u_max', 'stage7_u_table'];
           setupFormValidation(fieldsToCheck, 'experimentForm', 7, "{% url 'experiment_planning_8' %}");
       </script>
+      <div class="flex items-center absolute bottom-6 left-64">
+        <span class="score-display">Балл: <span id="score">0</span></span>
+      </div>
     </div>
   </main>
   <div class="flex items-center justify-between w-screen mt-8 px-40">

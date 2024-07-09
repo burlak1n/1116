@@ -74,6 +74,9 @@
           var fieldsToCheck = ['stage5_y_avg', 'stage5_s2', 'stage5_s', 'stage5_u_min', 'stage5_u_max'];
           setupFormValidation(fieldsToCheck, 'experimentForm', 5, "{% url 'experiment_planning_6' %}");
       </script>
+      <div class="flex items-center absolute bottom-6 left-64">
+        <span class="score-display">Балл: <span id="score">0</span></span>
+      </div>
     </div>
   </main>
   <div class="flex items-center justify-between w-screen mt-10 px-40">

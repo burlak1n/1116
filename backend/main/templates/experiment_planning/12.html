@@ -34,6 +34,9 @@
           var fieldsToCheck = ['stage12_coefficient_stat_significance'];
           setupFormValidation(fieldsToCheck, 'experimentForm', 12, "{% url 'experiment_planning_13' %}");
       </script>
+      <div class="flex items-center absolute bottom-6 left-64">
+        <span class="score-display">Балл: <span id="score">0</span></span>
+      </div>
       <div class="grid absolute bottom-5 left-8 gap-y-5">
         <button id="table12Btn"
           class="bg-button rounded-lg text-white px-8 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Значения коэффициентов</button>

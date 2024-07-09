@@ -457,6 +457,10 @@ video {
   bottom: 1.25rem;
 }
 
+.bottom-6 {
+  bottom: 1.9rem;
+}
+
 .bottom-8 {
   bottom: 2rem;
 }
@@ -467,6 +471,10 @@ video {
 
 .left-8 {
   left: 2rem;
+}
+
+.left-64 {
+  left: 46rem;
 }
 
 .right-32 {
@@ -1635,4 +1643,10 @@ span.text-center {
     background-color: #d4edda;
     border-color: #c3e6cb;
     color: #155724;
+}
+
+.score-display {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: rgb(149 184 238);
 }
