@@ -166,3 +166,8 @@ STATICFILES_DIRS = [
 LOGIN_REDIRECT_URL = "/accounts/profile"
 
 AUTH_USER_MODEL = "main.CustomUser"
+
+CSRF_TRUSTED_ORIGINS = [
+    "http://147.45.246.31:8000/",
+    "http://147.45.246.31/",
+]
