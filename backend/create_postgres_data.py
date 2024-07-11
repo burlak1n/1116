@@ -4,7 +4,6 @@ import os
 import django
 import psycopg2
 from datetime import datetime, timedelta
-
 from django.contrib.auth.hashers import make_password
 from psycopg2 import sql
 

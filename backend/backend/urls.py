@@ -1,6 +1,5 @@
 from django.contrib import admin
 from django.urls import path, include
-from django.views.generic.base import RedirectView
 
 from main import views as main_views
 from main.views import logout_view

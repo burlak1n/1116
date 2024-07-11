@@ -1,8 +1,6 @@
-from datetime import timedelta
 from http.client import HTTPException
 
 from allauth.account.views import logout
-from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.core.mail import send_mail
 from django.db.models import Max, Subquery, OuterRef
@@ -10,8 +8,6 @@ from django.http import JsonResponse
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.urls import reverse
-from django.utils import timezone
-from django.views.decorators.csrf import csrf_protect
 
 from backend import settings
 from main.decorators import get_experiment_data, track_user_progress

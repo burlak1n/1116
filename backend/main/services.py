@@ -331,8 +331,8 @@ def partly_int_format(values: list[float]) -> list[float | int]:
 
 def get_steps() -> list[dict[str, Any]]:
     steps = [{"number": i, "url": f"experiment_planning_{i}"} for i in range(1, 18)]
-    steps[3] = {"number": 4.1, "url": f"experiment_planning_4_1"}
-    steps.insert(4, {"number": 4.2, "url": f"experiment_planning_4_2"})
+    steps[3] = {"number": 4.1, "url": "experiment_planning_4_1"}
+    steps.insert(4, {"number": 4.2, "url": "experiment_planning_4_2"})
     return steps
 
 
