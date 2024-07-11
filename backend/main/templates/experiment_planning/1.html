@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+{% include 'head.html' %}
+
+<body class="bg-bg text-text">
+  {% include 'menu.html' %}
+  <main class="flex items-center justify-center w-screen mt-10 px-40">
+    <div class="flex flex-col bg-white w-full h-[33rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-5">
+      <div class="flex justify-between px-10">
+        <h1></h1>
+        <h1 class="flex justify-center text-3xl font-semibold">Задача</h1>
+        {% include 'feedback_button.html' %}
+      </div>
+      <hr class="mt-4 border-[1.5px] border-cell2">
+      <h2 class="flex justify-center text-2xl my-10">Осуществите планирование эксперемента</h2>
+      <h2 class="flex justify-center text-2xl my-10">Исходные данные:</h2>
+      {% if factors|length != 0 %}
+          {% if factors|length == 4 %}
+            <div class="grid grid-cols-10 grid-rows-2 font-semibold justify-center w-2/3 gap-x-1 gap-y-1 mb-20 m-auto">
+          {% else %}
+            <div class="grid grid-cols-11 grid-rows-2 font-semibold justify-center w-2/3 gap-x-1 gap-y-1 mb-20 m-auto">
+          {% endif %}
+              <span class="cell1 bg-cell grid-item rounded-tl-lg">{{ factors.0.factor_name }}</span>
+              {% for factor in factors|slice:"1:" %}
+              <span class="cell1 bg-cell">{{ factor.factor_name }}</span>
+              {% endfor %}
+              {% for factor in factors %}
+              <span class="cell1 bg-cell">{{ factor.delta_name }}</span>
+              {% endfor %}
+              <span class="cell1 bg-cell">m</span>
+              <span class="cell1 bg-cell rounded-tr-lg">α</span>
+
+              <span class="cell1 bg-cell2 rounded-bl-lg">{{ factors.0.factor_value }}</span>
+              {% for factor in factors|slice:"1:" %}
+              <span class="cell1 bg-cell2">{{ factor.factor_value }}</span>
+              {% endfor %}
+              {% for factor in factors %}
+              <span class="cell1 bg-cell2">{{ factor.delta_value }}</span>
+              {% endfor %}
+              <span class="cell1 bg-cell2">{{ experiment_planning.m }}</span>
+              <span class="cell1 bg-cell2 rounded-br-lg">{{ experiment_planning.alpha }}</span>
+            </div>
+      {% endif %}
+    </div>
+  </main>
+  <div class="flex items-center justify-end w-screen mt-8 px-40">
+      {% if factors|length == 0 %}
+    <a href="{% url 'experiment_planning_2' %}"
+      class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton disabled">Далее</a>
+      {% else %}
+    <a href="{% url 'experiment_planning_2' %}"
+      class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Далее</a>
+      {% endif %}
+  </div>
+{% include 'sidebar.html' %}
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/html">
+{% include 'head.html' %}
+
+<body class="bg-bg text-text">
+  {% include 'menu.html' %}
+  <main class="flex items-center justify-center w-screen mt-10 px-40">
+    <div class="flex flex-col bg-white w-full h-[33rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-5 relative">
+      {% include 'experiment_planning/info_button.html' %}
+        <div class="flex justify-between items-center px-10">
+          <h1></h1>
+          <h1 class="flex justify-center text-3xl font-semibold">Этап 2. Заполнение матрицы кодирования</h1>
+          {% include 'feedback_button.html' %}
+        </div>
+      <hr class="mt-4 border-[1.5px] border-cellbg-cell2">
+      <h2 class="flex justify-center text-2xl my-5">Внесите матричные данные для проверки</h2>
+      <br><br>
+      <style>
+        td {
+           padding: 0.3rem;
+        }
+      </style>
+      <form id="experimentForm" action="{% url 'experiment_planning_2' %}" method="post">
+        {% csrf_token %}
+        <div class="flex items-center justify-center h-12">
+          <table class="flex justify-center font-semibold">
+            <tbody>
+              <tr>
+                <td></td>
+                <td class="text-center items-center">X1</td>
+                <td class="text-center items-center">X2</td>
+                <td class="text-center items-center">X3</td>
+              </tr>
+              <tr>
+                <td class="px-2">Центральный</td>
+                <td><input name="central" data-save-group="central" class="input2" type="number" step="any"></td>
+                <td><input name="central" data-save-group="central" class="input2" type="number" step="any"></td>
+                <td><input name="central" data-save-group="central" class="input2" type="number" step="any"></td>
+              </tr>
+              <tr>
+                <td class="px-2">Интервал варьирования</td>
+                <td><input name="variation_interval" data-save-group="variation_interval" class="input2" type="number" step="any"></td>
+                <td><input name="variation_interval" data-save-group="variation_interval" class="input2" type="number" step="any"></td>
+                <td><input name="variation_interval" data-save-group="variation_interval" class="input2" type="number" step="any"></td>
+              </tr>
+              <tr>
+                <td class="px-2">Уровень +1</td>
+                <td><input name="positive_level" data-save-group="positive_level" class="input2" type="number" step="any"></td>
+                <td><input name="positive_level" data-save-group="positive_level" class="input2" type="number" step="any"></td>
+                <td><input name="positive_level" data-save-group="positive_level" class="input2" type="number" step="any"></td>
+              </tr>
+              <tr>
+                <td class="px-2">Уровень -1</td>
+                <td><input name="negative_level" data-save-group="negative_level" class="input2" type="number" step="any"></td>
+                <td><input name="negative_level" data-save-group="negative_level" class="input2" type="number" step="any"></td>
+                <td><input name="negative_level" data-save-group="negative_level" class="input2" type="number" step="any"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      
+        <div class="flex items-center justify-center absolute bottom-5 w-full">
+          <button
+            id="checkButton" class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
+        </div>
+      </form>
+      {% load static %}
+      <script src="{% static 'app/js/form_saver.js' %}"></script>
+      <script src="{% static 'app/js/table_form_validation.js' %}"></script>
+      <script>
+          var fieldsToCheck = ['central', 'variation_interval', 'positive_level', 'negative_level'];
+          setupFormValidation(fieldsToCheck, 'experimentForm', 2, "{% url 'experiment_planning_3' %}");
+      </script>
+      <div class="flex items-center absolute bottom-6 left-64">
+        <span class="score-display">Балл: <span id="score">0</span></span>
+      </div>
+    </div>
+
+  </main>
+  <div class="flex items-center justify-between w-screen mt-8 px-40">
+    <a href="{% url 'experiment_planning_1' %}"
+      class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Назад</a>
+    {% if last_completed_step >= 2 or True %}
+    <a href="{% url 'experiment_planning_3' %}"
+      class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton next-button">Далее</a>
+    {% else %}
+    <a href="{% url 'experiment_planning_3' %}"
+      class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton next-button disabled">Далее</a>
+    {% endif %}
+  </div>
+  {% include 'sidebar.html' %}
+
+</body>
+</html>

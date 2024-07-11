@@ -1,0 +1,99 @@
+{% load static %}
+
+  <div class="absolute flex flex-col gap-y-4 float-right right-8 bottom-8">
+    <button id="DashboardBtn"
+      class="shadow-[0_0_10px_2px_rgba(143,213,149,0.7)] hover:shadow-[0_0_30px_10px_rgba(143,213,149,0.9)] ease-in-out duration-200 rounded-full bg-greenButton"><svg
+        width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="40" />
+        <path
+          d="M22 42.25C22 41.008 23.008 40 24.25 40H28.75C29.992 40 31 41.008 31 42.25V55.75C31 56.992 29.992 58 28.75 58H24.25C23.6533 58 23.081 57.7629 22.659 57.341C22.2371 56.919 22 56.3467 22 55.75V42.25ZM35.5 33.25C35.5 32.008 36.508 31 37.75 31H42.25C43.492 31 44.5 32.008 44.5 33.25V55.75C44.5 56.992 43.492 58 42.25 58H37.75C37.1533 58 36.581 57.7629 36.159 57.341C35.7371 56.919 35.5 56.3467 35.5 55.75V33.25ZM49 24.25C49 23.008 50.008 22 51.25 22H55.75C56.992 22 58 23.008 58 24.25V55.75C58 56.992 56.992 58 55.75 58H51.25C50.6533 58 50.081 57.7629 49.659 57.341C49.2371 56.919 49 56.3467 49 55.75V24.25Z"
+          stroke="#E9E9E9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+    <button id="chatBtn"
+      class="shadow-[0_0_10px_2px_rgba(149,184,238,0.7)] hover:shadow-[0_0_30px_10px_rgba(149,184,238,0.9)] ease-in-out duration-200 rounded-full bg-button"><svg
+        width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="40" />
+        <path
+          d="M32.4489 39.6256C32.4489 39.8591 32.3562 40.0831 32.191 40.2482C32.0259 40.4134 31.8019 40.5061 31.5684 40.5061C31.3348 40.5061 31.1108 40.4134 30.9457 40.2482C30.7806 40.0831 30.6878 39.8591 30.6878 39.6256C30.6878 39.392 30.7806 39.1681 30.9457 39.0029C31.1108 38.8378 31.3348 38.745 31.5684 38.745C31.8019 38.745 32.0259 38.8378 32.191 39.0029C32.3562 39.1681 32.4489 39.392 32.4489 39.6256ZM32.4489 39.6256H31.5684M41.2546 39.6256C41.2546 39.8591 41.1618 40.0831 40.9966 40.2482C40.8315 40.4134 40.6075 40.5061 40.374 40.5061C40.1405 40.5061 39.9165 40.4134 39.7513 40.2482C39.5862 40.0831 39.4934 39.8591 39.4934 39.6256C39.4934 39.392 39.5862 39.1681 39.7513 39.0029C39.9165 38.8378 40.1405 38.745 40.374 38.745C40.6075 38.745 40.8315 38.8378 40.9966 39.0029C41.1618 39.1681 41.2546 39.392 41.2546 39.6256ZM41.2546 39.6256H40.374M50.0602 39.6256C50.0602 39.8591 49.9674 40.0831 49.8023 40.2482C49.6371 40.4134 49.4132 40.5061 49.1796 40.5061C48.9461 40.5061 48.7221 40.4134 48.557 40.2482C48.3918 40.0831 48.2991 39.8591 48.2991 39.6256C48.2991 39.392 48.3918 39.1681 48.557 39.0029C48.7221 38.8378 48.9461 38.745 49.1796 38.745C49.4132 38.745 49.6371 38.8378 49.8023 39.0029C49.9674 39.1681 50.0602 39.392 50.0602 39.6256ZM50.0602 39.6256H49.1796M61.5075 39.6256C61.5075 50.3238 52.0444 58.998 40.374 58.998C38.348 59.0004 36.3305 58.7343 34.3744 58.2066C31.6171 60.1459 28.2535 61.027 24.8996 60.6887C24.5267 60.6527 24.1554 60.6018 23.7865 60.536C24.9439 59.172 25.7343 57.5355 26.083 55.781C26.2944 54.7079 25.7707 53.6653 24.9864 52.9021C21.4243 49.4362 19.2405 44.7657 19.2405 39.6256C19.2405 28.9273 28.7036 20.2532 40.374 20.2532C52.0444 20.2532 61.5075 28.9273 61.5075 39.6256Z"
+          stroke="#E9E9E9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+  </div>
+
+  <div id="chatBot"
+    class="absolute float-right right-32 bottom-20 bg-white h-[45%] w-[20%] z-10 rounded-xl shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] hidden">
+    <div class="absolute bg-button w-full h-16 rounded-t-xl flex justify-center items-center text-white text-2xl">
+      <span>Бот</span>
+      <button id="chatClose" class="absolute float-right right-4">
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8.5 25.5L25.5 8.5M8.5 8.5L25.5 25.5" stroke="#FDFDFD" stroke-width="1.5" stroke-linecap="round"
+            stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
+    <div class="absolute float-end left-3 bottom-24 flex justify-start items-start gap-x-2">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="24" height="24" rx="12" fill="#B8CBE7" />
+        <path
+          d="M10.4298 14.8029L9.84615 16.8462L9.26246 14.8029C9.1116 14.2751 8.82875 13.7944 8.4406 13.4063C8.05244 13.0181 7.57179 12.7353 7.044 12.5844L5 12L7.04328 11.4163C7.57108 11.2654 8.05173 10.9826 8.43988 10.5944C8.82803 10.2063 9.11088 9.72564 9.26174 9.19785L9.84615 7.15385L10.4298 9.19713C10.5807 9.72492 10.8636 10.2056 11.2517 10.5937C11.6399 10.9819 12.1205 11.2647 12.6483 11.4156L14.6923 12L12.649 12.5837C12.1212 12.7346 11.6406 13.0174 11.2524 13.4056C10.8643 13.7937 10.5814 14.2744 10.4306 14.8022L10.4298 14.8029ZM16.4936 9.64154L16.3077 10.3846L16.1217 9.64154C16.0153 9.2155 15.7951 8.82639 15.4846 8.51582C15.1742 8.20524 14.7852 7.98487 14.3592 7.87826L13.6154 7.69231L14.3592 7.50636C14.7852 7.39975 15.1742 7.17938 15.4846 6.8688C15.7951 6.55822 16.0153 6.16912 16.1217 5.74308L16.3077 5L16.4936 5.74308C16.6001 6.1692 16.8205 6.55837 17.131 6.86896C17.4416 7.17954 17.8308 7.39986 18.2569 7.50636L19 7.69231L18.2569 7.87826C17.8308 7.98475 17.4416 8.20507 17.131 8.51566C16.8205 8.82624 16.6001 9.21541 16.4936 9.64154ZM15.5136 18.1507L15.2308 19L14.9479 18.1507C14.8686 17.9128 14.735 17.6966 14.5577 17.5193C14.3803 17.3419 14.1642 17.2083 13.9263 17.129L13.0769 16.8462L13.9263 16.5633C14.1642 16.484 14.3803 16.3504 14.5577 16.173C14.735 15.9957 14.8686 15.7795 14.9479 15.5416L15.2308 14.6923L15.5136 15.5416C15.5929 15.7795 15.7265 15.9957 15.9039 16.173C16.0812 16.3504 16.2974 16.484 16.5353 16.5633L17.3846 16.8462L16.5353 17.129C16.2974 17.2083 16.0812 17.3419 15.9039 17.5193C15.7265 17.6966 15.5929 17.9128 15.5136 18.1507Z"
+          stroke="#202020" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <div class="w-2/3 bg-cell2 px-3 py-2 rounded-tl-sm rounded-b-xl rounded-tr-xl">Привет! Я чат-бот. Как я могу помочь вам?</div>
+    </div>
+    <div class="absolute float-end bottom-0 h-16 w-full pb-1">
+      <hr class="border-[1.5px] border-[#838383]">
+      <div class="flex justify-between w-full h-full ">
+        <textarea class="w-full px-2 rounded-b-xl items-center resize-none pt-4 outline-none"
+          placeholder="Введите ваш запрос здесь..."></textarea>
+        <button class="h-full px-4"><svg width="29" height="29" viewBox="0 0 29 29" fill="none"
+            xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M7.25003 14.5L3.95007 3.77606C11.844 6.0719 19.2879 9.69866 25.9611 14.5C19.2883 19.3013 11.8448 22.928 3.95128 25.224L7.25003 14.5ZM7.25003 14.5H16.3125"
+              stroke="#3A81EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="Dashboard" class="absolute w-screen h-screen bg-opacity-10 bg-black top-0 px-80 py-28 hidden z-30">
+    <div class="flex flex-col bg-white w-full h-full shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-8 px-10">
+      <div class="flex justify-between">
+        <span class="font-semibold text-3xl">Активность участников</span>
+        <button id="DashboardClose">
+          <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8.5 25.5L25.5 8.5M8.5 8.5L25.5 25.5" stroke="black" stroke-width="1.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+      <div class="flex items-center justify-center mt-7">
+        <canvas id="activityChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <script src="{% static 'app/js/script.js' %}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="{% static 'app/js/dashboard.js' %}"></script>
+
+  <div id="feedbackPopUp" class="fixed w-screen h-screen bg-opacity-10 bg-black top-0 items-center justify-center hidden z-30">
+    <div class="flex flex-col bg-white w-[30rem] h-[22rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-8 px-10">
+      <div class="flex justify-between">
+        <span class="font-semibold text-2xl">Сообщить об ошибке</span>
+        <button id="feedbackClose">
+          <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8.5 25.5L25.5 8.5M8.5 8.5L25.5 25.5" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+      <form action="{% url 'experiment_planning_feedback' %}" method="post" class="mt-8 w-full gap-4 grid justify-center font-light">
+        {% csrf_token %}
+        <textarea id="message" name="message" class="min-w-[26rem] input2 min-h-20 max-h-32 pt-2 shadow-[0_2px_3px_0_rgba(0,0,0,0.2)]" placeholder="Введите текст сообщения"></textarea>
+        <input type="hidden" name="stage" value="{{ opened_step }}">
+        <button type="submit" class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">
+          Отправить
+        </button>
+      </form>
+    </div>
+  </div>

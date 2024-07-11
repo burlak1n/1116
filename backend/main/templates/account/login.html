@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Войти</title>
+    {% load static %}
+    <link rel="stylesheet" type="text/css" href="{% static 'app/css/styles.css' %}">
+    <link rel="icon" type="image/png" href="{% static 'app/img/hse_logo.png' %}">
+  </head>
+
+  <body class="overflow-x-hidden bg-bg text-text">
+    {% include 'menu.html' %}
+    <main class="mt-10 flex w-screen items-center justify-center">
+      <section class="grid h-[25rem] w-[50rem] rounded-xl bg-white py-6 shadow-[0_0_20px_0px_rgba(0,0,0,0.15)]">
+        <span class="text-center text-2xl font-medium">Вход</span>
+        <form method="post" action="{% url 'account_login' %}" class="flex h-full flex-col items-center justify-between text-sm font-light">
+          {% csrf_token %}
+
+          <div class="grid gap-y-4" style="margin-top: -2rem;">
+            <input class="input2 w-96" style="margin-bottom: -14px;" type="text" name="login" value="{% if form.login.value is not None %}{{ form.login.value }}{% endif %}" placeholder="Имя пользователя"/>
+            <div class="error-message">
+              {{ form.login.errors }}
+            </div>
+            <input class="input2 w-96" type="password" name="password" placeholder="Пароль"/>
+            <div class="error-message">
+              {{ form.password.errors }}
+            </div>
+          </div>
+          <div class="error-message">
+            {{ form.non_field_errors }}
+          </div>
+          <div class="flex items-center justify-center gap-x-5">
+            <button
+              type="submit"
+              class="w-40 rounded-lg bg-button py-[.6rem] font-semibold text-white shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">
+              Войти
+            </button>
+            <a href="{% url 'account_signup' %}" class="flex w-40 justify-center rounded-lg bg-[#f2f2f2] py-[.6rem] font-semibold text-[#5f6368] shadow-md hover:bg-[#e9e9e9]">
+              Зарегистрироваться
+            </a>
+          </div>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

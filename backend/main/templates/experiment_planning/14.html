@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+{% include 'head.html' %}
+<body class="bg-bg text-text">
+  {% include 'menu.html' %}
+  <main class="flex items-center justify-center w-screen mt-10 px-40">
+    <div class="flex flex-col bg-white w-full h-[33rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-5 relative">
+      {% include 'experiment_planning/info_button.html' %}
+      <div class="flex justify-between px-10">
+        <h1></h1>
+        <h1 class="flex justify-center text-3xl font-semibold">Этап 14. Уточнённая модель с закодированными факторами</h1>
+        {% include 'feedback_button.html' %}
+      </div>
+      <hr class="mt-4 border-[1.5px] border-cell2">
+      <form id="experimentForm" action="{% url 'experiment_planning_14' %}" method="post">
+      {% csrf_token %}
+      <div class="px-40">
+        <div class="flex justify-center gap-x-20">
+          <div class="grid items-center justify-center">
+            <span class="text-center text-lg font-semibold my-2">Заданная модель: <br> {{ selected_model }}</span>
+            <div class="flex flex-col justify-center items-center gap-x-10 gap-y-2 mt-1">
+              <table class="flex justify-center">
+                <tbody>
+                  <tr>
+                    <td class="cellHeader" colspan="2">Коэффициенты</td>
+                  </tr>
+                  {% for coef_name, coef_value in coefficients %}
+                    <tr>
+                      <td class="cellInactive px-5">{{ coef_name }}</td>
+                      <td class="cellInactive px-5">{{ coef_value }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+              <span class="text-center text-sm mt-4">Введите уточнённую модель с закодированными факторами<br> Знаки умножения не нужны</span>
+              <input class="input2 w-120 text-center" type="text" placeholder="1000+100x1+150x2"
+                     name="stage14_specified_model" data-save-group="stage14_specified_model">
+            </div>
+          </div>
+        </div>
+      </div>  
+      <div class="flex items-center justify-center absolute bottom-5 w-full">
+        <button
+          class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
+      </div>
+      </form>
+      {% load static %}
+      <script src="{% static 'app/js/form_saver.js' %}"></script>
+      <script src="{% static 'app/js/form_validation.js' %}"></script>
+      <script>
+          var fieldsToCheck = ['stage14_specified_model'];
+          setupFormValidation(fieldsToCheck, 'experimentForm', 14, "{% url 'experiment_planning_15' %}");
+      </script>
+      <div class="flex items-center absolute bottom-6 left-64">
+        <span class="score-display">Балл: <span id="score">0</span></span>
+      </div>
+    </div>
+  </main>
+  <div class="flex items-center justify-between w-screen mt-8 px-40">
+    <a href="{% url 'experiment_planning_13' %}"
+      class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Назад</a>
+    {% if last_completed_step >= 14 or True %}
+    <a href="{% url 'experiment_planning_15' %}"
+      class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton next-button">Далее</a>
+    {% else %}
+    <a href="{% url 'experiment_planning_15' %}"
+      class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton next-button disabled">Далее</a>
+    {% endif %}
+  </div>
+  {% include 'sidebar.html' %}
+</body>
+</html>

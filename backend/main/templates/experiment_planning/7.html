@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+{% include 'head.html' %}
+
+<body class="bg-bg text-text">
+  {% include 'menu.html' %}
+  <main class="flex items-center justify-center w-screen mt-10 px-40">
+    <div class="flex flex-col bg-white w-full h-[33rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-5 relative">
+      {% include 'experiment_planning/info_button.html' %}
+      <div class="flex justify-between px-10">
+        <h1></h1>
+        <h1 class="flex justify-center text-3xl font-semibold">Этап 7. U-критерий: Поиск резко выделяющихся значений</h1>
+        {% include 'feedback_button.html' %}
+      </div>
+      <hr class="mt-4 borderCell-[1.5px] borderCell-cell2">
+      <form id="experimentForm" action="{% url 'experiment_planning_7' %}" method="post">
+          {% csrf_token %}
+      <div class="px-40 mt-2">
+        <div class="flex justify-center gap-x-20">
+          <div class="grid items-center justify-center">
+            <span class="text-center my-4 font-medium">Удалите резко выделяющиеся значения если они есть,
+              <br> произведите повторные вычисления. <br> Значения округлите до 3-х знаков после запятой</span>
+            <table id="tableLeft" class="ease-in-out duration-500">
+              <thead>
+                <tr>
+                  {% for header_cell in y_columns %}
+                  <td class="cellHeader">{{ header_cell }}</td>
+                  {% endfor %}
+                  <td class="cellHeader">Ycp</td>
+                  <td class="cellHeader">S2</td>
+                  <td class="cellHeader">S</td>
+                  <td class="cellHeader">Umin</td>
+                  <td class="cellHeader">Umax</td>
+                  <td class="cellHeader">Uтабл</td> 
+                </tr>
+                </thead>
+              <tbody>
+                {% load index %}
+                {% for i in '01234567'|make_list %}
+                <tr>
+                  {% for header_cell, lst in experiments_result_matrix.items %}
+                    <td class="borderCell"><input class="pl-2 w-14" type="number" step="any" value="{{ lst|index:i }}"
+                                                  name="{{ header_cell }}" data-save-group="{{ header_cell }}"></td>
+                  {% endfor %}
+                  {% for header_cell, lst in calculated_values.items %}
+                    <td class="borderCell"><input class="pl-2 w-14" type="number" step="any" value="{{ lst|index:i }}"
+                                                  name="{{ header_cell }}" data-save-group="{{ header_cell }}"></td>
+                  {% endfor %}
+                  {% if i == '0' %}
+                  <td class="cellInactive" rowspan="8">{{ u_table }}</td>
+                  {% endif %}
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center justify-center absolute bottom-5 w-full">
+        <button
+          class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
+      </div>
+      </form>
+      {% load static %}
+      <script src="{% static 'app/js/form_saver.js' %}"></script>
+      <script src="{% static 'app/js/table_form_validation.js' %}"></script>
+      <script>
+          var fieldsToCheck = ['stage7_y1', 'stage7_y2', 'stage7_y3', 'stage7_y4', 'stage7_y5', 'stage7_y6', 'stage7_y7',
+          'stage7_y8', 'stage7_y_avg', 'stage7_s2', 'stage7_s', 'stage7_u_min', 'stage7_u_max', 'stage7_u_table'];
+          setupFormValidation(fieldsToCheck, 'experimentForm', 7, "{% url 'experiment_planning_8' %}");
+      </script>
+      <div class="flex items-center absolute bottom-6 left-64">
+        <span class="score-display">Балл: <span id="score">0</span></span>
+      </div>
+    </div>
+  </main>
+  <div class="flex items-center justify-between w-screen mt-8 px-40">
+    <a href="{% url 'experiment_planning_6' %}"
+      class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Назад</a>
+    {% if last_completed_step >= 7 or True %}
+    <a href="{% url 'experiment_planning_8' %}"
+      class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton next-button">Далее</a>
+    {% else %}
+    <a href="{% url 'experiment_planning_8' %}"
+      class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton next-button disabled">Далее</a>
+    {% endif %}
+  </div>
+{% include 'sidebar.html' %}
+</body>
+</html>

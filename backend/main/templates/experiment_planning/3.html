@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+{% include 'head.html' %}
+
+<body class="bg-bg text-text">
+  {% include 'menu.html' %}
+  <main class="flex items-center justify-center w-screen mt-10 px-40">
+    <div class="flex flex-col bg-white w-full h-[33rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-5 relative">
+      {% include 'experiment_planning/info_button.html' %}
+        <div class="flex justify-between items-center px-10">
+          <h1></h1>
+          <h1 class="flex justify-center text-3xl font-semibold">Этап 3. Выбор модели</h1>
+          {% include 'feedback_button.html' %}
+        </div>
+      <hr class="mt-4 border-[1.5px] border-cell2">
+      <form id="experimentForm" action="{% url 'experiment_planning_3' %}" method="post">
+        {% csrf_token %}
+        <div class="flex justify-center items-end mt-8 relative">
+          <div class="grid font-semibold justify-center">
+            <label class="mb-4">Чему равно число эксперементов?</label>
+            <input name="experiments_amt" data-save-group="experiments_amt" class="input2 w-auto" type="number">
+            <label class="mt-8 mb-4">Чему равно число параллельных опытов?</label>
+            <input name="m" data-save-group="m" class="input2 w-auto" type="number">
+            <label class="mt-8 mb-4">Задайте модель так, чтобы число степеней свободы было равно 3-м:</label>
+            <input name="model" data-save-group="model" class="input2 w-auto" type="text" placeholder="a0 + a2x2 + a3x3">
+          </div>
+        </div>
+      <div class="flex items-center justify-center absolute bottom-5 w-full">
+        <button
+          class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
+      </div>
+      </form>
+      {% load static %}
+      <script src="{% static 'app/js/form_saver.js' %}"></script>
+      <script src="{% static 'app/js/form_validation.js' %}"></script>
+      <script>
+        var fieldsToCheck = ['experiments_amt', 'm', 'model'];
+        setupFormValidation(fieldsToCheck, 'experimentForm', 3, "{% url 'experiment_planning_4_1' %}");
+      </script>
+      <div class="flex items-center absolute bottom-6 left-64">
+        <span class="score-display">Балл: <span id="score">0</span></span>
+      </div>
+    </div>
+  </main>
+  <div class="flex items-center justify-between w-screen mt-8 px-40">
+    <a href="{% url 'experiment_planning_2' %}"
+      class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Назад</a>
+    {% if last_completed_step >= 3 or True %}
+    <a href="{% url 'experiment_planning_4_1' %}"
+      class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton next-button">Далее</a>
+    {% else %}
+    <a href="{% url 'experiment_planning_4_1' %}"
+      class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton next-button disabled">Далее</a>
+    {% endif %}
+  </div>
+  {% include 'sidebar.html' %}
+</body>
+
+</html>

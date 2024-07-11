@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+{% include 'head.html' %}
+
+<body class="bg-bg text-text">
+  {% include 'menu.html' %}
+  <main class="flex items-center justify-center w-screen mt-10 px-40">
+    <div class="flex flex-col bg-white w-full h-[33rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-5 relative">
+      <div class="flex justify-between px-10">
+        <h1></h1>
+        <h1 class="flex justify-center text-3xl font-semibold">Этап 8. Обработка результатов параллельных опытов: F-критерий</h1>
+        {% include 'feedback_button.html' %}
+      </div>
+      <hr class="mt-4 border-[1.5px] border-cell2">
+      <form id="experimentForm" action="{% url 'experiment_planning_8' %}" method="post">
+          {% csrf_token %}
+      <div class="flex justify-center items-end mt-20 relative">
+        <div class="grid font-semibold justify-center text-center gap-y-5 text-lg">
+          <label>Введите F</label>
+          <label>m = {{ m }}, α = {{ alpha }}</label>
+          <input class="input2 w-auto" type="number" step="any" name="stage8_fisher" data-save-group="stage8_fisher">
+        </div>
+      </div>
+      <div class="flex items-center justify-center absolute bottom-5 w-full">
+        <button
+          class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
+      </div>
+      </form>
+      {% load static %}
+      <script src="{% static 'app/js/form_saver.js' %}"></script>
+      <script src="{% static 'app/js/table_form_validation.js' %}"></script>
+      <script>
+          var fieldsToCheck = ['stage8_fisher'];
+          setupFormValidation(fieldsToCheck, 'experimentForm', 8, "{% url 'experiment_planning_9' %}");
+      </script>
+      <div class="flex items-center absolute bottom-6 left-64">
+        <span class="score-display">Балл: <span id="score">0</span></span>
+      </div>
+      <div class="grid absolute bottom-5 left-8 gap-y-3">
+        <button id="table80Btn"
+          class="bg-button rounded-lg text-white px-4 tracking-tight leading-5 py-2 shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Табличное распределение Фишера <br> для alpha = 0.05</button>
+      </div>
+      <div id="table80" class="hidden absolute bottom-24 left-8">
+        <table class="shadow-[0_0_10px_0px_rgba(0,0,0,0.3)]">
+          <tbody>
+            <tr>
+              <td class="cellHeader border-gray-500" rowspan="2"></td>
+              <td class="cellHeader border-gray-500" colspan="5">1...120</td>
+            </tr>
+            <tr>
+              {% for header_cell in fisher_matrix_0.keys %}
+              <td class="cellHeader border-gray-500 px-3">{{ header_cell }}</td>
+              {% endfor %}
+            </tr>
+            {% load index %}
+            {% for i in '01234567'|make_list %}
+            <tr>
+              <td class="cellHeader border-gray-500 px-4">{{ i|add:"3" }}</td>
+              {% for header_cell, lst in fisher_matrix_0.items %}
+                <td class="cellHeader px-3 bg-white">{{ lst|index:i }}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="grid absolute bottom-5 right-8 gap-y-3">
+        <button id="table81Btn"
+          class="bg-button rounded-lg text-white px-4 tracking-tight leading-5 py-2 shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Табличное распределение Фишера <br> для alpha = 0.1</button>
+      </div>
+      <div id="table81" class="hidden absolute bottom-24 right-8">
+        <table class="shadow-[0_0_10px_0px_rgba(0,0,0,0.3)]">
+          <tbody>
+            <tr>
+              <td class="cellHeader border-gray-500" rowspan="2"></td>
+              <td class="cellHeader border-gray-500" colspan="5">1...120</td>
+            </tr>
+            <tr>
+              {% for header_cell in fisher_matrix_1.keys %}
+              <td class="cellHeader border-gray-500 px-3">{{ header_cell }}</td>
+              {% endfor %}
+            </tr>
+            {% load index %}
+            {% for i in '01234567'|make_list %}
+            <tr>
+              <td class="cellHeader border-gray-500 px-4">{{ i|add:"3" }}</td>
+              {% for header_cell, lst in fisher_matrix_1.items %}
+                <td class="cellHeader px-3 bg-white">{{ lst|index:i }}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <script>
+    //Отображение и скрытие таблицы0 на 8 странице
+    const table80Btn = document.getElementById('table80Btn');
+    const table80 = document.getElementById('table80');
+
+    table80Btn.addEventListener('click', function () {
+      if (table80.classList.contains('hidden')) {
+        table80.classList.remove('hidden');
+        table80.classList.add('grid');
+      } else {
+        table80.classList.remove('grid');
+        table80.classList.add('hidden');
+      }
+    });
+  </script>
+    <script>
+    //Отображение и скрытие таблицы1 на 8 странице
+    const table81Btn = document.getElementById('table81Btn');
+    const table81 = document.getElementById('table81');
+
+    table81Btn.addEventListener('click', function () {
+      if (table81.classList.contains('hidden')) {
+        table81.classList.remove('hidden');
+        table81.classList.add('grid');
+      } else {
+        table81.classList.remove('grid');
+        table81.classList.add('hidden');
+      }
+    });
+  </script>
+  </main>
+  <div class="flex items-center justify-between w-screen mt-8 px-40">
+    <a href="{% url 'experiment_planning_7' %}"
+      class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Назад</a>
+    {% if last_completed_step >= 8 or True %}
+    <a href="{% url 'experiment_planning_9' %}"
+      class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton next-button">Далее</a>
+    {% else %}
+    <a href="{% url 'experiment_planning_9' %}"
+      class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton next-button disabled">Далее</a>
+    {% endif %}
+  </div>
+  {% include 'sidebar.html' %}
+</body>
+</html>
