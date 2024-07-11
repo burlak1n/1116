@@ -4,6 +4,7 @@ psycopg2
 gunicorn
 django-environ
 django-allauth
+requests
 
 # tests
 pytest

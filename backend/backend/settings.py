@@ -171,3 +171,9 @@ CSRF_TRUSTED_ORIGINS = [
     "http://147.45.246.31:8000/",
     "http://147.45.246.31/",
 ]
+
+OLLAMA_BACKEND_HOST = "ollama-backend"
+OLLAMA_BACKEND_PORT = 11434
+OLLAMA_BACKEND_HEADERS = {
+    'Content-Type': 'application/x-www-form-urlencoded',
+}

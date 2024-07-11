@@ -28,6 +28,6 @@ services:
     ports:
       - "11434:11434"
     volumes:
-      - /ollama:/root/.ollama
+      - ./ollama:/root/.ollama
     restart: always
     container_name: ollama-backend

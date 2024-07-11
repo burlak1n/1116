@@ -21,41 +21,36 @@
     </button>
   </div>
 
-  <div id="chatBot"
-    class="absolute float-right right-32 bottom-20 bg-white h-[45%] w-[20%] z-10 rounded-xl shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] hidden">
-    <div class="absolute bg-button w-full h-16 rounded-t-xl flex justify-center items-center text-white text-2xl">
-      <span>Бот</span>
-      <button id="chatClose" class="absolute float-right right-4">
-        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M8.5 25.5L25.5 8.5M8.5 8.5L25.5 25.5" stroke="#FDFDFD" stroke-width="1.5" stroke-linecap="round"
-            stroke-linejoin="round" />
-        </svg>
-      </button>
-    </div>
-    <div class="absolute float-end left-3 bottom-24 flex justify-start items-start gap-x-2">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect width="24" height="24" rx="12" fill="#B8CBE7" />
-        <path
-          d="M10.4298 14.8029L9.84615 16.8462L9.26246 14.8029C9.1116 14.2751 8.82875 13.7944 8.4406 13.4063C8.05244 13.0181 7.57179 12.7353 7.044 12.5844L5 12L7.04328 11.4163C7.57108 11.2654 8.05173 10.9826 8.43988 10.5944C8.82803 10.2063 9.11088 9.72564 9.26174 9.19785L9.84615 7.15385L10.4298 9.19713C10.5807 9.72492 10.8636 10.2056 11.2517 10.5937C11.6399 10.9819 12.1205 11.2647 12.6483 11.4156L14.6923 12L12.649 12.5837C12.1212 12.7346 11.6406 13.0174 11.2524 13.4056C10.8643 13.7937 10.5814 14.2744 10.4306 14.8022L10.4298 14.8029ZM16.4936 9.64154L16.3077 10.3846L16.1217 9.64154C16.0153 9.2155 15.7951 8.82639 15.4846 8.51582C15.1742 8.20524 14.7852 7.98487 14.3592 7.87826L13.6154 7.69231L14.3592 7.50636C14.7852 7.39975 15.1742 7.17938 15.4846 6.8688C15.7951 6.55822 16.0153 6.16912 16.1217 5.74308L16.3077 5L16.4936 5.74308C16.6001 6.1692 16.8205 6.55837 17.131 6.86896C17.4416 7.17954 17.8308 7.39986 18.2569 7.50636L19 7.69231L18.2569 7.87826C17.8308 7.98475 17.4416 8.20507 17.131 8.51566C16.8205 8.82624 16.6001 9.21541 16.4936 9.64154ZM15.5136 18.1507L15.2308 19L14.9479 18.1507C14.8686 17.9128 14.735 17.6966 14.5577 17.5193C14.3803 17.3419 14.1642 17.2083 13.9263 17.129L13.0769 16.8462L13.9263 16.5633C14.1642 16.484 14.3803 16.3504 14.5577 16.173C14.735 15.9957 14.8686 15.7795 14.9479 15.5416L15.2308 14.6923L15.5136 15.5416C15.5929 15.7795 15.7265 15.9957 15.9039 16.173C16.0812 16.3504 16.2974 16.484 16.5353 16.5633L17.3846 16.8462L16.5353 17.129C16.2974 17.2083 16.0812 17.3419 15.9039 17.5193C15.7265 17.6966 15.5929 17.9128 15.5136 18.1507Z"
-          stroke="#202020" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-      <div class="w-2/3 bg-cell2 px-3 py-2 rounded-tl-sm rounded-b-xl rounded-tr-xl">Привет! Я чат-бот. Как я могу помочь вам?</div>
-    </div>
-    <div class="absolute float-end bottom-0 h-16 w-full pb-1">
-      <hr class="border-[1.5px] border-[#838383]">
-      <div class="flex justify-between w-full h-full ">
-        <textarea class="w-full px-2 rounded-b-xl items-center resize-none pt-4 outline-none"
-          placeholder="Введите ваш запрос здесь..."></textarea>
-        <button class="h-full px-4"><svg width="29" height="29" viewBox="0 0 29 29" fill="none"
-            xmlns="http://www.w3.org/2000/svg">
-            <path
-              d="M7.25003 14.5L3.95007 3.77606C11.844 6.0719 19.2879 9.69866 25.9611 14.5C19.2883 19.3013 11.8448 22.928 3.95128 25.224L7.25003 14.5ZM7.25003 14.5H16.3125"
-              stroke="#3A81EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+<div id="chatBot" class="absolute float-right right-32 bottom-20 bg-white h-[45%] w-[20%] z-10 rounded-xl shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] hidden">
+    <div class="bg-button w-full h-16 rounded-t-xl flex justify-center items-center text-white text-2xl">
+        <span>Бот</span>
+        <button id="chatClose" class="absolute right-4">
+            <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M8.5 25.5L25.5 8.5M8.5 8.5L25.5 25.5" stroke="#FDFDFD" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
         </button>
-      </div>
     </div>
-  </div>
+    <div id="chatWindowContainer" class="px-3 pt-5" style="height: calc(100% - 112px); overflow-y: auto;"> <!-- Container for chat messages -->
+        <div id="chatWindow" class="pt-3"> <!-- Adding padding to the top of chat window -->
+            <div class="w-2/3 bg-cell2 px-3 py-2 bot-message">Привет! Я чат-бот. Как я могу помочь вам?</div>
+        </div>
+    </div>
+    <div class="absolute bottom-0 w-full pb-1">
+        <hr class="border-[1.5px] border-[#838383]">
+        <div class="flex justify-between w-full h-full">
+            <textarea class="w-full px-2 rounded-b-xl items-center resize-none pt-4 outline-none" placeholder="Введите ваш запрос здесь..."></textarea>
+            <button id="sendBtn" class="h-full px-4">
+                <svg width="29" height="29" viewBox="0 0 29 29" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M7.25003 14.5L3.95007 3.77606C11.844 6.0719 19.2879 9.69866 25.9611 14.5C19.2883 19.3013 11.8448 22.928 3.95128 25.224L7.25003 14.5ZM7.25003 14.5H16.3125" stroke="#3A81EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+
+
+
 
   <div id="Dashboard" class="absolute w-screen h-screen bg-opacity-10 bg-black top-0 px-80 py-28 hidden z-30">
     <div class="flex flex-col bg-white w-full h-full shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-8 px-10">

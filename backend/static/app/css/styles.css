@@ -1650,3 +1650,45 @@ span.text-center {
     font-weight: bold;
     color: rgb(149 184 238);
 }
+
+/* Для сообщений в боте */
+
+#chatWindow {
+  display: flex;
+  flex-direction: column;
+  padding-top: 20px; /* Adjust this value to add more or less space above the first message */
+}
+
+.bot-message {
+    align-self: flex-start; /* Align bot messages to the left */
+    border-top-right-radius: 0.75rem;
+    background-color: #d6d8ee; /* Green for user messages */
+    border-bottom-right-radius: 0.75rem;
+    border-bottom-left-radius: 0.75rem;
+    margin: 5px 0;
+    max-width: 80%; /* Prevent the message from stretching too wide */
+    overflow-wrap: break-word; /* Ensure long words break to the next line */
+}
+
+.user-message {
+    align-self: flex-end; /* Align user messages to the right */
+    background-color: #8ae8a0; /* Green for user messages */
+    text-align: left; /* Text align left within the message */
+    border-top-left-radius: 0.75rem;
+    border-bottom-right-radius: 0.75rem;
+    border-bottom-left-radius: 0.75rem;
+    margin: 5px 0;
+    max-width: 80%; /* Prevent the message from stretching too wide */
+    overflow-wrap: break-word; /* Ensure long words break to the next line */
+}
+
+.loading-message {
+    font-style: italic;
+    background: #f1dea2; /* Yellow for loading messages */
+    border-top-right-radius: 0.75rem;
+    border-bottom-right-radius: 0.75rem;
+    border-bottom-left-radius: 0.75rem;
+    margin: 5px 0;
+    max-width: 80%; /* Prevent the message from stretching too wide */
+    overflow-wrap: break-word; /* Ensure long words break to the next line */
+}
