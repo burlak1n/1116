@@ -46,4 +46,69 @@
 ------------
 
 Для настройки и использования виртуального помощника необходимо выполнить следующие шаги:
-https://github.com/ollama/ollama
+
+(изначальная установка производилась с помощью UI, `используя статью <https://namrata23.medium.com/run-llms-locally-or-in-docker-with-ollama-ollama-webui-379029060324>`_)
+
+- Добавить в существующий `docker-compose` файл еще один контейнер, полный `docker-compose` файл выглядит так:
+
+.. code::
+
+    version: '3'
+
+    services:
+      web:
+        build: ./backend
+        command: python manage.py runserver 0.0.0.0:8000
+        env_file: .env.dependencies
+        volumes:
+          - ./README.md:/app/docs/README.md
+          - ./backend:/app
+        ports:
+          - "8000:8000"
+        depends_on:
+          - db
+        healthcheck:
+          test: [ "CMD", "curl", "-f", "http://localhost:8000" ]
+          interval: 30s
+          timeout: 10s
+          retries: 3
+      db:
+        image: ${POSTGRES_IMAGE:-postgres:15.2-alpine}
+        restart: unless-stopped
+        env_file: .env.dependencies
+        ports:
+          - "5432:5432"
+      ollama-backend:
+        image: ollama/ollama
+        ports:
+          - "11434:11434"
+        volumes:
+          - ./ollama:/root/.ollama
+        restart: always
+        container_name: ollama-backend
+
+     open-webui:
+        image: ghcr.io/open-webui/open-webui:${WEBUI_DOCKER_TAG-main}
+        container_name: open-webui
+        volumes:
+          - webui-ollama-data:/app/backend/data
+        depends_on:
+          - ollama-backend
+        ports:
+          - ${OPEN_WEBUI_PORT-3000}:8080
+        environment:
+          - 'OLLAMA_BASE_URL=http://ollama-backend:11434'
+          - 'WEBUI_SECRET_KEY='
+        restart: unless-stopped
+
+    volumes:
+      webui-ollama-data:
+
+
+- После команды `docker-compose -f docker-compose.dev.yml up` в браузере по адресу `http://localhost:3000` откроется UI для работы с LLM
+
+- Используя UI описанного `в статье  <https://namrata23.medium.com/run-llms-locally-or-in-docker-with-ollama-ollama-webui-379029060324>`_ скачать модель можно выбрать любую модель `со страницы <https://ollama.com/library>`_
+
+- После скачивания модели, она будет доступна в контейнере `ollama-backend` и можно убрать текущий UI из `docker-compose` файла
+
+
