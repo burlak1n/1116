@@ -1659,6 +1659,11 @@ span.text-center {
   padding-top: 20px; /* Adjust this value to add more or less space above the first message */
 }
 
+#chatWindowContainer {
+  padding-bottom: 10px; /* Reduced padding at the bottom */
+  height: calc(100% - 136px); /* Adjust height to account for input area and <hr> */
+}
+
 .bot-message {
     align-self: flex-start; /* Align bot messages to the left */
     border-top-right-radius: 0.75rem;
