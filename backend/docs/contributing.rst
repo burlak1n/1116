@@ -87,7 +87,7 @@
         restart: always
         container_name: ollama-backend
 
-     open-webui:
+      open-webui:
         image: ghcr.io/open-webui/open-webui:${WEBUI_DOCKER_TAG-main}
         container_name: open-webui
         volumes:
