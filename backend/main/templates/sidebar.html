@@ -21,9 +21,9 @@
     </button>
   </div>
 
-<div id="chatBot" class="absolute float-right right-32 bottom-20 bg-white h-[45%] w-[20%] z-10 rounded-xl shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] hidden">
+<div id="chatBot" class="absolute float-right right-32 bottom-22 bg-white h-[55%] w-[25%] z-10 rounded-xl shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] hidden">
     <div class="bg-button w-full h-16 rounded-t-xl flex justify-center items-center text-white text-2xl">
-        <span>Бот</span>
+        <span>Чат-бот</span>
         <button id="chatClose" class="absolute right-4">
             <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M8.5 25.5L25.5 8.5M8.5 8.5L25.5 25.5" stroke="#FDFDFD" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
@@ -32,14 +32,14 @@
     </div>
     <div id="chatWindowContainer" class="px-3 pt-5" style="height: calc(100% - 130px); overflow-y: auto;"> <!-- Adjusted height -->
         <div id="chatWindow" class="pt-3"> <!-- Adding padding to the top of chat window -->
-            <div class="w-2/3 bg-cell2 px-3 py-2 bot-message">Привет! Я чат-бот. Как я могу помочь вам?</div>
+            <div class="w-2/3 bg-cell2 px-3 py-2 bot-message">Привет! Чем я могу помочь?</div>
         </div>
     </div>
-    <div class="absolute bottom-0 w-full pb-1">
+    <div class="absolute bottom-0 w-full">
         <hr class="border-[1.5px] border-[#838383]">
         <div class="flex justify-between w-full h-full">
             <textarea class="w-full px-2 rounded-b-xl items-center resize-none pt-4 outline-none" placeholder="Введите ваш запрос здесь..."></textarea>
-            <button id="sendBtn" class="h-full px-4">
+            <button id="sendBtn" class="h-full pt-4 px-4">
                 <svg width="29" height="29" viewBox="0 0 29 29" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M7.25003 14.5L3.95007 3.77606C11.844 6.0719 19.2879 9.69866 25.9611 14.5C19.2883 19.3013 11.8448 22.928 3.95128 25.224L7.25003 14.5ZM7.25003 14.5H16.3125" stroke="#3A81EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
@@ -47,9 +47,6 @@
         </div>
     </div>
 </div>
-
-
-
 
 
   <div id="Dashboard" class="absolute w-screen h-screen bg-opacity-10 bg-black top-0 px-80 py-28 hidden z-30">

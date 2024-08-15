@@ -37,7 +37,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const urls = ['http://localhost:8000/api/ollama/', 'http://localhost/api/ollama/'];
         const data = {
-            model: 'llama3',
+            model: 'llama3.1',
             prompt: prompt
         };
 

@@ -449,6 +449,10 @@ video {
   bottom: 5rem;
 }
 
+.bottom-22 {
+  bottom: 5.5rem;
+}
+
 .bottom-24 {
   bottom: 6rem;
 }
@@ -682,6 +686,10 @@ video {
   height: 45%;
 }
 
+.h-\[55\%\] {
+  height: 55%;
+}
+
 .h-\[55rem\] {
   height: 55rem;
 }
@@ -731,6 +739,10 @@ video {
 
 .w-\[20\%\] {
   width: 20%;
+}
+
+.w-\[25\%\] {
+  width: 25%;
 }
 
 .w-auto {
