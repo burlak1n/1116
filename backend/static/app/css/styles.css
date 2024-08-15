@@ -449,6 +449,10 @@ video {
   bottom: 5rem;
 }
 
+.bottom-22 {
+  bottom: 5.5rem;
+}
+
 .bottom-24 {
   bottom: 6rem;
 }
@@ -682,6 +686,10 @@ video {
   height: 45%;
 }
 
+.h-\[55\%\] {
+  height: 55%;
+}
+
 .h-\[55rem\] {
   height: 55rem;
 }
@@ -731,6 +739,10 @@ video {
 
 .w-\[20\%\] {
   width: 20%;
+}
+
+.w-\[25\%\] {
+  width: 25%;
 }
 
 .w-auto {
@@ -1649,4 +1661,51 @@ span.text-center {
     font-size: 1.2rem;
     font-weight: bold;
     color: rgb(149 184 238);
+}
+
+/* Для сообщений в боте */
+
+#chatWindow {
+  display: flex;
+  flex-direction: column;
+  padding-top: 20px; /* Adjust this value to add more or less space above the first message */
+}
+
+#chatWindowContainer {
+  padding-bottom: 10px; /* Reduced padding at the bottom */
+  height: calc(100% - 136px); /* Adjust height to account for input area and <hr> */
+}
+
+.bot-message {
+    align-self: flex-start; /* Align bot messages to the left */
+    border-top-right-radius: 0.75rem;
+    background-color: #d6d8ee; /* Green for user messages */
+    border-bottom-right-radius: 0.75rem;
+    border-bottom-left-radius: 0.75rem;
+    margin: 5px 0;
+    max-width: 80%; /* Prevent the message from stretching too wide */
+    overflow-wrap: break-word; /* Ensure long words break to the next line */
+}
+
+.user-message {
+    align-self: flex-end; /* Align user messages to the right */
+    background-color: #8ae8a0; /* Green for user messages */
+    text-align: left; /* Text align left within the message */
+    border-top-left-radius: 0.75rem;
+    border-bottom-right-radius: 0.75rem;
+    border-bottom-left-radius: 0.75rem;
+    margin: 5px 0;
+    max-width: 80%; /* Prevent the message from stretching too wide */
+    overflow-wrap: break-word; /* Ensure long words break to the next line */
+}
+
+.loading-message {
+    font-style: italic;
+    background: #f1dea2; /* Yellow for loading messages */
+    border-top-right-radius: 0.75rem;
+    border-bottom-right-radius: 0.75rem;
+    border-bottom-left-radius: 0.75rem;
+    margin: 5px 0;
+    max-width: 80%; /* Prevent the message from stretching too wide */
+    overflow-wrap: break-word; /* Ensure long words break to the next line */
 }

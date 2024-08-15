@@ -1,4 +1,3 @@
-version: '3'
 
 services:
   web:
@@ -23,3 +22,11 @@ services:
     env_file: .env.dependencies
     ports:
       - "5432:5432"
+  ollama-backend:
+    image: ollama/ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ./ollama:/root/.ollama
+    restart: always
+    container_name: ollama-backend

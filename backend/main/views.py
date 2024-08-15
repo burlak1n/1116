@@ -1,11 +1,16 @@
-from http.client import HTTPException
+import json
+from urllib.parse import urlunparse
 
+import requests
+from http.client import HTTPException
 from allauth.account.views import logout
 from django.contrib.auth import update_session_auth_hash
 from django.core.mail import send_mail
 from django.db.models import Max, Subquery, OuterRef
 from django.http import JsonResponse
 from django.shortcuts import render, redirect
+from django.views.decorators.http import require_http_methods
+from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 from django.urls import reverse
 
@@ -1066,3 +1071,58 @@ def experiment_planning_completed(request):
         "last_completed_step": 0,
     }
     return render(request, "experiment_planning/completed.html", context)
+
+
+@login_required
+@csrf_exempt
+@require_http_methods(["POST"])
+def request_to_ollama(request):
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "Invalid JSON"}, status=400)
+
+    model = data.get('model')
+    prompt = data.get('prompt')
+
+    if not model or not prompt:
+        return JsonResponse({"error": "Missing model or prompt in request"}, status=400)
+
+    data = {
+        "model": model,
+        "prompt": prompt
+    }
+
+    api_endpoint = "/api/generate"
+    full_url = urlunparse((
+        'http',
+        f'{settings.OLLAMA_BACKEND_HOST}:{settings.OLLAMA_BACKEND_PORT}',
+        api_endpoint,
+        '', '', ''
+    ))
+
+    try:
+        response = requests.post(full_url, headers=settings.OLLAMA_BACKEND_HEADERS, data=json.dumps(data))
+        response.raise_for_status()
+        full_response_text = ""
+        # ответ от ollama это много jsons разделенных переводом строки, в каждом из которых есть "response" с частью
+        # ответа, поэтому соединим все ответы в один и отправим в UI
+        for line in response.text.split('\n'):
+            if line.strip():
+                try:
+                    json_response = json.loads(line)
+                    full_response_text += json_response.get('response', '')
+                except json.JSONDecodeError:
+                    continue
+
+        # позже добавил логику с логированием запроса студента к LLM для статистики
+        # UserActions.objects.create(
+        #     user_id=request.user.id,
+        #     action_type="OLLAMA_REQUEST",
+        #     details=json.dumps(data)
+        # )
+
+        return JsonResponse({"response": full_response_text.strip()})
+    except requests.RequestException as e:
+        error_message = str(e)
+        return JsonResponse({"error": f"Failed to contact Ollama backend", "details": error_message}, status=500)

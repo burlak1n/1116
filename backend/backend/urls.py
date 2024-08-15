@@ -7,8 +7,9 @@ from main.views import logout_view
 handler403 = "main.views.error_403"
 handler404 = "main.views.error_404"
 urlpatterns = [
-    path("admin/", admin.site.urls),
     path("", main_views.main, name="main"),
+    path("admin/", admin.site.urls),
+    path("api/ollama/", main_views.request_to_ollama, name="request_to_ollama"),
     path("accounts/", include("allauth.urls")),
     path("accounts/logout/", logout_view, name="logout"),
     path("accounts/profile/", main_views.user_profile, name="profile"),
