@@ -21,16 +21,14 @@
     </button>
   </div>
 
-  <div id="chatBot"
-    class="fixed float-right right-32 bottom-20 bg-white h-[45%] w-[20%] z-10 rounded-xl shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] hidden">
-    <div class="absolute bg-button w-full h-16 rounded-t-xl flex justify-center items-center text-white text-2xl">
-      <span>Чат-бот</span>
-      <button id="chatClose" class="absolute float-right right-4">
-        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M8.5 25.5L25.5 8.5M8.5 8.5L25.5 25.5" stroke="#FDFDFD" stroke-width="1.5" stroke-linecap="round"
-            stroke-linejoin="round" />
-        </svg>
-      </button>
+<div id="chatBot" class="fixed float-right right-32 bottom-24 bg-white h-[55%] w-[25%] z-10 rounded-xl shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] hidden">
+    <div class="bg-button w-full h-16 rounded-t-xl flex justify-center items-center text-white text-2xl">
+        <span>Чат-бот</span>
+        <button id="chatClose" class="absolute right-4">
+            <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M8.5 25.5L25.5 8.5M8.5 8.5L25.5 25.5" stroke="#FDFDFD" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+        </button>
     </div>
     <div id="chatWindowContainer" class="px-3 pt-5" style="height: calc(100% - 130px); overflow-y: auto;"> <!-- Adjusted height -->
         <div id="chatWindow" class="pt-3"> <!-- Adding padding to the top of chat window -->

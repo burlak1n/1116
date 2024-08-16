@@ -8,7 +8,7 @@ from http.client import HTTPException
 from allauth.account.views import logout
 from django.contrib.auth import update_session_auth_hash
 from django.core.mail import send_mail
-from django.db.models import Max, Subquery, OuterRef
+from django.db.models import Max, Subquery, OuterRef, Case, When, Value, CharField, ExpressionWrapper, DateTimeField, F
 from django.http import JsonResponse
 from django.shortcuts import render, redirect
 from django.views.decorators.http import require_http_methods
@@ -67,19 +67,50 @@ def logout_view(request):
 
 @login_required
 def user_profile(request):
-    """
-    Display user profile information.
 
-    Requires the user to be authenticated. Redirects to login page if the user is not authenticated.
-
-    **Template:**
-
-    :template:`account/profile.html`
-    """
     continue_exp_planning_url = None
     if "variant_number" in request.session and "last_completed_step" in request.session:
         step = str(request.session["last_completed_step"]).replace(".", "_")
         continue_exp_planning_url = reverse("experiment_planning_" + step)
+
+    step_0_completion_time = UserActions.objects.filter(
+        attempt_num=OuterRef("attempt_num"), user_id=OuterRef("user_id"), completed_step_num=0
+    ).values("completed_step_at")[:1]
+
+    user_results = (
+        UserActions.objects.filter(completed_step_num=17)
+        .select_related("user")
+        .annotate(
+            variant_description=Case(
+                When(variant_num=2, then=Value("усложненный")),
+                default=Value("классический"),
+                output_field=CharField(),
+            ),
+            regression_description=Case(
+                When(regression_analysis_type="EXPERIMENT_PLANNING", then=Value("планирование эксперимента")),
+                When(regression_analysis_type="TRADITIONAL", then=Value("традиционный")),
+                output_field=CharField(),
+            ),
+            completed_step_at_utc3=ExpressionWrapper(
+                F("completed_step_at") + timedelta(hours=3), output_field=DateTimeField()
+            ),
+            # Рассчитываем разницу во времени между шагом 17 и шагом 0 с учетом user_id
+            duration=ExpressionWrapper(
+                F("completed_step_at") - Subquery(step_0_completion_time), output_field=DateTimeField()
+            ),
+        )
+        .order_by("-completed_step_at_utc3")
+    )
+
+    for result in user_results:
+        result.formatted_date = result.completed_step_at_utc3.strftime("%b. %d, %Y, %H:%M")
+        if result.duration:
+            duration_in_seconds = result.duration.total_seconds()
+            duration_in_minutes = int(duration_in_seconds // 60)
+            remaining_seconds = int(round(duration_in_seconds % 60))
+            result.duration_formatted = f"{duration_in_minutes} minutes" if duration_in_minutes else ""
+            if remaining_seconds > 0:
+                result.duration_formatted += f" {remaining_seconds} seconds"
 
     if request.method == "POST":
         new_username = request.POST.get("new_username")
@@ -131,6 +162,7 @@ def user_profile(request):
         {
             "user": request.user,
             "continue_exp_planning_url": continue_exp_planning_url,
+            "user_results": user_results,
         },
     )
 

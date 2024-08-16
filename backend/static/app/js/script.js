@@ -33,7 +33,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     async function sendToOllama(prompt) {
-        displayMessage("Ожидаю ответа от сервера...", 'loading');
+        displayMessage("Ожидаю ответ от сервера...", 'loading');
 
         const urls = ['http://localhost:8000/api/ollama/', 'http://localhost/api/ollama/'];
         const data = {

@@ -51,6 +51,38 @@
           <canvas id="StatChart" class="h-[25rem] w-[21rem]"></canvas>
         </div>
       </section>
+      <hr class="my-3"/>
+
+      {% if user.is_staff %}
+      <section class="flex flex-col">
+       <span class="text-2xl font-semibold">Результаты участников</span>
+        <div class="flex justify-center items-center mt-4">
+            {% if user_results %}
+            <table class="flex justify-center" style="border-spacing: 5px;">
+                <tbody>
+                    <tr>
+                        <th class="cellHeader w-80">Студент</th>
+                        <th class="cellHeader w-40">Тип регрессионного анализа</th>
+                        <th class="cellHeader">Тип варианта</th>
+                        <th class="cellHeader w-70">Время прохождения</th>
+                        <th class="cellHeader w-60">Время завершения</th>
+                    </tr>
+                    {% for result in user_results %}
+                    <tr>
+                        <td class="cellInactive px-5 py-4">{{ result.user.first_name }}</td>
+                        <td class="cellInactive px-5 py-4">{{ result.regression_description }}</td>
+                        <td class="cellInactive px-5 py-4">{{ result.variant_description }}</td>
+                        <td class="cellInactive px-5 py-4">{{ result.duration_formatted }}</td>
+                        <td class="cellInactive px-5 py-4">{{ result.formatted_date }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+        </div>
+      </section>
+      <hr class="my-3"/>
+      {% endif %}
 
       <section class="grid mb-20">
         <span class="text-2xl font-semibold">Изменить данные</span>
@@ -64,9 +96,9 @@
           </div>
           <div class="flex items-start justify-between gap-x-10">
             <span>Пароль</span>
-            <div class="grid gap-y-2">
+            <div class="grid gap-y-3">
               <input class="input2 w-[30rem]" type="password" name="old_password" placeholder="Текущий пароль"/>
-              <input class="input2 mt-0.5 w-[30rem]" type="password" name="new_password1" placeholder="Новый пароль"/>
+              <input class="input2 mt-3 w-[30rem]" type="password" name="new_password1" placeholder="Новый пароль"/>
               <input class="input2 w-[30rem]" type="password" name="new_password2" placeholder="Подтвердите новый пароль"/>
             </div>
           </div>

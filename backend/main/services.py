@@ -252,7 +252,6 @@ def make_calculations(
             avg_vals.append(avg)
             y_vals.append(vals)
     N = len(y_vals)
-    print("len:", len(y_vals))
     fisher = max(s2_vals) / min(s2_vals)
 
     s2_y = sum(s2_vals) / N

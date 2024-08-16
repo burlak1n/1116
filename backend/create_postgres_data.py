@@ -49,6 +49,17 @@ test_users = [
 ]
 
 test_data = [
+    (7, "TRADITIONAL", datetime.now() - timedelta(days=50, minutes=50), 0, 0, 1),
+    # can't be 0th attempt, but for testing
+    (4, "TRADITIONAL", datetime.now() - timedelta(days=50, minutes=61, seconds=5), 0, 0, 1),
+    (6, "TRADITIONAL", datetime.now() - timedelta(days=50, minutes=89, seconds=33), 0, 0, 1),
+    (3, "TRADITIONAL", datetime.now() - timedelta(days=50, minutes=91), 0, 0, 1),
+    (8, "EXPERIMENT_PLANNING", datetime.now() - timedelta(days=50, seconds=30), 0, 0, 2),
+    (7, "TRADITIONAL", datetime.now() - timedelta(days=50), 0, 17, 1),
+    (4, "TRADITIONAL", datetime.now() - timedelta(days=50, minutes=1), 0, 17, 1),
+    (6, "TRADITIONAL", datetime.now() - timedelta(days=50), 0, 17, 1),
+    (3, "TRADITIONAL", datetime.now() - timedelta(days=50), 0, 17, 1),
+    (8, "EXPERIMENT_PLANNING", datetime.now() - timedelta(days=50), 0, 17, 2),
     (1, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=30), 1, 5, 2),
     (1, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=30), 2, 4, 3),
     (1, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=20), 1, 10, 2),
@@ -128,7 +139,7 @@ with psycopg2.connect(**db_config) as conn:
                     hashed_password,
                     user_data["email"],
                     False,
-                    False,
+                    True if user_data["username"] == "admin" else False,
                     True,
                     user_data["first_name"],
                     "",

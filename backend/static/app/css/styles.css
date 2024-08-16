@@ -616,6 +616,10 @@ video {
   margin-top: 5rem;
 }
 
+.mt-3 {
+  margin-top: 0.75rem;
+}
+
 .mt-4 {
   margin-top: 1rem;
 }
@@ -789,6 +793,14 @@ video {
 
 .w-40 {
   width: 10rem;
+}
+
+.w-60 {
+  width: 15rem;
+}
+
+.w-70 {
+  width: 17.5rem;
 }
 
 .w-80 {
@@ -1791,4 +1803,3 @@ span.text-center {
 .chart-selector option {
   padding: 10px; /* Увеличиваем отступ текста внутри опций */
 }
-
