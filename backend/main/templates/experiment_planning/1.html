@@ -43,6 +43,11 @@
       {% endif %}
     </div>
   </main>
+  <script>
+    {% if clear_localstorage %}
+    localStorage.clear();
+    {% endif %}
+</script>
   <div class="flex items-center justify-end w-screen mt-8 px-40">
       {% if factors|length == 0 %}
     <a href="{% url 'experiment_planning_2' %}"

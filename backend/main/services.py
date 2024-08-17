@@ -22,48 +22,51 @@ def get_base_context(request, stage: int | float) -> dict[str, Any]:
     return base_context
 
 
-def is_model_appropriate(model: str, experiments_amt: int, degrees_of_freedom: int) -> bool:
+def is_model_appropriate(model: str, experiments_amt: int, degrees_of_freedom: int, factors_num: int) -> bool:
     """Check whether user's given model is good or not."""
-    true_summands_amt = experiments_amt - degrees_of_freedom
-    given_components = set(split_model(model))
+    given_components_lst = split_model(model)
+    given_components = set(given_components_lst)
+    if len(given_components) != len(given_components_lst):
+        return False
 
+    true_summands_amt = experiments_amt - degrees_of_freedom
     if len(given_components) != true_summands_amt:
         return False
 
-    # true_summands_amt = 5
-    required_components = ["a0", "a1x1", "a2x2", "a3x3"]
-    optional_components = ["a12x1x2", "a13x1x3", "a23x2x3", "a123x1x2x3"]
-    if true_summands_amt == 6:
-        required_components.append("a4x4")
-        optional_components.extend(
-            [
-                "a14x1x4",
-                "a24x2x4",
-                "a34x3x4",
-                "a124x1x2x4",
-                "a134x1x3x4",
-                "a234x2x3x4",
-                "a1234x1x2x3x4",
-            ]
-        )
+    required_components = set(["a0", "a1x1", "a2x2", "a3x3", "a4x4"][: factors_num + 1])
+    optional_components = {
+        "a12x1x2",
+        "a13x1x3",
+        "a23x2x3",
+        "a123x1x2x3",
+        "a14x1x4",
+        "a24x2x4",
+        "a34x3x4",
+        "a124x1x2x4",
+        "a134x1x3x4",
+        "a234x2x3x4",
+        "a1234x1x2x3x4",
+    }
 
     for req_component in required_components:
         if req_component not in given_components:
             return False
 
-    optional_components_count = sum(1 for component in optional_components if component in given_components)
-    if optional_components_count != 1:
-        return False
+    for component in given_components:
+        if component not in required_components and component not in optional_components:
+            return False
 
     return True
 
 
-def get_selected_model(optional_component: str, factors_num: int) -> str:
+def get_selected_model(optional_component: str | None, factors_num: int) -> str:
     base = "a0 + a1x1 + a2x2 + a3x3 "
     if factors_num == 4:
         base += "+ a4x4 "
-    nums = "".join(c for c in optional_component if c.isdigit())
-    return base + "+ a" + nums + optional_component
+    if optional_component:
+        nums = "".join(c for c in optional_component if c.isdigit())
+        return base + "+ a" + nums + optional_component
+    return base
 
 
 def get_specified_model(coefficients: dict[str, str], selected_model: str) -> list[str]:
@@ -108,6 +111,9 @@ def get_specified_model_with_initial_factors(variant: int, optional_component: s
             return base + "-36.383(X2-8)/2(X3-10)/2(X4-12)/2"
         if optional_component == "x1x2x3x4":
             return base + "-36.783(X1-1.5)/0.5(X2-8)/2(X3-10)/2(X4-12)/2"
+    elif variant == 3:
+        base = "15.783-3.633(X1-8.2)/1.2-9.117(X2-4.4)/0.8+15.783(X3-12)/3"
+        return base
     return ""
 
 
@@ -171,6 +177,16 @@ def make_initial_results_matrix(variant_num: int) -> dict[str, list]:  # TODO: g
             "y4": [87.1, 40.3, 55.4, 17, 58.1, 51.8, 101.3, 55.2, 18.4, 76.3, 50, 96.5, 29, 88.4, 76.4, 58.2],
             "y5": [87.2, 40.5, 55.2, 17.1, 58.3, 51.7, 101.8, 54.8, 18.4, 77, 49.5, 97.6, 29.2, 87.6, 76.1, 58.2],
         }
+    elif variant_num == 3:
+        matrix = {
+            "x1": [0, 1, 1, 0, 1, 0, 0, 1],
+            "x2": [5, 5, 9, 9, 9, 9, 5, 5],
+            "x3": [10, 10, 10, 10, 8, 8, 8, 8],
+            "y1": [20.4, 26.3, 29.3, 10, 20.2, 30.9, 12.9, 8.5],
+            "y2": [25.3, 18.6, 24.2, 8, 19.2, 28.1, 13.9, 15.5],
+            "y3": [11.4, 15.4, 13.2, 4, 20.2, 5.9, 14.9, 14.5],
+            "y4": [19.4, 12.6, 25.2, 18, 22.2, 16.9, 12.9, 31.5],
+        }
     return matrix
 
 
@@ -200,12 +216,19 @@ def make_experiments_results_matrix(
             prefix
             + "y5": [54.8, 51.7, 87.6, 77, 76.1, 29.2, 87.2, 58.2, 97.6, 55.2, 17.1, 18.4, 49.5, 58.3, 101.8, 40.5],
         }
+    elif variant_num == 3:
+        result_matrix = {
+            prefix + "y1": [12.9, 20.4, 30.9, 10, 8.5, 26.3, 20.2, 29.3],
+            prefix + "y2": [13.9, 25.3, 28.1, 8, 15.5, 18.6, 19.2, 24.2],
+            prefix + "y3": [14.9, 11.4, 5.9, 4, 14.5, 15.4, 20.2, 13.2],
+            prefix + "y4": [12.9, 19.4, 16.9, 18, 31.5, 12.6, 22.2, 25.2],
+        }
     return result_matrix
 
 
 def get_planning_matrix_dct(
     planning_matrix_columns: list[str],
-    optional_component: str,
+    optional_component: str | None,
     factors_num: int,
 ) -> dict[str, list[int]]:
 
@@ -218,12 +241,13 @@ def get_planning_matrix_dct(
         if any(next_col):
             matrix_dct[col] = next_col
 
-    step = 2
-    x_cols_to_multiply = [optional_component[i : i + step] for i in range(0, len(optional_component), step)]
-    product_col = matrix_dct[x_cols_to_multiply[0]]
-    for x_value in x_cols_to_multiply[1:]:
-        product_col = [a * b for a, b in zip(product_col, matrix_dct[x_value])]
-    matrix_dct[optional_component] = product_col
+    if optional_component:
+        step = 2
+        x_cols_to_multiply = [optional_component[i : i + step] for i in range(0, len(optional_component), step)]
+        product_col = matrix_dct[x_cols_to_multiply[0]]
+        for x_value in x_cols_to_multiply[1:]:
+            product_col = [a * b for a, b in zip(product_col, matrix_dct[x_value])]
+        matrix_dct[optional_component] = product_col
 
     return matrix_dct
 
@@ -260,31 +284,32 @@ def make_calculations(
     x_r_vals = []
     for col, values in planning_matrix_dct.items():
         x_r_vals.append(values)
+    print("x r vals:", x_r_vals)
 
     a_r_vals = []
     for r in range(len(x_r_vals)):
         a_r_vals.append(sum(x_r * avg for x_r, avg in zip(x_r_vals[r], avg_vals)) / N)
-
+    print("a r vals:", a_r_vals)
     tp_vals = [abs(a_r) / s2_a**0.5 for a_r in a_r_vals]
 
     y_triangle_vals = []
     rows_len = len(x_r_vals[0])
-    significant_coefs = 5  # TODO: coincidence that all coefs are significant
+
+    print("len matrix0:", len(matrix[0]))
+    print("matrix:", matrix)
     for i in range(rows_len):
-        y_triangle = (
-            a_r_vals[0]
-            + a_r_vals[1] * x_r_vals[1][i]
-            + a_r_vals[2] * x_r_vals[2][i]
-            + a_r_vals[3] * x_r_vals[3][i]
-            + a_r_vals[4] * x_r_vals[4][i]
-        )
-        if rows_len == 16 or rows_len == 7:  # TODO: it's variant 2
-            y_triangle += a_r_vals[5] * x_r_vals[5][i]
-            significant_coefs = 6
-        y_triangle_vals.append(y_triangle)
+        y_triangle = []
+        for j in range(len(x_r_vals)):  # x1, ..., x4
+            y_triangle.append(a_r_vals[j] * x_r_vals[j][i])
+        y_triangle_vals.append(sum(y_triangle))
 
+    significant_coefs = 5  # TODO: coincidence that all coefs are significant
+    if len(matrix[0]) == 5:  # TODO: it's variant 2
+        significant_coefs = 6
     s2_ad = sum((y_triangle - avg) ** 2 for y_triangle, avg in zip(y_triangle_vals, avg_vals)) / (N - significant_coefs)
-
+    print("N - significant coefs:", N - significant_coefs)  # TODO: delete all prints
+    print("s2ad:", s2_ad)
+    print("s2_y:", s2_y)
     f_criterion = s2_ad / s2_y
 
     response = {
@@ -323,10 +348,13 @@ def dict_to_lists(dct: dict[str, list[float | None]], rows_amt: int) -> list[lis
 
 def filter_experiments(experiments: dict[str, list], variant: int) -> dict[str, list]:
     new_experiments = dict(experiments)
+    indices_to_remove = {}
     if variant == 2:
         indices_to_remove = {0, 1, 5, 7, 9, 10, 11, 12, 15}
-        for key, values in new_experiments.items():
-            new_experiments[key] = [item if i not in indices_to_remove else None for i, item in enumerate(values)]
+    if variant == 3:
+        indices_to_remove = {0, 2, 4, 6, 7}
+    for key, values in new_experiments.items():
+        new_experiments[key] = [item if i not in indices_to_remove else None for i, item in enumerate(values)]
     return new_experiments
 
 
@@ -365,8 +393,9 @@ def get_fisher(row: int, col: int, alpha: float) -> float | None:
         }
     elif alpha == 0.1:
         table = {
-            (3, 3): 4.11,  # TODO: посмотреть в таблице какие это строка-столбец (это 4, 4)
-            (3, 24): 0.0,  # TODO: убрать
+            (3, 3): 5.39,
+            (4, 4): 4.11,
+            (3, 24): 8.64,  # TODO: delete this
         }
     return table.get((row, col))
 
@@ -376,12 +405,13 @@ def get_student(m: float, N: int, alpha: float) -> float | None:
     table = {
         (24, 0.05): 2.0639,
         (28, 0.1): 1.7011,
+        (9, 0.1): 1.8331,
     }
     return table.get((f_sy2, alpha))
 
 
 def partly_int_format(values: list[float]) -> list[float | int]:
-    return [int(el) if int(el) == el else el for el in values]
+    return [int(round(el, 3)) if int(round(el, 3)) == round(el, 3) else round(el, 3) for el in values]
 
 
 def get_steps() -> list[dict[str, Any]]:

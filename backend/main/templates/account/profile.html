@@ -54,7 +54,6 @@
       <hr class="my-3"/>
 
       {% if user.is_staff %}
-      <section class="flex flex-col">
        <span class="text-2xl font-semibold">Результаты участников</span>
         <div class="flex justify-center items-center mt-4">
             {% if user_results %}
@@ -62,6 +61,7 @@
                 <tbody>
                     <tr>
                         <th class="cellHeader w-80">Студент</th>
+                        <th class="cellHeader w-40">Группа</th>
                         <th class="cellHeader w-40">Тип регрессионного анализа</th>
                         <th class="cellHeader">Тип варианта</th>
                         <th class="cellHeader w-70">Время прохождения</th>
@@ -70,6 +70,7 @@
                     {% for result in user_results %}
                     <tr>
                         <td class="cellInactive px-5 py-4">{{ result.user.first_name }}</td>
+                        <td class="cellInactive px-5 py-4">{{ result.user.study_group }}</td>
                         <td class="cellInactive px-5 py-4">{{ result.regression_description }}</td>
                         <td class="cellInactive px-5 py-4">{{ result.variant_description }}</td>
                         <td class="cellInactive px-5 py-4">{{ result.duration_formatted }}</td>
@@ -80,7 +81,6 @@
             </table>
             {% endif %}
         </div>
-      </section>
       <hr class="my-3"/>
       {% endif %}
 
