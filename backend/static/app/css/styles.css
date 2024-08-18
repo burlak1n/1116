@@ -1709,3 +1709,15 @@ span.text-center {
     max-width: 80%; /* Prevent the message from stretching too wide */
     overflow-wrap: break-word; /* Ensure long words break to the next line */
 }
+
+/* Для дашбордов на главной странице */
+
+.chart-selector {
+  width: 150px;
+  height: 30px;
+  font-size: 14px;
+
+  border: 1px solid #ccc; /* Light gray border */
+  border-radius: 4px; /* Rounded corners */
+  padding-left: 10px; /* Padding inside the selector */
+}

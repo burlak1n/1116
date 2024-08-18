@@ -134,11 +134,14 @@ def user_profile(request):
 @login_required
 def user_profile_stats(request):
     user_id = request.user.id
+    attempt_num = request.GET.get("attempt_num")
 
-    # Get the highest attempt number for the current user (i.e., the final attempt)
-    final_attempt_num = UserActions.objects.filter(user_id=user_id).aggregate(max_attempt=Max("attempt_num"))[
-        "max_attempt"
-    ]
+    if attempt_num is None:
+        final_attempt_num = UserActions.objects.filter(user_id=user_id).aggregate(max_attempt=Max("attempt_num"))[
+            "max_attempt"
+        ]
+    else:
+        final_attempt_num = int(attempt_num)
 
     # Personal Stats: Calculate time spent on each step for the current user's final attempt
     user_steps = UserActions.objects.filter(user_id=user_id, attempt_num=final_attempt_num).order_by(
@@ -180,12 +183,20 @@ def user_profile_stats(request):
     ]
     logger.debug(f"Common stats: {common_stats}")
 
+    attempts = list(
+        UserActions.objects.filter(user_id=user_id)
+        .values_list("attempt_num", flat=True)
+        .distinct()
+        .order_by("-attempt_num")
+    )
+
     response_data = {
         "labels": list(range(1, 18)),
         "personalStats": personal_stats,
         # TODO: add sessionStats after adding some king of 'session' column in UserActions table
         "sessionStats": common_stats,
         "commonStats": common_stats,
+        "attempts": attempts,
     }
     return JsonResponse(response_data)
 
