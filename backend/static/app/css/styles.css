@@ -1713,11 +1713,42 @@ span.text-center {
 /* Для дашбордов на главной странице */
 
 .chart-selector {
-  width: 150px;
-  height: 30px;
+  width: 160px;
+  height: 36px;
   font-size: 14px;
 
-  border: 1px solid #ccc; /* Light gray border */
-  border-radius: 4px; /* Rounded corners */
-  padding-left: 10px; /* Padding inside the selector */
+  border: 1px solid #ddd; /* Более светлая граница */
+  border-radius: 8px; /* Более округлые углы */
+  padding-left: 12px; /* Увеличиваем отступ внутри селектора */
+
+  background-color: #f9f9f9; /* Светлый фон */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Лёгкая тень для объёма */
+  transition: all 0.3s ease; /* Плавный переход для всех изменений */
+  cursor: pointer; /* Указатель мыши в виде руки */
 }
+
+/* Эффект при наведении */
+.chart-selector:hover {
+  background-color: #f0f0f0; /* Темнее фон при наведении */
+  border-color: #bbb; /* Темнее граница при наведении */
+  box-shadow: 0 3px 7px rgba(0, 0, 0, 0.15); /* Более сильная тень */
+}
+
+/* Эффект при фокусе (при клике на селектор) */
+.chart-selector:focus {
+  outline: none; /* Убираем стандартную обводку браузера */
+  border-color: #999; /* Ещё темнее граница при фокусе */
+  background-color: #e9e9e9; /* Ещё темнее фон при фокусе */
+}
+
+/* Убираем затемнение после выбора */
+.chart-selector:active {
+  background-color: #f9f9f9; /* Возвращаем фон к исходному */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Оставляем исходную тень */
+}
+
+/* Стили для текста в селекторе */
+.chart-selector option {
+  padding: 10px; /* Увеличиваем отступ текста внутри опций */
+}
+
