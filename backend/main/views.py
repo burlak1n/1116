@@ -1,5 +1,6 @@
 import json
 from urllib.parse import urlunparse
+import logging
 
 import requests
 from http.client import HTTPException
@@ -37,6 +38,8 @@ from main.services import (
     get_base_context,
     is_almost_equal,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def main(request):
@@ -130,14 +133,70 @@ def user_profile(request):
 
 @login_required
 def user_profile_stats(request):
-    personal_stats = [1, 2, 1, 2, 1, 2, 2, 1, 2, 1, 2, 1, 2, 1, 2, 2, 2, 1, 2]  # TODO: get from DB
-    session_stats = [1, 2, 1, 2, 1, 2, 2, 1, 2, 1, 15, 1, 2, 1, 2, 2, 2, 1, 2]
-    common_stats = [10, 2, 1, 2, 1, 2, 2, 1, 2, 1, 2, 1, 2, 1, 2, 2, 2, 1, 2]
+    user_id = request.user.id
+    attempt_num = request.GET.get("attempt_num")
+
+    if attempt_num is None:
+        final_attempt_num = UserActions.objects.filter(user_id=user_id).aggregate(max_attempt=Max("attempt_num"))[
+            "max_attempt"
+        ]
+    else:
+        final_attempt_num = int(attempt_num)
+
+    # Personal Stats: Calculate time spent on each step for the current user's final attempt
+    user_steps = UserActions.objects.filter(user_id=user_id, attempt_num=final_attempt_num).order_by(
+        "completed_step_num"
+    )
+    personal_stats = []
+    previous_time = None
+
+    for step in user_steps:
+        if previous_time:
+            time_spent = (step.completed_step_at - previous_time).total_seconds() / 60  # Time in minutes
+            personal_stats.append(time_spent)
+        previous_time = step.completed_step_at
+
+    logger.debug(f"Personal stats for user_id {user_id}: {personal_stats}")
+
+    # Common Stats: Average time spent for each step across all users
+    all_users_stats = {}
+    user_attempts = UserActions.objects.order_by("user_id", "attempt_num", "completed_step_num")
+
+    current_user = None
+    previous_time = None
+
+    for step in user_attempts:
+        if current_user != step.user_id:
+            current_user = step.user_id
+            previous_time = None  # Reset when switching to a new user
+
+        if previous_time:
+            time_spent = (step.completed_step_at - previous_time).total_seconds() / 60  # Time in minutes
+            if step.completed_step_num not in all_users_stats:
+                all_users_stats[step.completed_step_num] = []
+            all_users_stats[step.completed_step_num].append(time_spent)
+
+        previous_time = step.completed_step_at
+
+    common_stats = [
+        sum(times) / len(times) if len(times) > 0 else 0 for step_num, times in sorted(all_users_stats.items())
+    ]
+    logger.debug(f"Common stats: {common_stats}")
+
+    attempts = list(
+        UserActions.objects.filter(user_id=user_id)
+        .values_list("attempt_num", flat=True)
+        .distinct()
+        .order_by("-attempt_num")
+    )
+
     response_data = {
         "labels": list(range(1, 18)),
         "personalStats": personal_stats,
-        "sessionStats": session_stats,
+        # TODO: add sessionStats after adding some king of 'session' column in UserActions table
+        "sessionStats": common_stats,
         "commonStats": common_stats,
+        "attempts": attempts,
     }
     return JsonResponse(response_data)
 
@@ -1082,24 +1141,18 @@ def request_to_ollama(request):
     except json.JSONDecodeError:
         return JsonResponse({"error": "Invalid JSON"}, status=400)
 
-    model = data.get('model')
-    prompt = data.get('prompt')
+    model = data.get("model")
+    prompt = data.get("prompt")
 
     if not model or not prompt:
         return JsonResponse({"error": "Missing model or prompt in request"}, status=400)
 
-    data = {
-        "model": model,
-        "prompt": prompt
-    }
+    data = {"model": model, "prompt": prompt}
 
     api_endpoint = "/api/generate"
-    full_url = urlunparse((
-        'http',
-        f'{settings.OLLAMA_BACKEND_HOST}:{settings.OLLAMA_BACKEND_PORT}',
-        api_endpoint,
-        '', '', ''
-    ))
+    full_url = urlunparse(
+        ("http", f"{settings.OLLAMA_BACKEND_HOST}:{settings.OLLAMA_BACKEND_PORT}", api_endpoint, "", "", "")
+    )
 
     try:
         response = requests.post(full_url, headers=settings.OLLAMA_BACKEND_HEADERS, data=json.dumps(data))
@@ -1107,11 +1160,11 @@ def request_to_ollama(request):
         full_response_text = ""
         # ответ от ollama это много jsons разделенных переводом строки, в каждом из которых есть "response" с частью
         # ответа, поэтому соединим все ответы в один и отправим в UI
-        for line in response.text.split('\n'):
+        for line in response.text.split("\n"):
             if line.strip():
                 try:
                     json_response = json.loads(line)
-                    full_response_text += json_response.get('response', '')
+                    full_response_text += json_response.get("response", "")
                 except json.JSONDecodeError:
                     continue
 

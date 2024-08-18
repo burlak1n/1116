@@ -34,7 +34,7 @@ html_static_path = ["_static"]
 
 
 sys.path.insert(0, os.path.abspath("/app"))
-sys.path.insert(0, os.path.abspath('../../backend'))
+sys.path.insert(0, os.path.abspath("../../backend"))
 os.environ["DJANGO_SETTINGS_MODULE"] = "backend.settings"
 
 django.setup()
