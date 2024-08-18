@@ -1082,24 +1082,18 @@ def request_to_ollama(request):
     except json.JSONDecodeError:
         return JsonResponse({"error": "Invalid JSON"}, status=400)
 
-    model = data.get('model')
-    prompt = data.get('prompt')
+    model = data.get("model")
+    prompt = data.get("prompt")
 
     if not model or not prompt:
         return JsonResponse({"error": "Missing model or prompt in request"}, status=400)
 
-    data = {
-        "model": model,
-        "prompt": prompt
-    }
+    data = {"model": model, "prompt": prompt}
 
     api_endpoint = "/api/generate"
-    full_url = urlunparse((
-        'http',
-        f'{settings.OLLAMA_BACKEND_HOST}:{settings.OLLAMA_BACKEND_PORT}',
-        api_endpoint,
-        '', '', ''
-    ))
+    full_url = urlunparse(
+        ("http", f"{settings.OLLAMA_BACKEND_HOST}:{settings.OLLAMA_BACKEND_PORT}", api_endpoint, "", "", "")
+    )
 
     try:
         response = requests.post(full_url, headers=settings.OLLAMA_BACKEND_HEADERS, data=json.dumps(data))
@@ -1107,11 +1101,11 @@ def request_to_ollama(request):
         full_response_text = ""
         # ответ от ollama это много jsons разделенных переводом строки, в каждом из которых есть "response" с частью
         # ответа, поэтому соединим все ответы в один и отправим в UI
-        for line in response.text.split('\n'):
+        for line in response.text.split("\n"):
             if line.strip():
                 try:
                     json_response = json.loads(line)
-                    full_response_text += json_response.get('response', '')
+                    full_response_text += json_response.get("response", "")
                 except json.JSONDecodeError:
                     continue
 
