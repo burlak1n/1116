@@ -3,8 +3,8 @@
 {% include 'head.html' %}
 <body class="bg-bg text-text">
   {% include 'menu.html' %}
-  <main class="flex items-center justify-center w-screen mt-10 px-40">
-    <div class="flex flex-col bg-white w-full h-[33rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-5 relative">
+  <main class="flex items-center justify-center w-screen mt-8 px-40">
+    <div class="flex flex-col bg-white w-full h-[33rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.15)] rounded-xl py-5 relative">
       <div class="flex justify-between px-10">
         <h1></h1>
         <h1 class="flex justify-center text-3xl font-semibold">Этап 16. Дисперсия адекватности</h1>
@@ -34,7 +34,7 @@
                 </thead>
               <tbody>
                 {% load index %}
-                {% for i in '01234567'|make_list %}
+                {% for i in 0|to:rows_num_sm %}
                 <tr>
                   {% for header_cell, lst in x_cols_dct.items %}
                     <td class="cellInactive">{{ lst|index:i }}</td>
@@ -55,12 +55,12 @@
                 <td class="cellHeader">Y^</td>
                 <td class="cellHeader">S2ад</td>
               </tr>
-              {% for i in '01234567'|make_list %}
+              {% for i in 0|to:rows_num_sm %}
               <tr>
                 <td class="borderCell"><input class="pl-2 w-15" type="number" step="any"
                                               name="stage16_y_triangle" data-save-group="stage16_y_triangle"></td>
-                {% if i == '0' %}
-                <td class="borderCell" rowspan="8"><input class="pl-2 w-15 h-56" type="number" step="any"
+                {% if i == 0 %}
+                <td class="borderCell" rowspan="16"><input class="pl-2 w-16 h-56" type="number" step="any"
                                               name="stage16_s2_ad" data-save-group="stage16_s2_ad"></td>
                 {% endif %}
               </tr>

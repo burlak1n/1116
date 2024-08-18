@@ -12,7 +12,7 @@ def get_base_context(request, stage: int | float) -> dict[str, Any]:
 
     base_context = {
         "user": request.user,
-        "factors": request.factors,
+        "factors": list(request.factors),
         "experiment_planning": request.experiment_planning,
         "last_completed_step": last_completed_step,
         "steps": steps,
@@ -88,6 +88,27 @@ def get_specified_model_with_initial_factors(variant: int, optional_component: s
             return base + "-8.719(X2-6)/1(X3-10)/2"
         if optional_component == "x1x2x3":
             return base + "+16.506(X1-0.5)/0.5(X2-6)/1(X3-10)/2"
+    elif variant == 2:
+        base = "83.429-10.263(X1-1.5)/0.5+8.611(X2-8)/2+17.337(X3-10)/2-44.869(X4-12)/2"
+        if optional_component == "x1x2":
+            return base + "+9.251(X1-1.5)/0.5(X2-8)/2"
+        if optional_component == "x1x3":
+            return base + "+4.531(X1-1.5)/0.5(X3-10)/2"
+        if optional_component == "x1x4":
+            return base + "+4.949(X1-1.5)/0.5(X4-12)/2"
+        if optional_component == "x2x3":
+            return base + "-2.177(X2-8)/2(X3-10)/2"
+        if optional_component == "x2x4":
+            return base + "-13.926(X2-8)/2(X4-12)/2"
+        if optional_component == "x1x2x3":
+            return base + "+42.097(X1-1.5)/0.5(X2-8)/2(X3-10)/2"
+        if optional_component == "x1x2x4":
+            return base + "+29.309(X1-1.5)/0.5(X2-8)/2(X4-12)/2"
+        if optional_component == "x2x3x4":
+            return base + "-36.383(X2-8)/2(X3-10)/2(X4-12)/2"
+        if optional_component == "x1x2x3x4":
+            return base + "-36.783(X1-1.5)/0.5(X2-8)/2(X3-10)/2(X4-12)/2"
+    return ""
 
 
 def split_component(component: str) -> tuple[str, str]:
@@ -126,39 +147,59 @@ def get_planning_matrix_col(column: str, factors_num: int) -> list[int | None]:
     return [None for _ in range(2**factors_num)]
 
 
-def make_initial_results_matrix() -> dict[str, list]:  # TODO: generate this
-    matrix = {
-        "x1": [0, 1, 1, 0, 1, 0, 0, 1],
-        "x2": [5, 5, 7, 7, 7, 7, 5, 5],
-        "x3": [12, 12, 12, 12, 8, 8, 8, 8],
-        "y1": [90.4, 92.6, 81.2, 70, 20.2, 94.9, 12.9, 62.5],
-        "y2": [91.4, 91.6, 80.2, 71, 19.2, 95.9, 13.9, 61.5],
-        "y3": [89.4, 90.6, 82.2, 72, 20.2, 94.9, 14.9, 62.5],
-        "y4": [91.4, 90.6, 79.2, 70, 22.2, 92.9, 12.9, 62.5],
-        # "y5": [91.4, 92.6, 80.2, 72, 20.2, 93.9, 13.9, 62.5],
-        # "y6": [91.4, 93.6, 81.2, 71, 20.2, 94.9, 12.9, 60.5],
-        # "y7": [91.4, 91.6, 81.2, 69, 21.2, 92.9, 14.9, 62.5],
-        # "y8": [92.4, 90.6, 83.2, 70, 18.2, 95.9, 13.9, 63.5],
-    }
+def make_initial_results_matrix(variant_num: int) -> dict[str, list]:  # TODO: generate this
+    matrix = {}
+    if variant_num == 1:
+        matrix = {
+            "x1": [0, 1, 1, 0, 1, 0, 0, 1],
+            "x2": [5, 5, 7, 7, 7, 7, 5, 5],
+            "x3": [12, 12, 12, 12, 8, 8, 8, 8],
+            "y1": [90.4, 92.6, 81.2, 70, 20.2, 94.9, 12.9, 62.5],
+            "y2": [91.4, 91.6, 80.2, 71, 19.2, 95.9, 13.9, 61.5],
+            "y3": [89.4, 90.6, 82.2, 72, 20.2, 94.9, 14.9, 62.5],
+            "y4": [91.4, 90.6, 79.2, 70, 22.2, 92.9, 12.9, 62.5],
+        }
+    elif variant_num == 2:
+        matrix = {
+            "x1": [1, 2, 2, 2, 2, 1, 2, 1, 2, 1, 2, 2, 1, 1, 1, 1],
+            "x2": [10, 10, 6, 6, 10, 6, 10, 6, 6, 6, 10, 6, 10, 6, 10, 10],
+            "x3": [12, 12, 8, 12, 8, 8, 12, 8, 12, 12, 8, 8, 8, 12, 8, 12],
+            "x4": [10, 14, 14, 10, 14, 14, 10, 10, 14, 14, 10, 10, 14, 10, 10, 14],
+            "y1": [86.6, 40.2, 54.7, 17.2, 58.5, 52.4, 100, 54.8, 18.5, 77.3, 49.4, 97.2, 29.1, 88.4, 76.4, 58.6],
+            "y2": [85.7, 40, 55.2, 17, 58.5, 51.8, 101.6, 54.9, 18.2, 76.2, 49.6, 96.1, 29.3, 88.1, 77.1, 58.2],
+            "y3": [85.8, 39.7, 54.7, 17, 57.5, 52.3, 100.9, 55, 18.2, 77.1, 50, 96.5, 29.5, 89, 75.8, 58.9],
+            "y4": [87.1, 40.3, 55.4, 17, 58.1, 51.8, 101.3, 55.2, 18.4, 76.3, 50, 96.5, 29, 88.4, 76.4, 58.2],
+            "y5": [87.2, 40.5, 55.2, 17.1, 58.3, 51.7, 101.8, 54.8, 18.4, 77, 49.5, 97.6, 29.2, 87.6, 76.1, 58.2],
+        }
     return matrix
 
 
 def make_experiments_results_matrix(
     initial_experiment_results: dict[str, list],
     model_matrix: dict[str, list],
+    variant_num: int,
     prefix: str,
 ) -> dict[str, list]:
     # TODO: generate this
-    result_matrix = {
-        prefix + "y1": [12.9, 90.4, 94.9, 70, 62.5, 92.6, 20.2, 81.2],
-        prefix + "y2": [13.9, 91.4, 95.9, 71, 61.5, 91.6, 19.2, 80.2],
-        prefix + "y3": [14.9, 89.4, 94.9, 72, 62.5, 90.6, 20.2, 82.2],
-        prefix + "y4": [12.9, 91.4, 92.9, 70, 62.5, 90.6, 22.2, 79.2],
-        # prefix + "y5": [None for _ in range(8)],
-        # prefix + "y6": [None for _ in range(8)],
-        # prefix + "y7": [None for _ in range(8)],
-        # prefix + "y8": [None for _ in range(8)],
-    }
+    result_matrix = {}
+    if variant_num == 1:
+        result_matrix = {
+            prefix + "y1": [12.9, 90.4, 94.9, 70, 62.5, 92.6, 20.2, 81.2],
+            prefix + "y2": [13.9, 91.4, 95.9, 71, 61.5, 91.6, 19.2, 80.2],
+            prefix + "y3": [14.9, 89.4, 94.9, 72, 62.5, 90.6, 20.2, 82.2],
+            prefix + "y4": [12.9, 91.4, 92.9, 70, 62.5, 90.6, 22.2, 79.2],
+        }
+    elif variant_num == 2:
+        result_matrix = {
+            prefix
+            + "y1": [54.8, 52.4, 88.4, 77.3, 76.4, 29.1, 86.6, 58.6, 97.2, 54.7, 17.2, 18.5, 49.4, 58.5, 100, 40.2],
+            prefix
+            + "y2": [54.9, 51.8, 88.1, 76.2, 77.1, 29.3, 85.7, 58.2, 96.1, 55.2, 17, 18.2, 49.6, 58.5, 101.6, 40],
+            prefix + "y3": [55, 52.3, 89, 77.1, 75.8, 29.5, 85.8, 58.9, 96.5, 54.7, 17, 18.2, 50, 57.5, 100.9, 39.7],
+            prefix + "y4": [55.2, 51.8, 88.4, 76.3, 76.4, 29, 87.1, 58.2, 96.5, 55.4, 17, 18.4, 50, 58.1, 101.3, 40.3],
+            prefix
+            + "y5": [54.8, 51.7, 87.6, 77, 76.1, 29.2, 87.2, 58.2, 97.6, 55.2, 17.1, 18.4, 49.5, 58.3, 101.8, 40.5],
+        }
     return result_matrix
 
 
@@ -191,7 +232,7 @@ def make_calculations(
     m: float,
     matrix: list[list[float | None]],
     factors_num: int,
-    planning_matrix_dct: dict[str, [int | None]],
+    planning_matrix_dct: dict[str, list[int]],
 ) -> dict[str, Any]:
     N = 2**factors_num
     s2_vals = []
@@ -200,16 +241,18 @@ def make_calculations(
     result = []
     for i in range(N):
         vals = [el for el in matrix[i] if el is not None]
-        avg = sum(vals) / m
-        s2 = (1 / (m - 1)) * (sum((val - avg) ** 2 for val in vals))
-        s2_vals.append(s2)
-        s = s2**0.5
-        u_min = abs(avg - min(vals)) / s
-        u_max = abs(avg - max(vals)) / s
-        result.append([avg, round(s2, 3), round(s, 3), round(u_min, 3), round(u_max, 3)])
-        avg_vals.append(avg)
-        y_vals.append(vals)
-
+        if vals:
+            avg = sum(vals) / m
+            s2 = (1 / (m - 1)) * (sum((val - avg) ** 2 for val in vals))
+            s2_vals.append(s2)
+            s = s2**0.5
+            u_min = abs(avg - min(vals)) / s
+            u_max = abs(avg - max(vals)) / s
+            result.append([round(avg, 3), round(s2, 3), round(s, 3), round(u_min, 3), round(u_max, 3)])
+            avg_vals.append(avg)
+            y_vals.append(vals)
+    N = len(y_vals)
+    print("len:", len(y_vals))
     fisher = max(s2_vals) / min(s2_vals)
 
     s2_y = sum(s2_vals) / N
@@ -217,8 +260,7 @@ def make_calculations(
 
     x_r_vals = []
     for col, values in planning_matrix_dct.items():
-        if None not in values:
-            x_r_vals.append(values)
+        x_r_vals.append(values)
 
     a_r_vals = []
     for r in range(len(x_r_vals)):
@@ -227,7 +269,9 @@ def make_calculations(
     tp_vals = [abs(a_r) / s2_a**0.5 for a_r in a_r_vals]
 
     y_triangle_vals = []
-    for i in range(len(x_r_vals[0])):
+    rows_len = len(x_r_vals[0])
+    significant_coefs = 5  # TODO: coincidence that all coefs are significant
+    for i in range(rows_len):
         y_triangle = (
             a_r_vals[0]
             + a_r_vals[1] * x_r_vals[1][i]
@@ -235,11 +279,12 @@ def make_calculations(
             + a_r_vals[3] * x_r_vals[3][i]
             + a_r_vals[4] * x_r_vals[4][i]
         )
+        if rows_len == 16 or rows_len == 7:  # TODO: it's variant 2
+            y_triangle += a_r_vals[5] * x_r_vals[5][i]
+            significant_coefs = 6
         y_triangle_vals.append(y_triangle)
 
-    s2_ad = sum((y_triangle - avg) ** 2 for y_triangle, avg in zip(y_triangle_vals, avg_vals)) / (
-        N - 5
-    )  # 5 - кол-во значимых коэф
+    s2_ad = sum((y_triangle - avg) ** 2 for y_triangle, avg in zip(y_triangle_vals, avg_vals)) / (N - significant_coefs)
 
     f_criterion = s2_ad / s2_y
 
@@ -277,6 +322,15 @@ def dict_to_lists(dct: dict[str, list[float | None]], rows_amt: int) -> list[lis
     return lists_matrix
 
 
+def filter_experiments(experiments: dict[str, list], variant: int) -> dict[str, list]:
+    new_experiments = dict(experiments)
+    if variant == 2:
+        indices_to_remove = {0, 1, 5, 7, 9, 10, 11, 12, 15}
+        for key, values in new_experiments.items():
+            new_experiments[key] = [item if i not in indices_to_remove else None for i, item in enumerate(values)]
+    return new_experiments
+
+
 def get_grubbs_matrix() -> dict[float, list[float]]:
     matrix = {
         0.1: [1.148, 1.425, 1.602, 1.729, 1.828, 1.909, 1.977, 2.036],
@@ -312,7 +366,8 @@ def get_fisher(row: int, col: int, alpha: float) -> float | None:
         }
     elif alpha == 0.1:
         table = {
-            (0, 0): 0.0,
+            (3, 3): 4.11,  # TODO: посмотреть в таблице какие это строка-столбец (это 4, 4)
+            (3, 24): 0.0,  # TODO: убрать
         }
     return table.get((row, col))
 
@@ -321,6 +376,7 @@ def get_student(m: float, N: int, alpha: float) -> float | None:
     f_sy2 = (int(m) - 1) * N
     table = {
         (24, 0.05): 2.0639,
+        (28, 0.1): 1.7011,
     }
     return table.get((f_sy2, alpha))
 
@@ -336,7 +392,15 @@ def get_steps() -> list[dict[str, Any]]:
     return steps
 
 
-def is_almost_equal(given_value: float, true_value: float, precision: float) -> bool:
-    if abs(true_value - given_value) < precision + 1e-9:
+def is_almost_equal(given_value: str | None, true_value: float | None, precision: float) -> bool:
+    if given_value is None or given_value == "":
+        return true_value is None
+    if true_value is None:
+        return False
+    if abs(true_value - float(given_value)) < precision + 1e-9:
         return True
     return False
+
+
+def clean_none_vals(vals: dict[str, list]) -> dict[str, list]:
+    return {k: [x for x in v if x is not None] for k, v in vals.items()}

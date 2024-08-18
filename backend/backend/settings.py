@@ -120,8 +120,8 @@ AUTHENTICATION_BACKENDS = [
     "allauth.account.auth_backends.AuthenticationBackend",
 ]
 
-ACCOUNT_EMAIL_REQUIRED = True
-ACCOUNT_UNIQUE_EMAIL = True
+# ACCOUNT_EMAIL_REQUIRED = True
+# ACCOUNT_UNIQUE_EMAIL = True
 # ACCOUNT_EMAIL_VERIFICATION = "mandatory"  # TODO: turn on
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
@@ -166,6 +166,9 @@ STATICFILES_DIRS = [
 LOGIN_REDIRECT_URL = "/accounts/profile"
 
 AUTH_USER_MODEL = "main.CustomUser"
+ACCOUNT_FORMS = {
+    "signup": "main.forms.CustomSignupForm",
+}
 
 CSRF_TRUSTED_ORIGINS = [
     "http://147.45.246.31:8000/",

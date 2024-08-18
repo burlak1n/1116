@@ -2,7 +2,15 @@ let copiedData = [];
 
 function copyRow(button) {
     const row = button.parentNode.parentNode;
-    copiedData = Array.from(row.cells).slice(3, -1).map(cell => cell.innerText);
+    const table = row.closest('table');
+    const headerCells = Array.from(table.querySelectorAll('thead td'));
+    const startIndex = headerCells.findIndex(cell => cell.innerText === 'y1');
+
+    if (startIndex !== -1) {
+        copiedData = Array.from(row.cells).slice(startIndex, -1).map(cell => cell.innerText);
+    } else {
+        console.error("Столбец 'y1' не найден в шапке");
+    }
 }
 
 function pasteRow(button) {

@@ -408,6 +408,15 @@ video {
   border-width: 1px;
 }
 
+.borderCell button {
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.borderCell button:hover {
+    background-color: rgb(149 184 238);
+    color: white;
+}
+
 .cellHeader {
   border-collapse: collapse;
   border-width: 1px;
@@ -427,6 +436,15 @@ video {
   text-align: center;
   --tw-text-opacity: 1;
   color: rgb(107 114 128 / var(--tw-text-opacity));
+}
+
+.cellNonactive {
+  border-collapse: collapse;
+  border-width: 1px;
+  width: 3rem;
+  --tw-bg-opacity: 1;
+  text-align: center;
+  --tw-text-opacity: 1;
 }
 
 .fixed {
@@ -478,7 +496,7 @@ video {
 }
 
 .left-64 {
-  left: 46rem;
+  left: 48rem;
 }
 
 .right-32 {
@@ -489,12 +507,16 @@ video {
   right: 1rem;
 }
 
+.right-5 {
+  right: 1.5rem;
+}
+
 .right-8 {
   right: 2rem;
 }
 
 .right-\[4\%\] {
-  right: 4%;
+  right: 3.7%;
 }
 
 .top-0 {
@@ -722,7 +744,7 @@ video {
 }
 
 .w-13 {
-  width: 3.4rem;
+  width: 3.1rem;
 }
 
 .w-14 {
@@ -731,6 +753,10 @@ video {
 
 .w-15 {
   width: 5rem;
+}
+
+.w-16 {
+  width: 6rem;
 }
 
 .w-2\/3 {
@@ -809,7 +835,7 @@ video {
 }
 
 .-translate-x-28 {
-  --tw-translate-x: -7rem;
+  --tw-translate-x: -4rem;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
 
@@ -873,6 +899,10 @@ video {
 
 .justify-between {
   justify-content: space-between;
+}
+
+.gap-3 {
+  gap: 0.5rem;
 }
 
 .gap-4 {
@@ -1057,6 +1087,7 @@ video {
   --tw-bg-opacity: 1;
   background-color: rgb(149 184 238 / var(--tw-bg-opacity));
   transition: background-color 0.4s ease, box-shadow 0.4s ease;
+  text-align: center;
 }
 
 .bg-cell {
@@ -1131,8 +1162,8 @@ video {
 }
 
 .px-40 {
-  padding-left: 10rem;
-  padding-right: 10rem;
+  padding-left: 6rem;
+  padding-right: 9rem;
 }
 
 .px-5 {
@@ -1147,6 +1178,11 @@ video {
 
 .px-80 {
   padding-left: 20rem;
+  padding-right: 20rem;
+}
+
+.px-60 {
+  padding-left: 17rem;
   padding-right: 20rem;
 }
 
@@ -1232,8 +1268,8 @@ video {
   line-height: 2.25rem;
 }
 
-.text-\[15px\] {
-  font-size: 15px;
+.text-\[16px\] {
+  font-size: 16px;
 }
 
 .text-lg {
@@ -1661,6 +1697,10 @@ span.text-center {
     font-size: 1.2rem;
     font-weight: bold;
     color: rgb(149 184 238);
+}
+
+.custom-margin-left {
+    margin-left: 50px;
 }
 
 /* Для сообщений в боте */

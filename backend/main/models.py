@@ -14,10 +14,9 @@ class CustomUser(AbstractUser):
         unique=True,
         help_text=_("Required. 20 characters or fewer. Letters, digits and @/./+/_ only."),
         validators=[username_validator],
-        error_messages={
-            "unique": _("A user with that username already exists."),
-        },
     )
+    first_name = models.CharField(_("first name"), max_length=50)
+    study_group = models.CharField(max_length=10)
 
     class Meta:
         db_table = "auth_user"
@@ -26,6 +25,7 @@ class CustomUser(AbstractUser):
 class ExperimentPlannings(models.Model):
     m = models.FloatField()
     alpha = models.FloatField()
+    dof = models.IntegerField()
 
     class Meta:
         db_table = "experiment_plannings"

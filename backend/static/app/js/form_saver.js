@@ -26,7 +26,8 @@ document.addEventListener("DOMContentLoaded", function() {
             if (input.type === 'checkbox' || input.type === 'radio') {
                 groups[group].push({ value: input.value, checked: input.checked });
             } else {
-                groups[group].push(input.value);
+                // Сохраняем пустое значение как null
+                groups[group].push(input.value === '' ? null : input.value);
             }
         });
 
@@ -39,17 +40,23 @@ document.addEventListener("DOMContentLoaded", function() {
         document.querySelectorAll('[data-save-group]').forEach(input => {
             const group = input.getAttribute('data-save-group');
             const savedData = JSON.parse(localStorage.getItem(group) || '[]');
-            const inputs = document.querySelectorAll(`[data-save-group="${group}"]`);
 
-            inputs.forEach((input, index) => {
-                if (savedData[index]) {
-                    if (input.type === 'checkbox' || input.type === 'radio') {
-                        input.checked = savedData[index].checked;
-                    } else {
-                        input.value = savedData[index];
+            if (savedData.length > 0) {
+                const inputs = document.querySelectorAll(`[data-save-group="${group}"]`);
+
+                inputs.forEach((input, index) => {
+                    if (savedData[index] !== undefined && savedData[index] !== null) {
+                        if (input.type === 'checkbox' || input.type === 'radio') {
+                            input.checked = savedData[index].checked;
+                        } else {
+                            input.value = savedData[index];
+                        }
+                    } else if (savedData[index] === null) {
+                        // Если значение null, оставляем поле пустым
+                        input.value = '';
                     }
-                }
-            });
+                });
+            }
         });
     }
 });

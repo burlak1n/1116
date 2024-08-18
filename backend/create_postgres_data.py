@@ -26,23 +26,26 @@ factors = [
     (1, "x20", 6.0, "Δ2", 1.0),
     (1, "x30", 10.0, "Δ3", 2.0),
     (1, "x40", 0.0, "Δ4", 0.0),
-    # (2, "x10", 1.5, "delta1", 0.5),
+    (2, "x10", 1.5, "Δ1", 0.5),
+    (2, "x20", 8.0, "Δ2", 2.0),
+    (2, "x30", 10.0, "Δ3", 2.0),
+    (2, "x40", 12.0, "Δ4", 2.0),
 ]
 planning_experiments = [
-    (4.0, 0.05),
-    # (3.0, 0.01),
+    (4.0, 0.05, 3),
+    (5.0, 0.1, 10),
 ]
 
 test_users = [
-    {"username": "user1", "password": "pass1", "email": "user1@example.com"},
-    {"username": "user2", "password": "pass2", "email": "user2@example.com"},
-    {"username": "user3", "password": "pass3", "email": "user3@example.com"},
-    {"username": "user4", "password": "pass4", "email": "user4@example.com"},
-    {"username": "user5", "password": "pass5", "email": "user5@example.com"},
-    {"username": "user6", "password": "pass6", "email": "user6@example.com"},
-    {"username": "user7", "password": "pass7", "email": "user7@example.com"},
-    {"username": "admin", "password": "admin", "email": "admin@admin.ru"},
-    {"username": "vasya", "password": "promprog", "email": "vasya@vasya.ru"},
+    {"username": "user1", "password": "pass1", "email": "user1@example.com", "first_name": "Ivanov Ivan"},
+    {"username": "user2", "password": "pass2", "email": "user2@example.com", "first_name": "Иванов Иван"},
+    {"username": "user3", "password": "pass3", "email": "user3@example.com", "first_name": "Петров Петр Петрович"},
+    {"username": "user4", "password": "pass4", "email": "user4@example.com", "first_name": "Ivanov Ivan Ivanovich"},
+    {"username": "user5", "password": "pass5", "email": "user5@example.com", "first_name": "Кызы Кызы"},
+    {"username": "user6", "password": "pass6", "email": "user6@example.com", "first_name": "Иванова Анна Игоревна"},
+    {"username": "user7", "password": "pass7", "email": "user7@example.com", "first_name": "Петрова Анна Игоревна"},
+    {"username": "admin", "password": "admin", "email": "admin@admin.ru", "first_name": "Алексеев Алексей Алексеевич"},
+    {"username": "vasya", "password": "promprog", "email": "vasya@vasya.ru", "first_name": "Ван"},
 ]
 
 test_data = [
@@ -117,8 +120,8 @@ with psycopg2.connect(**db_config) as conn:
             hashed_password = make_password(user_data["password"])
             cursor.execute(
                 """
-                INSERT INTO auth_user (username, password, email, is_superuser, is_staff, is_active, date_joined, first_name, last_name)
-                VALUES (%s, %s, %s, %s, %s, %s, NOW(), %s, %s)
+                INSERT INTO auth_user (username, password, email, is_superuser, is_staff, is_active, date_joined, first_name, last_name, study_group)
+                VALUES (%s, %s, %s, %s, %s, %s, NOW(), %s, %s, %s)
                 """,
                 (
                     user_data["username"],
@@ -127,17 +130,18 @@ with psycopg2.connect(**db_config) as conn:
                     False,
                     False,
                     True,
+                    user_data["first_name"],
                     "",
-                    "",
+                    "МКС234",
                 ),
             )
 
-        for m, alpha in planning_experiments:
+        for m, alpha, dof in planning_experiments:
             cursor.execute(
                 """
-            INSERT INTO experiment_plannings (m, alpha) VALUES (%s, %s)
+            INSERT INTO experiment_plannings (m, alpha, dof) VALUES (%s, %s, %s)
             """,
-                (m, alpha),
+                (m, alpha, dof),
             )
 
         for (

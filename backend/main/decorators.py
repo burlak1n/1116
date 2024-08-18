@@ -8,6 +8,8 @@ from main.services import (
     dict_to_lists,
     get_planning_matrix_dct,
     make_calculations,
+    filter_experiments,
+    clean_none_vals,
 )
 
 
@@ -67,16 +69,8 @@ def get_experiment_data(do_calculations=False, prefix=""):
             request.factors = Factors.objects.filter(experiment_planning=variant_number)
             request.experiment_planning = ExperimentPlannings.objects.filter(pk=variant_number).first()
             request.factors_num = request.factors.exclude(delta_value=0).count()
-            request.experiment_results_columns = [
-                "y1",
-                "y2",
-                "y3",
-                "y4",
-                # "y5",
-                # "y6",
-                # "y7",
-                # "y8",
-            ]
+            request.experiment_results_columns = [f"y{i}" for i in range(1, int(request.experiment_planning.m) + 1)]
+
             if request.factors_num == 3:
                 request.planning_matrix_columns = [
                     "x0",
@@ -107,7 +101,9 @@ def get_experiment_data(do_calculations=False, prefix=""):
                 ]
 
             if do_calculations:
-                true_exp_results = make_experiments_results_matrix({}, {}, prefix=prefix)
+                true_exp_results = make_experiments_results_matrix(
+                    {}, {}, variant_num=request.session["variant_number"], prefix=prefix
+                )
                 true_exp_results_lists = dict_to_lists(true_exp_results, 2**request.factors_num)
                 planning_matrix_dct = get_planning_matrix_dct(
                     planning_matrix_columns=request.planning_matrix_columns,
@@ -120,6 +116,22 @@ def get_experiment_data(do_calculations=False, prefix=""):
                     factors_num=request.factors_num,
                     planning_matrix_dct=planning_matrix_dct,
                 )
+
+                filtered_true_exp_results = filter_experiments(
+                    true_exp_results, variant=request.session["variant_number"]
+                )
+                filtered_true_exp_results_lists = dict_to_lists(filtered_true_exp_results, 2**request.factors_num)
+
+                request.filtered_true_exp_results = filtered_true_exp_results
+                request.calculations_after_filter = make_calculations(
+                    m=request.experiment_planning.m,
+                    matrix=filtered_true_exp_results_lists,
+                    factors_num=request.factors_num,
+                    planning_matrix_dct=clean_none_vals(
+                        filter_experiments(planning_matrix_dct, variant=request.session["variant_number"])
+                    ),
+                )
+                request.cleaned_true_exp_results = clean_none_vals(filtered_true_exp_results)
 
             return view_func(request, *args, **kwargs)
 

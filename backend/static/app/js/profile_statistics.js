@@ -90,7 +90,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     const ctxCommon = document.getElementById("StatChart").getContext("2d");
 
                     sessionChart = createChart(ctxSession, data.labels, data.sessionStats, "Статистика последней сессии");
-                    commonChart = createChart(ctxCommon, data.labels, data.commonStats, "Средняя статистика по всем ученикам");
+                    commonChart = createChart(ctxCommon, data.labels, data.commonStats, "Статистика по всем ученикам");
                 }
 
                 const ctxPersonal = personalChartCanvas.getContext("2d");
