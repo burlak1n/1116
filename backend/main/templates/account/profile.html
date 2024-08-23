@@ -4,7 +4,7 @@
   {% include 'head.html' %}
   <body class="overflow-x-hidden bg-bg text-text">
     {% include 'menu.html' %}
-    <main class="mt-6 grid gap-y-5 px-40">
+    <main class="mt-6 w-screen101 grid gap-y-5 px-40">
 
     <section class="flex h-[90vh] mt-6 flex-col">
       <div class="flex justify-between">
@@ -55,26 +55,48 @@
 
       {% if user.is_staff %}
        <span class="text-2xl font-semibold">Результаты участников</span>
-        <div class="flex justify-center items-center mt-4">
+        <style>
+            .table-container {
+                max-height: 650px; /* Устанавливаем максимальную высоту контейнера */
+                overflow-y: auto; /* Добавляем вертикальную прокрутку */
+            }
+            .table-header {
+                position: sticky; /* Фиксируем заголовок */
+                top: 0; /* Ставим заголовок на верх контейнера */
+            }
+            .table-container tr:nth-child(even) {
+                background-color: rgb(220, 230, 240); /* Цвет для четных строк */
+            }
+            .table-container tr:nth-child(odd) {
+                background-color: rgb(243, 244, 246); /* Цвет для нечетных строк (если нужен) */
+            }
+        </style>
+        <div class="justify-center items-center mt-4 table-container">
             {% if user_results %}
-            <table class="flex justify-center" style="border-spacing: 5px;">
+            <table class="justify-center" style="border-spacing: 5px;">
                 <tbody>
-                    <tr>
+                    <tr class="table-header">
                         <th class="cellHeader w-80">Студент</th>
                         <th class="cellHeader w-40">Группа</th>
                         <th class="cellHeader w-40">Тип регрессионного анализа</th>
                         <th class="cellHeader">Тип варианта</th>
+                        <th class="cellHeader">Номер попытки</th>
                         <th class="cellHeader w-70">Время прохождения</th>
                         <th class="cellHeader w-60">Время завершения</th>
+                        <th class="cellHeader w-60">Ошибки</th>
+                        <th class="cellHeader w-30">Балл</th>
                     </tr>
                     {% for result in user_results %}
                     <tr>
-                        <td class="cellInactive px-5 py-4">{{ result.user.first_name }}</td>
-                        <td class="cellInactive px-5 py-4">{{ result.user.study_group }}</td>
-                        <td class="cellInactive px-5 py-4">{{ result.regression_description }}</td>
-                        <td class="cellInactive px-5 py-4">{{ result.variant_description }}</td>
-                        <td class="cellInactive px-5 py-4">{{ result.duration_formatted }}</td>
-                        <td class="cellInactive px-5 py-4">{{ result.formatted_date }}</td>
+                        <td class="cellInactive2 px-5 py-4">{{ result.user.first_name }}</td>
+                        <td class="cellInactive2 px-5 py-4">{{ result.user.study_group }}</td>
+                        <td class="cellInactive2 px-5 py-4">{{ result.regression_description }}</td>
+                        <td class="cellInactive2 px-5 py-4">{{ result.variant_description }}</td>
+                        <td class="cellInactive2 px-5 py-4">{{ result.attempt_num }}</td>
+                        <td class="cellInactive2 px-5 py-4">{{ result.duration_formatted }}</td>
+                        <td class="cellInactive2 px-5 py-4">{{ result.formatted_date }}</td>
+                        <td class="cellInactive2 px-5 py-4">{{ result.mistakes }}</td>
+                        <td class="cellInactive2 px-5 py-4">{{ result.score }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -85,7 +107,7 @@
       {% endif %}
 
       <section class="grid mb-20">
-        <span class="text-2xl font-semibold">Изменить данные</span>
+        <span class="text-2xl font-semibold">Изменить учетные данные</span>
         <div id="message-container"></div>
         <form id="update-profile-form" action="{% url 'profile' %}" method="post" class="mt-4 grid justify-center gap-y-10">
           {% csrf_token %}

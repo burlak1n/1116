@@ -49,6 +49,13 @@ def track_user_progress(stage):
                     user_id=request.user.id,
                     variant_num=variant_number,
                 )
+                if stage == 18:
+                    penalty = 0.02 * request.session["score"] * request.session["mistakes"]
+                    request.session["score"] -= penalty
+                    # если контрольный режим, то бонус за скорость
+
+                    user_action.score = request.session["score"]
+                    user_action.mistakes = request.session["mistakes"]
                 user_action.save()
 
             return view_func(request, *args, **kwargs)

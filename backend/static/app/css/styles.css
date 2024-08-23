@@ -438,6 +438,15 @@ video {
   color: rgb(107 114 128 / var(--tw-text-opacity));
 }
 
+.cellInactive2 {
+  border-collapse: collapse;
+  border-width: 1px;
+  width: 3rem;
+  --tw-bg-opacity: 1;
+  text-align: center;
+  --tw-text-opacity: 1;
+}
+
 .cellNonactive {
   border-collapse: collapse;
   border-width: 1px;
@@ -791,8 +800,16 @@ video {
   width: 100vw;
 }
 
+.w-screen101 {
+  width: 101.5vw;
+}
+
 .w-24 {
   width: 6rem;
+}
+
+.w-30 {
+  width: 8rem;
 }
 
 .w-40 {

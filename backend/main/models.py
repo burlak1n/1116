@@ -53,6 +53,8 @@ class UserActions(models.Model):
     completed_step_at = models.DateTimeField(auto_now_add=True)
     regression_analysis_type = models.CharField(max_length=50, choices=RegressionAnalysisType.choices)
     variant_num = models.IntegerField()
+    score = models.DecimalField(max_digits=6, decimal_places=2, null=True)
+    mistakes = models.IntegerField(null=True)
 
     class Meta:
         db_table = "user_actions"

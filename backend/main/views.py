@@ -94,7 +94,6 @@ def user_profile(request):
             completed_step_at_utc3=ExpressionWrapper(
                 F("completed_step_at") + timedelta(hours=3), output_field=DateTimeField()
             ),
-            # Рассчитываем разницу во времени между шагом 17 и шагом 0 с учетом user_id
             duration=ExpressionWrapper(
                 F("completed_step_at") - Subquery(step_0_completion_time), output_field=DateTimeField()
             ),
@@ -114,7 +113,6 @@ def user_profile(request):
 
     if request.method == "POST":
         new_username = request.POST.get("new_username")
-        new_email = request.POST.get("new_email")
         old_password = request.POST.get("old_password")
         new_password1 = request.POST.get("new_password1")
         new_password2 = request.POST.get("new_password2")
@@ -128,13 +126,8 @@ def user_profile(request):
             else:
                 user.username = new_username
 
-        if new_email:
-            if CustomUser.objects.filter(email=new_email).exclude(pk=user.pk).exists():
-                errors.append("Пользователь с таким email уже существует")
-            else:
-                user.email = new_email
-
-        if old_password and new_password1 and new_password2:
+        all_passwords = old_password and new_password1 and new_password2
+        if all_passwords:
             if new_password1 != new_password2:
                 errors.append("Новые пароли не совпадают")
             elif not user.check_password(old_password):
@@ -143,14 +136,13 @@ def user_profile(request):
                 user.set_password(new_password1)
                 update_session_auth_hash(request, user)
 
-        if not errors:
+        if not errors and (new_username or all_passwords):
             user.save()
             return JsonResponse(
                 {
                     "success": True,
                     "message": "Ваш профиль был успешно обновлен",
                     "new_username": new_username,
-                    "new_email": new_email,
                 }
             )
         else:
@@ -189,7 +181,7 @@ def user_profile_stats(request):
     for step in user_steps:
         if previous_time:
             time_spent = (step.completed_step_at - previous_time).total_seconds() / 60  # Time in minutes
-            personal_stats.append(time_spent)
+            personal_stats.append(round(time_spent, 2))
         previous_time = step.completed_step_at
 
     logger.debug(f"Personal stats for user_id {user_id}: {personal_stats}")
@@ -215,7 +207,7 @@ def user_profile_stats(request):
         previous_time = step.completed_step_at
 
     common_stats = [
-        sum(times) / len(times) if len(times) > 0 else 0 for step_num, times in sorted(all_users_stats.items())
+        round(sum(times) / len(times), 2) if len(times) > 0 else 0 for step_num, times in sorted(all_users_stats.items())
     ]
     logger.debug(f"Common stats: {common_stats}")
 
@@ -299,6 +291,8 @@ def start_experiment_planning(request):
         request.session.pop("last_completed_step", None)
         request.session.pop("selected_optional_model_component", None)
         request.session.pop("test_started", None)
+        request.session["score"] = 0
+        request.session["mistakes"] = 0
 
         variant_type = request.POST.get("variant_type")
         if variant_type == "complex":
@@ -366,7 +360,7 @@ def experiment_planning_1(request):
     clear_localstorage = False
     if "test_started" not in request.session:
         request.session["test_started"] = True
-        clear_localstorage = True
+    #     clear_localstorage = True  TODO: uncomment
 
     context = get_base_context(request=request, stage=1)
     context["clear_localstorage"] = clear_localstorage
@@ -403,9 +397,13 @@ def experiment_planning_2(request):
                 is_almost_equal(val, ref, 0.0001) for val, ref in zip(negative_levels, true_negative_levels)
             ],
         }
-        valid_ans = all([all(lst) for key, lst in response.items()])
-        if valid_ans and request.session.get("last_completed_step", 0) < 2:
-            request.session["last_completed_step"] = 2
+        valid_ans = [all(lst) for key, lst in response.items()]
+        if request.session.get("last_completed_step", 0) < 2:
+            if all(valid_ans):
+                request.session["score"] += sum(len(lst) for lst in response.values())
+                request.session["last_completed_step"] = 2
+            else:
+                request.session["mistakes"] += 1
 
         return JsonResponse(response)
 
@@ -439,9 +437,13 @@ def experiment_planning_3(request):
             "m": str(int(true_m)) == request.POST.get("m"),
             "model": is_model_good,
         }
-        valid_ans = all([val for key, val in response.items()])
-        if valid_ans and request.session.get("last_completed_step", 0) < 3:
-            request.session["last_completed_step"] = 3
+        valid_ans = [val for key, val in response.items()]
+        if request.session.get("last_completed_step", 0) < 3:
+            if all(valid_ans):
+                request.session["score"] += len(valid_ans)
+                request.session["last_completed_step"] = 3
+            else:
+                request.session["mistakes"] += 1
 
         return JsonResponse(response)
 
@@ -474,9 +476,13 @@ def experiment_planning_4_1(request):
             prefix
             + "columns": [val == ref for val, ref in zip(planning_matrix_columns_mapping, true_planning_matrix_columns)]
         }
-        valid_ans = all([val for key, val in response.items()])
-        if valid_ans and request.session.get("last_completed_step", 0) < 4.1:
-            request.session["last_completed_step"] = 4.1
+        valid_ans = [val for key, val in response.items()]
+        if request.session.get("last_completed_step", 0) < 4.1:
+            if all(valid_ans):
+                request.session["score"] += len(valid_ans)
+                request.session["last_completed_step"] = 4.1
+            else:
+                request.session["mistakes"] += 1
 
         return JsonResponse(response)
 
@@ -543,9 +549,13 @@ def experiment_planning_4_2(request):
                 for col in request.experiment_results_columns
             }
         )
-        valid_ans = all([all(lst) for key, lst in response.items()])
-        if valid_ans and request.session.get("last_completed_step", 0) < 4.2:
-            request.session["last_completed_step"] = 4.2
+        valid_ans = [all(lst) for key, lst in response.items()]
+        if request.session.get("last_completed_step", 0) < 4.2:
+            if all(valid_ans):
+                request.session["score"] += sum(len(lst) for lst in response.values())
+                request.session["last_completed_step"] = 4.2
+            else:
+                request.session["mistakes"] += 1
 
         return JsonResponse(response)
 
@@ -615,9 +625,13 @@ def experiment_planning_5(request):
                 )
             ],
         }
-        valid_ans = all([all(lst) for key, lst in response.items()])
-        if valid_ans and request.session.get("last_completed_step", 0) < 5:
-            request.session["last_completed_step"] = 5
+        valid_ans = [all(lst) for key, lst in response.items()]
+        if request.session.get("last_completed_step", 0) < 5:
+            if all(valid_ans):
+                request.session["score"] += sum(len(lst) for lst in response.values())
+                request.session["last_completed_step"] = 5
+            else:
+                request.session["mistakes"] += 1
 
         return JsonResponse(response)
 
@@ -657,9 +671,13 @@ def experiment_planning_6(request):
                 for val, ref in zip(request.POST.getlist(prefix + "u_table_value"), [true_u_table_value])
             ]
         }
-        valid_ans = all([all(lst) for key, lst in response.items()])
-        if valid_ans and request.session.get("last_completed_step", 0) < 6:
-            request.session["last_completed_step"] = 6
+        valid_ans = [all(lst) for key, lst in response.items()]
+        if request.session.get("last_completed_step", 0) < 6:
+            if all(valid_ans):
+                    request.session["score"] += sum(len(lst) for lst in response.values())
+                    request.session["last_completed_step"] = 6
+            else:
+                request.session["mistakes"] += 1
 
         return JsonResponse(response)
 
@@ -690,9 +708,13 @@ def experiment_planning_7(request):
         response = {
             prefix + "are_standout_values": request.POST.get(prefix + "are_standout_values") == are_standout_values,
         }
-        valid_ans = all([lst for lst in response.values()])
-        if valid_ans and request.session.get("last_completed_step", 0) < 7:
-            request.session["last_completed_step"] = 7
+        valid_ans = [lst for lst in response.values()]
+        if request.session.get("last_completed_step", 0) < 7:
+            if all(valid_ans):
+                request.session["score"] += len(valid_ans)
+                request.session["last_completed_step"] = 7
+            else:
+                request.session["mistakes"] += 1
 
         return JsonResponse(response)
 
@@ -726,9 +748,13 @@ def experiment_planning_8(request):
                 for val, ref in zip(request.POST.getlist(prefix + "fisher"), [true_fisher_table_value])
             ]
         }
-        valid_ans = all([all(lst) for key, lst in response.items()])
-        if valid_ans and request.session.get("last_completed_step", 0) < 8:
-            request.session["last_completed_step"] = 8
+        valid_ans = [all(lst) for key, lst in response.items()]
+        if request.session.get("last_completed_step", 0) < 8:
+            if all(valid_ans):
+                request.session["score"] += sum(len(lst) for lst in response.values())
+                request.session["last_completed_step"] = 8
+            else:
+                request.session["mistakes"] += 1
 
         return JsonResponse(response)
 
@@ -821,9 +847,13 @@ def experiment_planning_9(request):
                     ],
                 }
             )
-        valid_ans = all([val for key, val in response.items()])
-        if valid_ans and request.session.get("last_completed_step", 0) < 9:
-            request.session["last_completed_step"] = 9
+        valid_ans = [val for key, val in response.items()]
+        if request.session.get("last_completed_step", 0) < 9:
+            if all(valid_ans):
+                request.session["score"] += len(valid_ans)
+                request.session["last_completed_step"] = 9
+            else:
+                request.session["mistakes"] += 1
 
         return JsonResponse(response)
 
@@ -869,9 +899,13 @@ def experiment_planning_10(request):
                 )
             ],
         }
-        valid_ans = all([all(lst) for key, lst in response.items()])
-        if valid_ans and request.session.get("last_completed_step", 0) < 10:
-            request.session["last_completed_step"] = 10
+        valid_ans = [all(lst) for key, lst in response.items()]
+        if request.session.get("last_completed_step", 0) < 10:
+            if all(valid_ans):
+                request.session["score"] += sum(len(lst) for lst in response.values())
+                request.session["last_completed_step"] = 10
+            else:
+                request.session["mistakes"] += 1
 
         return JsonResponse(response)
 
@@ -931,9 +965,13 @@ def experiment_planning_11(request):
                 )
             ],
         }
-        valid_ans = all([all(lst) for key, lst in response.items()])
-        if valid_ans and request.session.get("last_completed_step", 0) < 11:
-            request.session["last_completed_step"] = 11
+        valid_ans = [all(lst) for key, lst in response.items()]
+        if request.session.get("last_completed_step", 0) < 11:
+            if all(valid_ans):
+                request.session["score"] += sum(len(lst) for lst in response.values())
+                request.session["last_completed_step"] = 11
+            else:
+                request.session["mistakes"] += 1
 
         return JsonResponse(response)
 
@@ -976,9 +1014,13 @@ def experiment_planning_12(request):
                 else False
             ),
         }
-        valid_ans = all([val for key, val in response.items()])
-        if valid_ans and request.session.get("last_completed_step", 0) < 12:
-            request.session["last_completed_step"] = 12
+        valid_ans = [val for key, val in response.items()]
+        if request.session.get("last_completed_step", 0) < 12:
+            if all(valid_ans):
+                request.session["score"] += len(valid_ans)
+                request.session["last_completed_step"] = 12
+            else:
+                request.session["mistakes"] += 1
 
         return JsonResponse(response)
 
@@ -1036,9 +1078,13 @@ def experiment_planning_13(request):
                 true_significance_count[s] += 1
 
         response = {prefix + "significance": [el in true_significance for el in significance_mapping]}
-        valid_ans = all([all(lst) for key, lst in response.items()])
-        if valid_ans and request.session.get("last_completed_step", 0) < 13:
-            request.session["last_completed_step"] = 13
+        valid_ans = [all(lst) for key, lst in response.items()]
+        if request.session.get("last_completed_step", 0) < 13:
+            if all(valid_ans):
+                request.session["score"] += sum(len(lst) for lst in response.values())
+                request.session["last_completed_step"] = 13
+            else:
+                request.session["mistakes"] += 1
 
         return JsonResponse(response)
 
@@ -1082,9 +1128,13 @@ def experiment_planning_14(request):
         response = {
             prefix + "specified_model": true_specified_model == given_components,
         }
-        valid_ans = all([val for key, val in response.items()])
-        if valid_ans and request.session.get("last_completed_step", 0) < 14:
-            request.session["last_completed_step"] = 14
+        valid_ans = [val for key, val in response.items()]
+        if request.session.get("last_completed_step", 0) < 14:
+            if all(valid_ans):
+                request.session["score"] += len(valid_ans)
+                request.session["last_completed_step"] = 14
+            else:
+                request.session["mistakes"] += 1
 
         return JsonResponse(response)
 
@@ -1141,9 +1191,13 @@ def experiment_planning_15(request):
             prefix + "specified_model_with_initial_factors": given_specified_model_with_initial_factors
             == true_specified_model_with_initial_factors,
         }
-        valid_ans = all([val for key, val in response.items()])
-        if valid_ans and request.session.get("last_completed_step", 0) < 15:
-            request.session["last_completed_step"] = 15
+        valid_ans = [val for key, val in response.items()]
+        if request.session.get("last_completed_step", 0) < 15:
+            if all(valid_ans):
+                request.session["score"] += len(valid_ans)
+                request.session["last_completed_step"] = 15
+            else:
+                request.session["mistakes"] += 1
 
         return JsonResponse(response)
 
@@ -1194,9 +1248,13 @@ def experiment_planning_16(request):
                 )
             ],
         }
-        valid_ans = all([all(lst) for key, lst in response.items()])
-        if valid_ans and request.session.get("last_completed_step", 0) < 16:
-            request.session["last_completed_step"] = 16
+        valid_ans = [all(lst) for key, lst in response.items()]
+        if request.session.get("last_completed_step", 0) < 16:
+            if all(valid_ans):
+                request.session["score"] += sum(len(lst) for lst in response.values())
+                request.session["last_completed_step"] = 16
+        else:
+            request.session["mistakes"] += 1
 
         return JsonResponse(response)
 
@@ -1235,9 +1293,13 @@ def experiment_planning_17(request):
             prefix + "f_table": (true_f_table == float(given_f_table) if given_f_table else False),
             prefix + "is_adequate": request.POST.get(prefix + "is_adequate") == is_adequate_answer,
         }
-        valid_ans = all([val for key, val in response.items()])
-        if valid_ans and request.session.get("last_completed_step", 0) < 17:
-            request.session["last_completed_step"] = 17
+        valid_ans = [val for key, val in response.items()]
+        if request.session.get("last_completed_step", 0) < 17:
+            if all(valid_ans):
+                request.session["score"] += len(valid_ans)
+                request.session["last_completed_step"] = 17
+            else:
+                request.session["mistakes"] += 1
 
         return JsonResponse(response)
 
@@ -1263,10 +1325,12 @@ def experiment_planning_completed(request):
     request.session.pop("last_completed_step", None)
     request.session.pop("selected_optional_model_component", None)
     request.session.pop("test_started", None)
+    request.session.pop("mistakes", None)
 
     context = {
         "user": request.user,
         "last_completed_step": 0,
+        "score": request.session["score"],
     }
     return render(request, "experiment_planning/completed.html", context)
 
