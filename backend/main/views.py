@@ -43,6 +43,7 @@ from main.services import (
     clean_none_vals,
 )
 
+logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
 
 

@@ -1,3 +1,5 @@
+import logging
+
 from django.core.exceptions import PermissionDenied
 from django.db.models import Max
 from functools import wraps
@@ -11,6 +13,8 @@ from main.services import (
     filter_experiments,
     clean_none_vals,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def track_user_progress(stage):
@@ -117,9 +121,9 @@ def get_experiment_data(do_calculations=False, prefix=""):
                     optional_component=request.session.get("selected_optional_model_component", "x1x2"),
                     factors_num=request.factors_num,
                 )
-                print("true exp results:", true_exp_results)  # TODO: delete all prints
-                print("true_exp_results_lists:", true_exp_results_lists)
-                print("planning matrix dct:", planning_matrix_dct)
+                logger.debug(f"true exp results: {true_exp_results}")
+                logger.debug(f"true_exp_results_lists: {true_exp_results_lists}")
+                logger.debug(f"planning matrix dct: {planning_matrix_dct}")
                 request.calculations = make_calculations(
                     m=request.experiment_planning.m,
                     matrix=true_exp_results_lists,
@@ -142,8 +146,8 @@ def get_experiment_data(do_calculations=False, prefix=""):
                     ),
                 )
                 request.cleaned_true_exp_results = clean_none_vals(filtered_true_exp_results)
-                print("calculations after filter:", request.calculations_after_filter)
-                print("cleaned true exp results:", request.cleaned_true_exp_results)
+                logger.debug(f"calculations after filter: {request.calculations_after_filter}")
+                logger.debug(f"cleaned true exp results: {request.cleaned_true_exp_results}")
 
             return view_func(request, *args, **kwargs)
 

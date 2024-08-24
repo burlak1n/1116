@@ -1,5 +1,9 @@
 import itertools
+import logging
 from typing import Any
+
+
+logger = logging.getLogger(__name__)
 
 
 def get_base_context(request, stage: int | float) -> dict[str, Any]:
@@ -284,19 +288,19 @@ def make_calculations(
     x_r_vals = []
     for col, values in planning_matrix_dct.items():
         x_r_vals.append(values)
-    print("x r vals:", x_r_vals)
+    logger.debug(f"x r vals: {x_r_vals}")
 
     a_r_vals = []
     for r in range(len(x_r_vals)):
         a_r_vals.append(sum(x_r * avg for x_r, avg in zip(x_r_vals[r], avg_vals)) / N)
-    print("a r vals:", a_r_vals)
+    logger.debug(f"a r vals: {a_r_vals}")
     tp_vals = [abs(a_r) / s2_a**0.5 for a_r in a_r_vals]
 
     y_triangle_vals = []
     rows_len = len(x_r_vals[0])
 
-    print("len matrix0:", len(matrix[0]))
-    print("matrix:", matrix)
+    logger.debug(f"len matrix0: {len(matrix[0])}")
+    logger.debug(f"matrix: {matrix}")
     for i in range(rows_len):
         y_triangle = []
         for j in range(len(x_r_vals)):  # x1, ..., x4
@@ -307,9 +311,9 @@ def make_calculations(
     if len(matrix[0]) == 5:  # TODO: it's variant 2
         significant_coefs = 6
     s2_ad = sum((y_triangle - avg) ** 2 for y_triangle, avg in zip(y_triangle_vals, avg_vals)) / (N - significant_coefs)
-    print("N - significant coefs:", N - significant_coefs)  # TODO: delete all prints
-    print("s2ad:", s2_ad)
-    print("s2_y:", s2_y)
+    logger.debug(f"N - significant coefs: {N - significant_coefs}")
+    logger.debug(f"s2ad: {s2_ad}")
+    logger.debug(f"s2_y: {s2_y}")
     f_criterion = s2_ad / s2_y
 
     response = {
