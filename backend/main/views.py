@@ -687,7 +687,7 @@ def experiment_planning_5(request):
                 request.session["score"] += sum(len(lst) for lst in response.values())
                 request.session["last_completed_step"] = 5
             else:
-                request.session["mistakes"] += 1
+                request.session["mistakes"] += 0.5
 
         return JsonResponse(response)
 
@@ -729,6 +729,7 @@ def experiment_planning_6(request):
         }
         valid_ans = [all(lst) for key, lst in response.items()]
         if request.session.get("last_completed_step", 0) < 6:
+            request.session["mistakes"] = int(request.session["mistakes"])
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
                 request.session["last_completed_step"] = 6
@@ -1336,7 +1337,8 @@ def experiment_planning_17(request):
     if request.method == "POST":
         given_f_calc = request.POST.get(prefix + "f_calc")
         given_f_table = request.POST.get(prefix + "f_table")
-        true_f_table = get_fisher(3, 24, request.experiment_planning.alpha)  # TODO: it's variant 1
+        fisher_dof = int(request.experiment_planning.m) - 1
+        true_f_table = get_fisher(fisher_dof, fisher_dof, request.experiment_planning.alpha)
         is_adequate_answer = "yes" if request.calculations_after_filter["f_calc"] <= true_f_table else "no"
 
         response = {
@@ -1364,7 +1366,6 @@ def experiment_planning_17(request):
         {
             "m": request.experiment_planning.m,
             "alpha": request.experiment_planning.alpha,
-            "N": len(list(request.cleaned_true_exp_results.values())[0]),
             "s2_y": request.calculations_after_filter["s2_y"],
             "s2_ad": request.calculations_after_filter["s2_ad"],
             "fisher_matrix_0": get_fisher_matrix(alpha=0.05),

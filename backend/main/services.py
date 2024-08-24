@@ -164,9 +164,9 @@ def make_initial_results_matrix(variant_num: int) -> dict[str, list]:  # TODO: g
             "x1": [0, 1, 1, 0, 1, 0, 0, 1],
             "x2": [5, 5, 7, 7, 7, 7, 5, 5],
             "x3": [12, 12, 12, 12, 8, 8, 8, 8],
-            "y1": [90.4, 92.6, 81.2, 70, 20.2, 94.9, 12.9, 62.5],
+            "y1": [90.4, 92.6, 81.2, 70, 20.2, 94.9, 7.9, 62.5],
             "y2": [91.4, 91.6, 80.2, 71, 19.2, 95.9, 13.9, 61.5],
-            "y3": [89.4, 90.6, 82.2, 72, 20.2, 94.9, 14.9, 62.5],
+            "y3": [89.4, 90.6, 82.2, 72, 20.2, 94.9, 16.9, 62.5],
             "y4": [91.4, 90.6, 79.2, 70, 22.2, 92.9, 12.9, 62.5],
         }
     elif variant_num == 2:
@@ -188,8 +188,8 @@ def make_initial_results_matrix(variant_num: int) -> dict[str, list]:  # TODO: g
             "x3": [10, 10, 10, 10, 8, 8, 8, 8],
             "y1": [20.4, 26.3, 29.3, 10, 20.2, 30.9, 12.9, 8.5],
             "y2": [25.3, 18.6, 24.2, 8, 19.2, 28.1, 13.9, 15.5],
-            "y3": [11.4, 15.4, 13.2, 4, 20.2, 5.9, 14.9, 14.5],
-            "y4": [19.4, 12.6, 25.2, 18, 22.2, 16.9, 12.9, 31.5],
+            "y3": [11.4, 15.4, 13.2, 2, 20.2, 5.9, 18.9, 14.5],
+            "y4": [19.4, 12.6, 25.2, 24, 22.2, 16.9, 12.9, 31.5],
         }
     return matrix
 
@@ -222,10 +222,10 @@ def make_experiments_results_matrix(
         }
     elif variant_num == 3:
         result_matrix = {
-            prefix + "y1": [12.9, 20.4, 30.9, 10, 8.5, 26.3, 20.2, 29.3],
+            prefix + "y1": [7.9, 20.4, 30.9, 10, 8.5, 26.3, 20.2, 29.3],
             prefix + "y2": [13.9, 25.3, 28.1, 8, 15.5, 18.6, 19.2, 24.2],
-            prefix + "y3": [14.9, 11.4, 5.9, 4, 14.5, 15.4, 20.2, 13.2],
-            prefix + "y4": [12.9, 19.4, 16.9, 18, 31.5, 12.6, 22.2, 25.2],
+            prefix + "y3": [18.9, 11.4, 5.9, 2, 14.5, 15.4, 20.2, 13.2],
+            prefix + "y4": [12.9, 19.4, 14.9, 24, 31.5, 12.6, 22.2, 25.2],
         }
     return result_matrix
 
@@ -281,7 +281,7 @@ def make_calculations(
             y_vals.append(vals)
     N = len(y_vals)
     fisher = max(s2_vals) / min(s2_vals)
-
+    logger.debug(f"s2 vals: {s2_vals}")
     s2_y = sum(s2_vals) / N
     s2_a = s2_y / (m * N)
 
@@ -356,7 +356,7 @@ def filter_experiments(experiments: dict[str, list], variant: int) -> dict[str, 
     if variant == 2:
         indices_to_remove = {0, 1, 5, 7, 9, 10, 11, 12, 15}
     if variant == 3:
-        indices_to_remove = {0, 2, 4, 6, 7}
+        indices_to_remove = {2, 6}
     for key, values in new_experiments.items():
         new_experiments[key] = [item if i not in indices_to_remove else None for i, item in enumerate(values)]
     return new_experiments
@@ -393,13 +393,11 @@ def get_fisher(row: int, col: int, alpha: float) -> float | None:
     if alpha == 0.05:
         table = {
             (3, 3): 9.28,
-            (3, 24): 8.64,
         }
     elif alpha == 0.1:
         table = {
             (3, 3): 5.39,
             (4, 4): 4.11,
-            (3, 24): 8.64,  # TODO: delete this
         }
     return table.get((row, col))
 
@@ -410,6 +408,7 @@ def get_student(m: float, N: int, alpha: float) -> float | None:
         (24, 0.05): 2.0639,
         (28, 0.1): 1.7011,
         (9, 0.1): 1.8331,
+        (18, 0.1): 1.7341,
     }
     return table.get((f_sy2, alpha))
 
