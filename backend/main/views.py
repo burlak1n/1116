@@ -73,43 +73,7 @@ def user_profile(request):
         step = str(request.session["last_completed_step"]).replace(".", "_")
         continue_exp_planning_url = reverse("experiment_planning_" + step)
 
-    step_0_completion_time = UserActions.objects.filter(
-        attempt_num=OuterRef("attempt_num"), user_id=OuterRef("user_id"), completed_step_num=0
-    ).values("completed_step_at")[:1]
-
-    user_results = (
-        UserActions.objects.filter(completed_step_num=17)
-        .select_related("user")
-        .annotate(
-            variant_description=Case(
-                When(variant_num=2, then=Value("усложненный")),
-                default=Value("классический"),
-                output_field=CharField(),
-            ),
-            regression_description=Case(
-                When(regression_analysis_type="EXPERIMENT_PLANNING", then=Value("планирование эксперимента")),
-                When(regression_analysis_type="TRADITIONAL", then=Value("традиционный")),
-                output_field=CharField(),
-            ),
-            completed_step_at_utc3=ExpressionWrapper(
-                F("completed_step_at") + timedelta(hours=3), output_field=DateTimeField()
-            ),
-            duration=ExpressionWrapper(
-                F("completed_step_at") - Subquery(step_0_completion_time), output_field=DateTimeField()
-            ),
-        )
-        .order_by("-completed_step_at_utc3")
-    )
-
-    for result in user_results:
-        result.formatted_date = result.completed_step_at_utc3.strftime("%b. %d, %Y, %H:%M")
-        if result.duration:
-            duration_in_seconds = result.duration.total_seconds()
-            duration_in_minutes = int(duration_in_seconds // 60)
-            remaining_seconds = int(round(duration_in_seconds % 60))
-            result.duration_formatted = f"{duration_in_minutes} minutes" if duration_in_minutes else ""
-            if remaining_seconds > 0:
-                result.duration_formatted += f" {remaining_seconds} seconds"
+    user_results = get_user_results()
 
     if request.method == "POST":
         new_username = request.POST.get("new_username")
@@ -157,6 +121,96 @@ def user_profile(request):
             "user_results": user_results,
         },
     )
+
+
+def get_user_results(sort_column="completed_step_at_utc3", order="asc"):
+    step_0_completion_time = UserActions.objects.filter(
+        attempt_num=OuterRef("attempt_num"),
+        user_id=OuterRef("user_id"),
+        completed_step_num=0,
+    ).values("completed_step_at")[:1]
+
+    user_results = (
+        UserActions.objects.filter(completed_step_num=17)
+        .select_related("user")
+        .annotate(
+            variant_description=Case(
+                When(variant_num=2, then=Value("усложненный")),
+                default=Value("классический"),
+                output_field=CharField(),
+            ),
+            regression_description=Case(
+                When(
+                    regression_analysis_type="EXPERIMENT_PLANNING",
+                    then=Value("планирование эксперимента"),
+                ),
+                When(regression_analysis_type="TRADITIONAL", then=Value("традиционный")),
+                output_field=CharField(),
+            ),
+            completed_step_at_utc3=ExpressionWrapper(
+                F("completed_step_at") + timedelta(hours=3),
+                output_field=DateTimeField(),
+            ),
+            duration=ExpressionWrapper(
+                F("completed_step_at") - Subquery(step_0_completion_time),
+                output_field=DateTimeField(),
+            ),
+        )
+        .order_by(f"-{sort_column}" if order == "desc" else sort_column)
+    )
+
+    for result in user_results:
+        result.formatted_date = result.completed_step_at_utc3.strftime("%b. %d, %Y, %H:%M")
+        if result.duration:
+            duration_in_seconds = result.duration.total_seconds()
+            duration_in_minutes = int(duration_in_seconds // 60)
+            remaining_seconds = int(round(duration_in_seconds % 60))
+            result.duration_formatted = f"{duration_in_minutes} minutes" if duration_in_minutes else ""
+            if remaining_seconds > 0:
+                result.duration_formatted += f" {remaining_seconds} seconds"
+
+    return [
+        {
+            "user": {
+                "first_name": result.user.first_name,
+                "study_group": result.user.study_group,
+            },
+            "regression_description": result.regression_description,
+            "variant_description": result.variant_description,
+            "attempt_num": result.attempt_num,
+            "completed_step_at_utc3": result.completed_step_at_utc3.strftime("%b. %d, %Y, %H:%M"),
+            "formatted_date": result.formatted_date,
+            "duration_formatted": result.duration_formatted,
+            "mistakes": result.mistakes,
+            "score": result.score,
+        }
+        for result in user_results
+    ]
+
+
+def user_results_ajax(request):
+    sort_column = request.GET.get("sort", "completed_step_at_utc3")
+    order = request.GET.get("order", "asc")
+
+    if sort_column not in [
+        "user__first_name",
+        "user__study_group",
+        "regression_description",
+        "variant_description",
+        "attempt_num",
+        "duration",
+        "completed_step_at_utc3",
+        "mistakes",
+        "score",
+    ]:
+        sort_column = "completed_step_at_utc3"
+
+    if order not in ["asc", "desc"]:
+        order = "asc"
+
+    user_results = get_user_results(sort_column, order)
+
+    return JsonResponse({"results": user_results})
 
 
 @login_required
@@ -207,7 +261,8 @@ def user_profile_stats(request):
         previous_time = step.completed_step_at
 
     common_stats = [
-        round(sum(times) / len(times), 2) if len(times) > 0 else 0 for step_num, times in sorted(all_users_stats.items())
+        round(sum(times) / len(times), 2) if len(times) > 0 else 0
+        for step_num, times in sorted(all_users_stats.items())
     ]
     logger.debug(f"Common stats: {common_stats}")
 
@@ -674,8 +729,8 @@ def experiment_planning_6(request):
         valid_ans = [all(lst) for key, lst in response.items()]
         if request.session.get("last_completed_step", 0) < 6:
             if all(valid_ans):
-                    request.session["score"] += sum(len(lst) for lst in response.values())
-                    request.session["last_completed_step"] = 6
+                request.session["score"] += sum(len(lst) for lst in response.values())
+                request.session["last_completed_step"] = 6
             else:
                 request.session["mistakes"] += 1
 

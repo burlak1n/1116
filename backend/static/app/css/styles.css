@@ -1824,3 +1824,58 @@ span.text-center {
 .chart-selector option {
   padding: 10px; /* Увеличиваем отступ текста внутри опций */
 }
+
+/* Контейнер для таблицы с прокруткой */
+.table-container {
+    max-height: 650px; /* Устанавливаем максимальную высоту контейнера */
+    overflow-y: auto; /* Добавляем вертикальную прокрутку */
+}
+
+/* Заголовок таблицы фиксируется в верхней части при прокрутке */
+.table-header {
+    position: sticky; /* Фиксируем заголовок */
+    top: 0; /* Ставим заголовок на верх контейнера */
+    z-index: 2; /* Убедитесь, что заголовок отображается поверх остальных элементов */
+}
+
+.sortable-header:hover {
+    background-color: rgb(200, 200, 200);
+}
+
+/* Четные строки таблицы */
+.table-container tr:nth-child(even) {
+    background-color: rgb(220, 230, 240); /* Цвет для четных строк */
+}
+
+/* Нечетные строки таблицы */
+.table-container tr:nth-child(odd) {
+    background-color: rgb(243, 244, 246);
+}
+
+/* Заголовок столбца, который можно сортировать */
+.sortable-header {
+    transition: background-color 0.3s ease; /* Плавный переход цвета фона */
+    cursor: pointer; /* Указатель курсора при наведении */
+    position: relative; /* Относительное позиционирование для стрелок */
+    padding-right: 18px; /* Увеличиваем отступ, чтобы разместить стрелки */
+}
+
+/* Скрываем стрелки по умолчанию */
+.sort-arrow {
+    display: none;
+    position: absolute;
+    right: 5px; /* Смещение стрелок вправо */
+    top: 50%; /* Центрируем стрелки по вертикали */
+    transform: translateY(-50%); /* Корректируем позицию стрелок по вертикали */
+    font-size: 10px; /* Уменьшение размера стрелок */
+}
+
+/* Показываем стрелку вверх, если сортировка по возрастанию */
+.sortable-header.asc .sort-arrow.up {
+    display: inline;
+}
+
+/* Показываем стрелку вниз, если сортировка по убыванию */
+.sortable-header.desc .sort-arrow.down {
+    display: inline;
+}

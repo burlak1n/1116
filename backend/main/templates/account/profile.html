@@ -54,40 +54,66 @@
       <hr class="my-3"/>
 
       {% if user.is_staff %}
-       <span class="text-2xl font-semibold">Результаты участников</span>
-        <style>
-            .table-container {
-                max-height: 650px; /* Устанавливаем максимальную высоту контейнера */
-                overflow-y: auto; /* Добавляем вертикальную прокрутку */
-            }
-            .table-header {
-                position: sticky; /* Фиксируем заголовок */
-                top: 0; /* Ставим заголовок на верх контейнера */
-            }
-            .table-container tr:nth-child(even) {
-                background-color: rgb(220, 230, 240); /* Цвет для четных строк */
-            }
-            .table-container tr:nth-child(odd) {
-                background-color: rgb(243, 244, 246); /* Цвет для нечетных строк (если нужен) */
-            }
-        </style>
+        <span class="text-2xl font-semibold">Результаты участников</span>
         <div class="justify-center items-center mt-4 table-container">
             {% if user_results %}
             <table class="justify-center" style="border-spacing: 5px;">
                 <tbody>
                     <tr class="table-header">
-                        <th class="cellHeader w-80">Студент</th>
-                        <th class="cellHeader w-40">Группа</th>
-                        <th class="cellHeader w-40">Тип регрессионного анализа</th>
-                        <th class="cellHeader">Тип варианта</th>
-                        <th class="cellHeader">Номер попытки</th>
-                        <th class="cellHeader w-70">Время прохождения</th>
-                        <th class="cellHeader w-60">Время завершения</th>
-                        <th class="cellHeader w-60">Ошибки</th>
-                        <th class="cellHeader w-30">Балл</th>
+                        <th class="cellHeader">
+                            №
+                        </th>
+                        <th class="cellHeader sortable-header w-80" data-sort="user__first_name">
+                            Студент
+                            <span class="sort-arrow up">&#9650;</span>
+                            <span class="sort-arrow down">&#9660;</span>
+                        </th>
+                        <th class="cellHeader sortable-header w-40" data-sort="user__study_group">
+                            Группа
+                            <span class="sort-arrow up">&#9650;</span>
+                            <span class="sort-arrow down">&#9660;</span>
+                        </th>
+                        <th class="cellHeader sortable-header w-40" data-sort="regression_description">
+                            Тип регрессионного анализа
+                            <span class="sort-arrow up">&#9650;</span>
+                            <span class="sort-arrow down">&#9660;</span>
+                        </th>
+                        <th class="cellHeader sortable-header" data-sort="variant_description">
+                            Тип варианта
+                            <span class="sort-arrow up">&#9650;</span>
+                            <span class="sort-arrow down">&#9660;</span>
+                        </th>
+                        <th class="cellHeader sortable-header" data-sort="attempt_num">
+                            Номер попытки
+                            <span class="sort-arrow up">&#9650;</span>
+                            <span class="sort-arrow down">&#9660;</span>
+                        </th>
+                        <th class="cellHeader sortable-header w-70" data-sort="duration">
+                            Время прохождения
+                            <span class="sort-arrow up">&#9650;</span>
+                            <span class="sort-arrow down">&#9660;</span>
+                        </th>
+                        <th class="cellHeader sortable-header w-60" data-sort="completed_step_at_utc3">
+                            Время завершения
+                            <span class="sort-arrow up">&#9650;</span>
+                            <span class="sort-arrow down">&#9660;</span>
+                        </th>
+                        <th class="cellHeader sortable-header w-60" data-sort="mistakes">
+                            Ошибки
+                            <span class="sort-arrow up">&#9650;</span>
+                            <span class="sort-arrow down">&#9660;</span>
+                        </th>
+                        <th class="cellHeader sortable-header w-30" data-sort="score">
+                            Балл
+                            <span class="sort-arrow up">&#9650;</span>
+                            <span class="sort-arrow down">&#9660;</span>
+                        </th>
                     </tr>
+                </tbody>
+                <tbody id="results-body">
                     {% for result in user_results %}
                     <tr>
+                        <td class="cellInactive2 px-5 py-4">{{ forloop.counter }}</td>
                         <td class="cellInactive2 px-5 py-4">{{ result.user.first_name }}</td>
                         <td class="cellInactive2 px-5 py-4">{{ result.user.study_group }}</td>
                         <td class="cellInactive2 px-5 py-4">{{ result.regression_description }}</td>
@@ -103,8 +129,8 @@
             </table>
             {% endif %}
         </div>
-      <hr class="my-3"/>
-      {% endif %}
+        <hr class="my-3"/>
+    {% endif %}
 
       <section class="grid mb-20">
         <span class="text-2xl font-semibold">Изменить учетные данные</span>
@@ -134,6 +160,7 @@
         </form>
 
         <script src="{% static 'app/js/update_profile.js' %}"></script>
+        <script src="{% static 'app/js/sort_user_results_table.js' %}"></script>
       </section>
 
     </main>
