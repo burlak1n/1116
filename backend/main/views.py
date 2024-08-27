@@ -1,4 +1,3 @@
-from datetime import timedelta
 import json
 from urllib.parse import urlunparse
 import logging
@@ -9,7 +8,7 @@ from allauth.account.views import logout
 from django.contrib.auth import update_session_auth_hash
 from django.core.exceptions import PermissionDenied
 from django.core.mail import send_mail
-from django.db.models import Max, Subquery, OuterRef, Case, When, Value, CharField, ExpressionWrapper, DateTimeField, F
+from django.db.models import Max, Subquery, OuterRef
 from django.http import JsonResponse
 from django.shortcuts import render, redirect
 from django.views.decorators.http import require_http_methods
@@ -40,7 +39,7 @@ from main.services import (
     get_base_context,
     is_almost_equal,
     filter_experiments,
-    clean_none_vals,
+    clean_none_vals, get_user_results,
 )
 
 logging.basicConfig(level=logging.DEBUG)
@@ -133,74 +132,9 @@ def user_profile(request):
             "variant_type": request.session.get("variant_type", None),
             "exam_started": Exams.objects.filter(is_active=True).exists(),
             "user_results": user_results,
+            "unique_exams": Exams.objects.all().values_list("comment", flat=True).distinct(),
         },
     )
-
-
-def get_user_results(sort_column="completed_step_at_utc3", order="asc"):
-    step_0_completion_time = UserActions.objects.filter(
-        attempt_num=OuterRef("attempt_num"),
-        user_id=OuterRef("user_id"),
-        completed_step_num=0,
-    ).values("completed_step_at")[:1]
-
-    user_results = (
-        UserActions.objects.filter(completed_step_num=17)
-        .select_related("user", "exam")
-        .annotate(
-            variant_description=Case(
-                When(variant_num=2, then=Value("высокая")),
-                default=Value("средняя"),
-                output_field=CharField(),
-            ),
-            regression_description=Case(
-                When(
-                    regression_analysis_type="EXPERIMENT_PLANNING",
-                    then=Value("планирование эксперимента"),
-                ),
-                When(regression_analysis_type="TRADITIONAL", then=Value("традиционный")),
-                output_field=CharField(),
-            ),
-            completed_step_at_utc3=ExpressionWrapper(
-                F("completed_step_at") + timedelta(hours=3),
-                output_field=DateTimeField(),
-            ),
-            duration=ExpressionWrapper(
-                F("completed_step_at") - Subquery(step_0_completion_time),
-                output_field=DateTimeField(),
-            ),
-        )
-        .order_by(f"-{sort_column}" if order == "desc" else sort_column)
-    )
-
-    for result in user_results:
-        result.formatted_date = result.completed_step_at_utc3.strftime("%b. %d, %Y, %H:%M")
-        if result.duration:
-            duration_in_seconds = result.duration.total_seconds()
-            duration_in_minutes = int(duration_in_seconds // 60)
-            remaining_seconds = int(round(duration_in_seconds % 60))
-            result.duration_formatted = f"{duration_in_minutes} minutes" if duration_in_minutes else ""
-            if remaining_seconds > 0:
-                result.duration_formatted += f" {remaining_seconds} seconds"
-
-    return [
-        {
-            "user": {
-                "first_name": result.user.first_name,
-                "study_group": result.user.study_group,
-            },
-            "regression_description": result.regression_description,
-            "variant_description": result.variant_description,
-            "attempt_num": result.attempt_num,
-            "completed_step_at_utc3": result.completed_step_at_utc3.strftime("%b. %d, %Y, %H:%M"),
-            "formatted_date": result.formatted_date,
-            "duration_formatted": result.duration_formatted,
-            "mistakes": result.mistakes,
-            "score": result.score,
-            "exam": result.exam.comment if result.exam else "",
-        }
-        for result in user_results
-    ]
 
 
 def user_results_ajax(request):

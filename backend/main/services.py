@@ -1,7 +1,11 @@
 import itertools
 import logging
+from datetime import timedelta
 from typing import Any
 
+from django.db.models import OuterRef, Case, When, Value, CharField, ExpressionWrapper, F, DateTimeField, Subquery
+
+from main.models import UserActions
 
 logger = logging.getLogger(__name__)
 
@@ -436,3 +440,69 @@ def is_almost_equal(given_value: str | None, true_value: float | None, precision
 
 def clean_none_vals(vals: dict[str, list]) -> dict[str, list]:
     return {k: [x for x in v if x is not None] for k, v in vals.items()}
+
+
+def get_user_results(sort_column: str = "completed_step_at_utc3", order: str = "asc") -> list[dict]:
+    step_0_completion_time = UserActions.objects.filter(
+        attempt_num=OuterRef("attempt_num"),
+        user_id=OuterRef("user_id"),
+        completed_step_num=0,
+    ).values("completed_step_at")[:1]
+
+    user_results = (
+        UserActions.objects.filter(completed_step_num=17)
+        .select_related("user", "exam")
+        .annotate(
+            variant_description=Case(
+                When(variant_num=2, then=Value("высокая")),
+                default=Value("средняя"),
+                output_field=CharField(),
+            ),
+            regression_description=Case(
+                When(
+                    regression_analysis_type="EXPERIMENT_PLANNING",
+                    then=Value("планирование эксперимента"),
+                ),
+                When(regression_analysis_type="TRADITIONAL", then=Value("традиционный")),
+                output_field=CharField(),
+            ),
+            completed_step_at_utc3=ExpressionWrapper(
+                F("completed_step_at") + timedelta(hours=3),
+                output_field=DateTimeField(),
+            ),
+            duration=ExpressionWrapper(
+                F("completed_step_at") - Subquery(step_0_completion_time),
+                output_field=DateTimeField(),
+            ),
+        )
+        .order_by(f"-{sort_column}" if order == "desc" else sort_column)
+    )
+
+    for result in user_results:
+        result.formatted_date = result.completed_step_at_utc3.strftime("%b. %d, %Y, %H:%M")
+        if result.duration:
+            duration_in_seconds = result.duration.total_seconds()
+            duration_in_minutes = int(duration_in_seconds // 60)
+            remaining_seconds = int(round(duration_in_seconds % 60))
+            result.duration_formatted = f"{duration_in_minutes} minutes" if duration_in_minutes else ""
+            if remaining_seconds > 0:
+                result.duration_formatted += f" {remaining_seconds} seconds"
+
+    return [
+        {
+            "user": {
+                "first_name": result.user.first_name,
+                "study_group": result.user.study_group,
+            },
+            "regression_description": result.regression_description,
+            "variant_description": result.variant_description,
+            "attempt_num": result.attempt_num,
+            "completed_step_at_utc3": result.completed_step_at_utc3.strftime("%b. %d, %Y, %H:%M"),
+            "formatted_date": result.formatted_date,
+            "duration_formatted": result.duration_formatted,
+            "mistakes": result.mistakes,
+            "score": result.score,
+            "exam": result.exam.comment if result.exam else "",
+        }
+        for result in user_results
+    ]

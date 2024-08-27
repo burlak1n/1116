@@ -1298,6 +1298,10 @@ video {
   padding-left: 0.5rem;
 }
 
+.pr-3 {
+  padding-right: 0.75rem;
+}
+
 .pt-2 {
   padding-top: 0.5rem;
 }
@@ -1850,10 +1854,6 @@ span.text-center {
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Оставляем исходную тень */
 }
 
-/* Стили для текста в селекторе */
-.chart-selector option {
-  padding: 10px; /* Увеличиваем отступ текста внутри опций */
-}
 
 /* Контейнер для таблицы с прокруткой */
 .table-container {

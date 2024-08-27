@@ -43,7 +43,7 @@ class Factors(models.Model):
 
 
 class Exams(models.Model):
-    comment = models.CharField(max_length=40)
+    comment = models.CharField(max_length=30)
     is_active = models.BooleanField()
 
     class Meta:

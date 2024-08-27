@@ -18,7 +18,7 @@
               {% if not exam_started %}
                 <div class="flex grid">
                     <input class="input2 w-[18rem] text-m mt-8" type="text" name="exam_comment"
-                       placeholder="Введите комментарий к занятию" required />
+                       placeholder="Введите комментарий к занятию" maxlength="30" required />
                     <button name="start_exam" value="start_exam" class="bg-redButton rounded-lg text-m mt-3 text-white px-10 py-3 font-semibold" style="max-width: 300px;">
                             Начать контрольный режим
                     </button>
@@ -89,8 +89,18 @@
 
       {% if user.is_staff %}
         <span class="text-2xl font-semibold">Результаты участников</span>
-        <div class="justify-center items-center mt-4 table-container">
+        <div class="justify-center items-center mt-2 table-container">
             {% if user_results %}
+            <div class="mb-4">
+                <label for="exam-filter" class="block font-medium text-lg pr-3">Фильтр по занятию:</label>
+                <select id="exam-filter" class="border rounded chart-selector">
+                    <option value="all">Все занятия</option>
+                    {% for exam in unique_exams %}
+                        <option value="{{ exam }}">{{ exam }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
             <table class="justify-center" style="border-spacing: 5px;">
                 <tbody>
                     <tr class="table-header">
@@ -151,7 +161,7 @@
                 </tbody>
                 <tbody id="results-body">
                     {% for result in user_results %}
-                    <tr>
+                    <tr data-exam="{{ result.exam }}">
                         <td class="cellInactive2 px-5 py-4">{{ forloop.counter }}</td>
                         <td class="cellInactive2 px-5 py-4">{{ result.user.first_name }}</td>
                         <td class="cellInactive2 px-5 py-4">{{ result.user.study_group }}</td>
@@ -201,6 +211,7 @@
 
         <script src="{% static 'app/js/update_profile.js' %}"></script>
         <script src="{% static 'app/js/sort_user_results_table.js' %}"></script>
+        <script src="{% static 'app/js/filter_user_results_table.js' %}"></script>
       </section>
 
     </main>
