@@ -84,6 +84,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 <td class="cellInactive2 px-5 py-4">${result.formatted_date}</td>
                 <td class="cellInactive2 px-5 py-4">${result.mistakes}</td>
                 <td class="cellInactive2 px-5 py-4">${result.score}</td>
+                <td class="cellInactive2 px-5 py-4">${result.exam}</td>
             `;
             resultsBody.appendChild(row);
         });

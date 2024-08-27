@@ -55,44 +55,46 @@ test_users = [
 ]
 
 test_data = [
-    (7, "TRADITIONAL", datetime.now() - timedelta(days=50, minutes=50), 0, 0, 1),
+    (7, "TRADITIONAL", 1, datetime.now() - timedelta(days=50, minutes=50), 0, 0, 1),
     # can't be 0th attempt, but for testing
-    (4, "TRADITIONAL", datetime.now() - timedelta(days=50, minutes=61, seconds=5), 0, 0, 1),
-    (6, "TRADITIONAL", datetime.now() - timedelta(days=50, minutes=89, seconds=33), 0, 0, 1),
-    (3, "TRADITIONAL", datetime.now() - timedelta(days=50, minutes=91), 0, 0, 1),
-    (8, "EXPERIMENT_PLANNING", datetime.now() - timedelta(days=50, seconds=30), 0, 0, 2),
-    (7, "TRADITIONAL", datetime.now() - timedelta(days=50), 0, 17, 1),
-    (4, "TRADITIONAL", datetime.now() - timedelta(days=50, minutes=1), 0, 17, 1),
-    (6, "TRADITIONAL", datetime.now() - timedelta(days=50), 0, 17, 1),
-    (3, "TRADITIONAL", datetime.now() - timedelta(days=50), 0, 17, 1),
-    (8, "EXPERIMENT_PLANNING", datetime.now() - timedelta(days=50), 0, 17, 2),
-    (1, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=30), 1, 5, 2),
-    (1, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=30), 2, 4, 3),
-    (1, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=20), 1, 10, 2),
+    (4, "TRADITIONAL", 1, datetime.now() - timedelta(days=50, minutes=61, seconds=5), 0, 0, 1),
+    (6, "TRADITIONAL", 1, datetime.now() - timedelta(days=50, minutes=89, seconds=33), 0, 0, 1),
+    (3, "TRADITIONAL", 1, datetime.now() - timedelta(days=50, minutes=91), 0, 0, 1),
+    (8, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, seconds=30), 0, 0, 2),
+    (7, "TRADITIONAL", 1, datetime.now() - timedelta(days=50), 0, 17, 1),
+    (4, "TRADITIONAL", 1, datetime.now() - timedelta(days=50, minutes=1), 0, 17, 1),
+    (6, "TRADITIONAL", 1, datetime.now() - timedelta(days=50), 0, 17, 1),
+    (3, "TRADITIONAL", 1, datetime.now() - timedelta(days=50), 0, 17, 1),
+    (8, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50), 0, 17, 2),
+    (1, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(minutes=30), 1, 5, 2),
+    (1, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(minutes=30), 2, 4, 3),
+    (1, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(minutes=20), 1, 10, 2),
     # должно вывести 4 (за последний час сделал несколько попыток)
-    (2, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=10), 1, 7, 1),
+    (2, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(minutes=10), 1, 7, 1),
     (
         2,
         "EXPERIMENT_PLANNING",
+        1,
         datetime.now() - timedelta(minutes=5),
         1,
         15,
         1,
     ),  # attempt, completed_step, variant
     # должно вывести 15 (одна попытка, несколько выполненных шагов)
-    (3, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=37), 3, 3, 1),
-    (3, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=35), 3, 8, 1),
-    (3, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=35), 3, 9, 1),
+    (3, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(minutes=37), 3, 3, 1),
+    (3, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(minutes=35), 3, 8, 1),
+    (3, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(minutes=35), 3, 9, 1),
     # должно вывести 9 (одна попытка, несколько выполненных шагов)
-    (4, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=35), 1, 10, 3),
+    (4, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(minutes=35), 1, 10, 3),
     # должно вывести 10 (одна попытка, один выполненный шаг)
-    (5, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=86), 3, 0, 1),
-    (5, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=85), 3, 1, 1),
+    (5, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(minutes=86), 3, 0, 1),
+    (5, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(minutes=85), 3, 1, 1),
     # должно вывести ничего (все попытки за пределами часа)
-    (6, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=80), 1, 9, 1),
+    (6, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(minutes=80), 1, 9, 1),
     (
         6,
         "EXPERIMENT_PLANNING",
+        1,
         datetime.now() - timedelta(minutes=37),
         2,
         3,
@@ -102,22 +104,24 @@ test_data = [
     (
         7,
         "EXPERIMENT_PLANNING",
+        1,
         datetime.now() - timedelta(minutes=30),
         1,
         5,
         2,
     ),  # attempt, completed_step, variant
-    (7, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=30), 2, 3, 1),
-    (7, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=20), 1, 10, 2),
+    (7, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(minutes=30), 2, 3, 1),
+    (7, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(minutes=20), 1, 10, 2),
     # должно вывести 3 (за последний час сделал несколько попыток)
-    (8, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=80), 1, 5, 2),
-    (8, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=30), 2, 7, 1),
-    (8, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=80), 1, 10, 2),
+    (8, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(minutes=80), 1, 5, 2),
+    (8, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(minutes=30), 2, 7, 1),
+    (8, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(minutes=80), 1, 10, 2),
     # должно вывести 7 (некоторые попытки за пределом часа)
-    (9, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=10), 2, 7, 1),
+    (9, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(minutes=10), 2, 7, 1),
     (
         9,
         "EXPERIMENT_PLANNING",
+        1,
         datetime.now() - timedelta(minutes=5),
         2,
         14,
@@ -175,10 +179,16 @@ with psycopg2.connect(**db_config) as conn:
                 (experiment_id, factor_name, factor_value, delta_name, delta_value),
             )
 
+        cursor.execute(
+            """
+            INSERT INTO exams (comment, is_active) VALUES (%s, %s)
+            """,
+            ("тестовое занятие", False),
+        )
         insert_query = sql.SQL(
             """
-                    INSERT INTO user_actions (user_id, regression_analysis_type, completed_step_at, attempt_num, completed_step_num, variant_num)
-                    VALUES (%s, %s, %s, %s, %s, %s)
+                    INSERT INTO user_actions (user_id, regression_analysis_type, exam_id, completed_step_at, attempt_num, completed_step_num, variant_num)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s)
                 """
         )
 

@@ -4,7 +4,7 @@ from django.core.exceptions import PermissionDenied
 from django.db.models import Max
 from functools import wraps
 
-from main.models import Factors, ExperimentPlannings, UserActions
+from main.models import Factors, ExperimentPlannings, UserActions, Exams
 from main.services import (
     make_experiments_results_matrix,
     dict_to_lists,
@@ -32,9 +32,15 @@ def track_user_progress(stage):
                 if not available_step >= stage:
                     raise PermissionDenied
 
+            exam = None
+            variant_type = request.session.get("variant_type", None)
+            if variant_type == "exam":
+                exam = Exams.objects.filter(is_active=True).first()
+
             last_attempt_num = UserActions.objects.filter(
                 user_id=request.user.id,
                 regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
+                exam=exam,
             ).aggregate(Max("attempt_num"))["attempt_num__max"]
             variant_number = request.session.get("variant_number")
 
@@ -52,11 +58,12 @@ def track_user_progress(stage):
                     regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
                     user_id=request.user.id,
                     variant_num=variant_number,
+                    exam=exam,
                 )
                 if stage == 18:
                     penalty = 0.02 * request.session["score"] * request.session["mistakes"]
                     request.session["score"] -= penalty
-                    # если контрольный режим, то бонус за скорость
+                    # TODO: если контрольный режим, то бонус за скорость
 
                     user_action.score = request.session["score"]
                     user_action.mistakes = request.session["mistakes"]

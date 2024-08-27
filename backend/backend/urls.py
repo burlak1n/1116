@@ -13,6 +13,11 @@ urlpatterns = [
     path("accounts/", include("allauth.urls")),
     path("accounts/logout/", logout_view, name="logout"),
     path("accounts/profile/", main_views.user_profile, name="profile"),  # если убрать /, то в .dev чек кнопку профиля
+    path(
+        "accounts/profile/manage-exam/",
+        main_views.manage_exam,
+        name="manage_exam",
+    ),
     path("accounts/profile/ajax/", user_results_ajax, name="user_results_ajax"),
     path("accounts/profile/statistics/", main_views.user_profile_stats, name="profile_stats"),
     path(

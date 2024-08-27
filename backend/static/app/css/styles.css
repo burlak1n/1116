@@ -576,6 +576,21 @@ video {
   margin-bottom: 1.5rem;
 }
 
+.my-6\.5 {
+  margin-top: 6rem;
+  margin-bottom: 1.5rem;
+}
+
+.my-8 {
+  margin-top: 8rem;
+  margin-bottom: 1.5rem;
+}
+
+.my-12 {
+  margin-top: 12rem;
+  margin-bottom: 1.5rem;
+}
+
 .my-8 {
   margin-top: 2rem;
   margin-bottom: 2rem;
@@ -647,6 +662,10 @@ video {
 
 .mt-8 {
   margin-top: 2rem;
+}
+
+.mt-12 {
+  margin-top: 3rem;
 }
 
 .mb-4 {
@@ -842,6 +861,10 @@ video {
 
 .w-28 {
   width: 7rem;
+}
+
+.w-\[18rem\] {
+  width: 18.6rem;
 }
 
 .w-\[30rem\] {
@@ -1325,6 +1348,7 @@ video {
   line-height: 1.25rem;
 }
 
+
 .font-light {
   font-weight: 300;
 }
@@ -1587,6 +1611,12 @@ next-button.disabled {
   margin-top: 0.75rem;
   margin-bottom: 0.75rem;
 }
+
+.my-12 {
+  margin-top: 12rem;
+  margin-bottom: 0.75rem;
+}
+
 .mt-\[3px\] {
   margin-top: 3px;
 }

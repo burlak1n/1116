@@ -7,6 +7,7 @@ import requests
 from http.client import HTTPException
 from allauth.account.views import logout
 from django.contrib.auth import update_session_auth_hash
+from django.core.exceptions import PermissionDenied
 from django.core.mail import send_mail
 from django.db.models import Max, Subquery, OuterRef, Case, When, Value, CharField, ExpressionWrapper, DateTimeField, F
 from django.http import JsonResponse
@@ -15,11 +16,10 @@ from django.views.decorators.http import require_http_methods
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
 from django.urls import reverse
-from django.utils import timezone
 
 from backend import settings
 from main.decorators import get_experiment_data, track_user_progress
-from main.models import ExperimentPlannings, UserActions, CustomUser
+from main.models import ExperimentPlannings, UserActions, CustomUser, Exams
 from main.services import (
     is_model_appropriate,
     make_experiments_results_matrix,
@@ -67,6 +67,17 @@ def logout_view(request):
 
 
 @login_required
+def manage_exam(request):
+    if request.method == "POST":
+        if request.user.is_staff:
+            if request.POST.get("start_exam"):
+                Exams.objects.create(comment=request.POST.get("exam_comment"), is_active=True)
+            elif request.POST.get("finish_exam"):
+                Exams.objects.filter(is_active=True).update(is_active=False)
+    return redirect(reverse("profile"))
+
+
+@login_required
 def user_profile(request):
 
     continue_exp_planning_url = None
@@ -96,7 +107,7 @@ def user_profile(request):
             if new_password1 != new_password2:
                 errors.append("Новые пароли не совпадают")
             elif not user.check_password(old_password):
-                errors.append("Неверный старый пароль")
+                errors.append("Неверный текущий пароль")
             else:
                 user.set_password(new_password1)
                 update_session_auth_hash(request, user)
@@ -119,6 +130,8 @@ def user_profile(request):
         {
             "user": request.user,
             "continue_exp_planning_url": continue_exp_planning_url,
+            "variant_type": request.session.get("variant_type", None),
+            "exam_started": Exams.objects.filter(is_active=True).exists(),
             "user_results": user_results,
         },
     )
@@ -133,11 +146,11 @@ def get_user_results(sort_column="completed_step_at_utc3", order="asc"):
 
     user_results = (
         UserActions.objects.filter(completed_step_num=17)
-        .select_related("user")
+        .select_related("user", "exam")
         .annotate(
             variant_description=Case(
-                When(variant_num=2, then=Value("усложненный")),
-                default=Value("классический"),
+                When(variant_num=2, then=Value("высокая")),
+                default=Value("средняя"),
                 output_field=CharField(),
             ),
             regression_description=Case(
@@ -184,6 +197,7 @@ def get_user_results(sort_column="completed_step_at_utc3", order="asc"):
             "duration_formatted": result.duration_formatted,
             "mistakes": result.mistakes,
             "score": result.score,
+            "exam": result.exam.comment if result.exam else "",
         }
         for result in user_results
     ]
@@ -343,18 +357,29 @@ def experiment_planning_users_activity(request):
 @login_required
 def start_experiment_planning(request):
     if request.method == "POST":
+        exam = None
+        variant_type = request.POST.get("variant_type")
+        if variant_type == "exam":
+            exam = Exams.objects.filter(is_active=True).first()
+            if not exam:
+                raise PermissionDenied  # юзер кликнул по кр после завершения
+
         request.session.pop("variant_number", None)
         request.session.pop("last_completed_step", None)
         request.session.pop("selected_optional_model_component", None)
         request.session.pop("test_started", None)
+        request.session.pop("variant_type", None)
         request.session["score"] = 0
         request.session["mistakes"] = 0
 
-        variant_type = request.POST.get("variant_type")
+        request.session["variant_type"] = variant_type
         if variant_type == "complex":
             experiment_planning = ExperimentPlannings.objects.get(id=2)
-        else:
+        elif variant_type == "training":
             experiment_planning = ExperimentPlannings.objects.exclude(id=2).order_by("?").first()
+        elif variant_type == "exam":
+            experiment_planning = ExperimentPlannings.objects.exclude(id=2).order_by("?").first()
+            # TODO: different vars for training and exam
 
         if experiment_planning:
             request.session["variant_number"] = experiment_planning.id
@@ -365,6 +390,7 @@ def start_experiment_planning(request):
             UserActions.objects.filter(
                 user_id=request.user.id,
                 regression_analysis_type="EXPERIMENT_PLANNING",
+                exam=exam,
             ).aggregate(Max("attempt_num"))["attempt_num__max"]
             or 0
         )
@@ -375,6 +401,7 @@ def start_experiment_planning(request):
             regression_analysis_type="EXPERIMENT_PLANNING",
             user_id=request.user.id,
             variant_num=request.session["variant_number"],
+            exam=exam,
         )
 
         request.session["last_completed_step"] = 1
@@ -1383,6 +1410,7 @@ def experiment_planning_completed(request):
     request.session.pop("selected_optional_model_component", None)
     request.session.pop("test_started", None)
     request.session.pop("mistakes", None)
+    request.session.pop("variant_type", None)
 
     context = {
         "user": request.user,

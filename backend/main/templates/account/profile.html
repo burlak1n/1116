@@ -12,32 +12,60 @@
           <p id="profileUsername"><strong>Аккаунт:</strong> {{ user }}</p>
           <p id="profileFirstname" class="mt-2"><strong>Пользователь:</strong> {{ user.first_name }}</p>
           <p class="mt-2"><strong>Дата регистрации:</strong> {{ user.date_joined|date:"Y-m-d" }}</p>
+          {% if user.is_staff %}
+            <form action="{% url 'manage_exam' %}" method="post">
+              {% csrf_token %}
+              {% if not exam_started %}
+                <div class="flex grid">
+                    <input class="input2 w-[18rem] text-m mt-8" type="text" name="exam_comment"
+                       placeholder="Введите комментарий к занятию" required />
+                    <button name="start_exam" value="start_exam" class="bg-redButton rounded-lg text-m mt-3 text-white px-10 py-3 font-semibold" style="max-width: 300px;">
+                            Начать контрольный режим
+                    </button>
+                </div>
+              {% else %}
+                <button name="finish_exam" value="finish_exam" class="bg-redButton rounded-lg mt-8 text-m text-white px-10 py-3 font-semibold" style="max-width: 300px;">
+                        Завершить контрольный режим
+                </button>
+              {% endif %}
+            </form>
+          {% endif %}
         </div>
         <div class="flex flex-col items-end">
           <div class="mt-4">
             <form action="{% url 'start_experiment_planning' %}" method="post">
               {% csrf_token %}
 
-              <div class="mt-4 grid">
-                {% if continue_exp_planning_url %}
-                  <button name="variant_type" value="basic" class="flex justify-center text-m mb-4 rounded-lg bg-[#f2f2f2] px-10 py-[.6rem] font-semibold text-[#5f6368] shadow-md hover:bg-[#e9e9e9]">
-                      Начать планирование эксперимента
+              <div class="grid">
+                  <p class="text-m" >Начать планирование эксперимента:</p>
+                  <button name="variant_type" value="training" class="rounded-lg bg-button px-10 text-m mt-2 mb-4 py-[.6rem] font-semibold text-white shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton" style="max-width: 300px;">
+                      Тренировочный режим
                   </button>
-                  <button name="variant_type" value="complex" class="flex justify-center text-m mb-4 rounded-lg bg-[#f2f2f2] px-10 py-[.6rem] font-semibold text-[#5f6368] shadow-md hover:bg-[#e9e9e9]" style="max-width: 400px;">
-                      Начать планирование эксперимента (усложненный вариант)
+                  <button name="variant_type" value="complex" class="rounded-lg bg-button px-10 text-m mb-4 py-[.6rem] font-semibold text-white shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton" style="max-width: 300px;">
+                      Тренировочный режим (усложненный вариант)
                   </button>
-                  <a href="{{ continue_exp_planning_url }}" class="rounded-lg text-m bg-button px-8 py-[.6rem] font-semibold text-white shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">
-                      Продолжить планирование эксперимента
-                  </a>
-
-                {% else %}
-                  <button name="variant_type" value="basic" class="rounded-lg bg-button px-10 text-m mt-6 mb-8 py-[.6rem] font-semibold text-white shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">
-                      Начать планирование эксперимента
+                  {% if exam_started %}
+                    <button name="variant_type" value="exam" class="rounded-lg bg-redButton text-m text-white px-10 py-3 font-semibold" style="max-width: 300px;">
+                      Контрольный режим
                   </button>
-                  <button name="variant_type" value="complex" class="rounded-lg bg-button px-10 text-m mt-1 mb-8 py-[.6rem] font-semibold text-white shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton" style="max-width: 400px;">
-                      Начать планирование эксперимента (усложненный вариант)
-                  </button>
-                {% endif %}
+                  {% endif %}
+                  {% if continue_exp_planning_url %}
+                    {% if exam_started and variant_type == "exam" %}
+                      <p class="mt-12 text-m">Продолжить планирование эксперимента:</p>
+                      <a href="{{ continue_exp_planning_url }}" class="rounded-lg bg-redButton text-m mt-2 text-white px-10 py-3 font-semibold" style="max-width: 300px; text-align: center">
+                          Контрольный режим
+                      </a>
+                    {% elif variant_type != "exam" %}
+                      <p class="mt-12 text-m">Продолжить планирование эксперимента:</p> <!--не выносить из ветки-->
+                      <a href="{{ continue_exp_planning_url }}" class="rounded-lg text-m bg-button mt-3 px-8 py-[.6rem] font-semibold text-white shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton" style="max-width: 300px;">
+                         {% if variant_type == "complex" %}
+                           Тренировочный режим (усложненный вариант)
+                         {% elif variant_type == "training" %}
+                           Тренировочный режим
+                         {% endif %}
+                      </a>
+                    {% endif %}
+                  {% endif %}
               </div>
             </form>
           </div>
@@ -51,7 +79,13 @@
           <canvas id="StatChart" class="h-[25rem] w-[21rem]"></canvas>
         </div>
       </section>
-      <hr class="my-3"/>
+        {% if continue_exp_planning_url and exam_started %}
+            <hr class="my-12"/>
+        {% elif continue_exp_planning_url or exam_started %}
+            <hr class="my-8"/>
+        {% else %}
+            <hr class="my-6.5"/>
+        {% endif %}
 
       {% if user.is_staff %}
         <span class="text-2xl font-semibold">Результаты участников</span>
@@ -79,7 +113,7 @@
                             <span class="sort-arrow down">&#9660;</span>
                         </th>
                         <th class="cellHeader sortable-header" data-sort="variant_description">
-                            Тип варианта
+                            Сложность варианта
                             <span class="sort-arrow up">&#9650;</span>
                             <span class="sort-arrow down">&#9660;</span>
                         </th>
@@ -108,6 +142,11 @@
                             <span class="sort-arrow up">&#9650;</span>
                             <span class="sort-arrow down">&#9660;</span>
                         </th>
+                        <th class="cellHeader" data-sort="exam">
+                            Занятие
+                            <span class="sort-arrow up">&#9650;</span>
+                            <span class="sort-arrow down">&#9660;</span>
+                        </th>
                     </tr>
                 </tbody>
                 <tbody id="results-body">
@@ -123,13 +162,14 @@
                         <td class="cellInactive2 px-5 py-4">{{ result.formatted_date }}</td>
                         <td class="cellInactive2 px-5 py-4">{{ result.mistakes }}</td>
                         <td class="cellInactive2 px-5 py-4">{{ result.score }}</td>
+                        <td class="cellInactive2 px-5 py-4">{{ result.exam }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
             {% endif %}
         </div>
-        <hr class="my-3"/>
+        <hr class="my-6"/>
     {% endif %}
 
       <section class="grid mb-20">

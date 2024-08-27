@@ -42,6 +42,14 @@ class Factors(models.Model):
         db_table = "factors"
 
 
+class Exams(models.Model):
+    comment = models.CharField(max_length=40)
+    is_active = models.BooleanField()
+
+    class Meta:
+        db_table = "exams"
+
+
 class UserActions(models.Model):
     class RegressionAnalysisType(models.TextChoices):
         EXPERIMENT_PLANNING = "EXPERIMENT_PLANNING"
@@ -52,6 +60,7 @@ class UserActions(models.Model):
     completed_step_num = models.IntegerField()
     completed_step_at = models.DateTimeField(auto_now_add=True)
     regression_analysis_type = models.CharField(max_length=50, choices=RegressionAnalysisType.choices)
+    exam = models.ForeignKey(to=Exams, on_delete=models.CASCADE, null=True)
     variant_num = models.IntegerField()
     score = models.DecimalField(max_digits=6, decimal_places=2, null=True)
     mistakes = models.IntegerField(null=True)
