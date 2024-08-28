@@ -34,7 +34,7 @@
         </div>
         <div class="flex flex-col items-end">
           <div class="">
-            <form id="startExperimentForm" action="{% url 'start_experiment_planning' %}" method="post">
+            <form id="startExperimentForm" action="{% url 'start_experiment_planning' %}" method="post" data-continue-url="{{ continue_exp_planning_url|escapejs }}">
               {% csrf_token %}
               <input type="hidden" id="variantType" name="variant_type" value="">
 
