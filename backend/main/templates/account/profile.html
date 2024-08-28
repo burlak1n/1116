@@ -4,9 +4,10 @@
   {% include 'head.html' %}
   <body class="overflow-x-hidden bg-bg text-text">
     {% include 'menu.html' %}
+    {% include 'account/admin_profile_dashboard.html' %}
     <main class="mt-6 w-screen101 grid gap-y-5 px-40">
 
-    <section class="flex h-[90vh] mt-6 flex-col">
+    <section class="flex h-[90vh] mt-6 mb-25 flex-col">
       <div class="flex justify-between">
         <div class="flex flex-col">
           <p id="profileUsername"><strong>Аккаунт:</strong> {{ user }}</p>
@@ -32,12 +33,12 @@
           {% endif %}
         </div>
         <div class="flex flex-col items-end">
-          <div class="mt-4">
+          <div class="">
             <form action="{% url 'start_experiment_planning' %}" method="post">
               {% csrf_token %}
 
               <div class="grid">
-                  <p class="text-m" >Начать планирование эксперимента:</p>
+                  <p class="profile-text-display" >Начать новое планирование:</p>
                   <button name="variant_type" value="training" class="rounded-lg bg-button px-10 text-m mt-2 mb-4 py-[.6rem] font-semibold text-white shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton" style="max-width: 300px;">
                       Тренировочный режим
                   </button>
@@ -45,18 +46,18 @@
                       Тренировочный режим (усложненный вариант)
                   </button>
                   {% if exam_started %}
-                    <button name="variant_type" value="exam" class="rounded-lg bg-redButton text-m text-white px-10 py-3 font-semibold" style="max-width: 300px;">
+                    <button name="variant_type" value="exam" class="rounded-lg bg-button px-10 text-m mb-4 py-[.6rem] font-semibold text-white shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton" style="max-width: 300px;">
                       Контрольный режим
                   </button>
                   {% endif %}
                   {% if continue_exp_planning_url %}
-                    {% if exam_started and variant_type == "exam" %}
-                      <p class="mt-12 text-m">Продолжить планирование эксперимента:</p>
-                      <a href="{{ continue_exp_planning_url }}" class="rounded-lg bg-redButton text-m mt-2 text-white px-10 py-3 font-semibold" style="max-width: 300px; text-align: center">
+                    {% if variant_type == "exam" %}
+                      <p class="mt-12 profile-text-display">Продолжить планирование:</p>
+                      <a href="{{ continue_exp_planning_url }}" class="rounded-lg bg-button px-10 text-m mt-2 mb-4 py-[.6rem] font-semibold text-white shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton" style="max-width: 300px; text-align: center">
                           Контрольный режим
                       </a>
-                    {% elif variant_type != "exam" %}
-                      <p class="mt-12 text-m">Продолжить планирование эксперимента:</p> <!--не выносить из ветки-->
+                    {% else %}
+                      <p class="mt-12 profile-text-display">Продолжить планирование:</p> <!--не выносить из ветки-->
                       <a href="{{ continue_exp_planning_url }}" class="rounded-lg text-m bg-button mt-3 px-8 py-[.6rem] font-semibold text-white shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton" style="max-width: 300px;">
                          {% if variant_type == "complex" %}
                            Тренировочный режим (усложненный вариант)
@@ -72,23 +73,26 @@
         </div>
       </div>
 
-        <span class="text-2xl mt-10">Диаграммы распределения времени прохождения каждого этапа</span>
+        <span class="text-2xl font-semibold mt-10">Диаграммы распределения времени прохождения каждого этапа</span>
         <div class="mt-6 flex w-full justify-between">
           <canvas id="personalStatChart" class="h-[25rem] w-[21rem]"></canvas>
           <canvas id="lastPersonalStatChart" class="h-[25rem] w-[21rem]"></canvas>
           <canvas id="StatChart" class="h-[25rem] w-[21rem]"></canvas>
         </div>
       </section>
-        {% if continue_exp_planning_url and exam_started %}
-            <hr class="my-12"/>
-        {% elif continue_exp_planning_url or exam_started %}
-            <hr class="my-8"/>
-        {% else %}
-            <hr class="my-6.5"/>
-        {% endif %}
 
       {% if user.is_staff %}
-        <span class="text-2xl font-semibold">Результаты участников</span>
+
+        <span class="text-2xl mt-12 font-semibold">Результаты участников</span>
+        <button id="DashboardBtn"
+                class="shadow-[0_0_10px_2px_rgba(143,213,149,0.7)] hover:shadow-[0_0_30px_10px_rgba(143,213,149,0.9)] ease-in-out duration-200 rounded-full bg-greenButton w-90 h-20">
+          <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="80" height="80" rx="40" />
+            <path d="M22 42.25C22 41.008 23.008 40 24.25 40H28.75C29.992 40 31 41.008 31 42.25V55.75C31 56.992 29.992 58 28.75 58H24.25C23.6533 58 23.081 57.7629 22.659 57.341C22.2371 56.919 22 56.3467 22 55.75V42.25ZM35.5 33.25C35.5 32.008 36.508 31 37.75 31H42.25C43.492 31 44.5 32.008 44.5 33.25V55.75C44.5 56.992 43.492 58 42.25 58H37.75C37.1533 58 36.581 57.7629 36.159 57.341C35.7371 56.919 35.5 56.3467 35.5 55.75V33.25ZM49 24.25C49 23.008 50.008 22 51.25 22H55.75C56.992 22 58 23.008 58 24.25V55.75C58 56.992 56.992 58 55.75 58H51.25C50.6533 58 50.081 57.7629 49.659 57.341C49.2371 56.919 49 56.3467 49 55.75V24.25Z"
+                  stroke="#E9E9E9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
         <div class="justify-center items-center mt-2 table-container">
             {% if user_results %}
             <div class="mb-4">
@@ -183,7 +187,7 @@
     {% endif %}
 
       <section class="grid mb-20">
-        <span class="text-2xl font-semibold">Изменить учетные данные</span>
+        <span class="text-2xl mt-12 font-semibold">Изменить учетные данные</span>
         <div id="message-container"></div>
         <form id="update-profile-form" action="{% url 'profile' %}" method="post" class="mt-4 grid justify-center gap-y-10">
           {% csrf_token %}

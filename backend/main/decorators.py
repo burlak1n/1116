@@ -32,20 +32,25 @@ def track_user_progress(stage):
                 if not available_step >= stage:
                     raise PermissionDenied
 
-            exam = None
+            user_last_exam = None
             variant_type = request.session.get("variant_type", None)
             if variant_type == "exam":
-                exam = Exams.objects.filter(is_active=True).first()
+                user_last_exam_id = (
+                    UserActions.objects.filter(user_id=request.user.id)
+                    .exclude(exam_id=None)
+                    .aggregate(last_exam=Max("exam_id"))["last_exam"]
+                )
+                if user_last_exam_id:
+                    user_last_exam = Exams.objects.get(id=user_last_exam_id)
 
-            last_attempt_num = UserActions.objects.filter(
+            user_last_attempt_num = UserActions.objects.filter(
                 user_id=request.user.id,
                 regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
-                exam=exam,
             ).aggregate(Max("attempt_num"))["attempt_num__max"]
             variant_number = request.session.get("variant_number")
 
             prev_step_already_tracked = UserActions.objects.filter(
-                attempt_num=last_attempt_num,
+                attempt_num=user_last_attempt_num,
                 completed_step_num=int(stage - 1),
                 regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
                 user_id=request.user.id,
@@ -53,12 +58,12 @@ def track_user_progress(stage):
 
             if not prev_step_already_tracked:
                 user_action = UserActions(
-                    attempt_num=last_attempt_num,
+                    attempt_num=user_last_attempt_num,
                     completed_step_num=stage - 1,
                     regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
                     user_id=request.user.id,
                     variant_num=variant_number,
-                    exam=exam,
+                    exam=user_last_exam,
                 )
                 if stage == 18:
                     penalty = 0.02 * request.session["score"] * request.session["mistakes"]

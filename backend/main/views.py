@@ -39,7 +39,8 @@ from main.services import (
     get_base_context,
     is_almost_equal,
     filter_experiments,
-    clean_none_vals, get_user_results,
+    clean_none_vals,
+    get_user_results,
 )
 
 logging.basicConfig(level=logging.DEBUG)
@@ -215,6 +216,36 @@ def user_profile_stats(request):
     ]
     logger.debug(f"Common stats: {common_stats}")
 
+    # Session Stats: Average time spent for each step across all users for the last exam_id
+    last_exam_id = Exams.objects.latest("id").id
+
+    session_users_stats = {}
+    session_attempts = UserActions.objects.filter(exam_id=last_exam_id).order_by(
+        "user_id", "attempt_num", "completed_step_num"
+    )
+
+    current_user = None
+    previous_time = None
+
+    for step in session_attempts:
+        if current_user != step.user_id:
+            current_user = step.user_id
+            previous_time = None  # Reset when switching to a new user
+
+        if previous_time:
+            time_spent = (step.completed_step_at - previous_time).total_seconds() / 60  # Time in minutes
+            if step.completed_step_num not in session_users_stats:
+                session_users_stats[step.completed_step_num] = []
+            session_users_stats[step.completed_step_num].append(time_spent)
+
+        previous_time = step.completed_step_at
+
+    session_stats = [
+        round(sum(times) / len(times), 2) if len(times) > 0 else 0
+        for step_num, times in sorted(session_users_stats.items())
+    ]
+    logger.debug(f"Session stats for last exam_id {last_exam_id}: {session_stats}")
+
     attempts = list(
         UserActions.objects.filter(user_id=user_id)
         .values_list("attempt_num", flat=True)
@@ -225,8 +256,7 @@ def user_profile_stats(request):
     response_data = {
         "labels": list(range(1, 18)),
         "personalStats": personal_stats,
-        # TODO: add sessionStats after adding some king of 'session' column in UserActions table
-        "sessionStats": common_stats,
+        "sessionStats": session_stats,
         "commonStats": common_stats,
         "attempts": attempts,
     }
@@ -247,13 +277,13 @@ def experiment_planning_users_activity(request):
     Затем брать максимальные completed_step_num из максимальных (последних) попыток каждого польз-ля.
     """
 
+    last_exam_id = Exams.objects.latest("id").id
     recent_actions = UserActions.objects.filter(
-        regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
-        # completed_step_at__gte=timezone.now() - timedelta(hours=1),
+        regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING, exam_id=last_exam_id
     )
     user_actions = UserActions.objects.filter(
         regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
-        # completed_step_at__gte=timezone.now() - timedelta(hours=1),
+        exam_id=last_exam_id,
         attempt_num=Subquery(
             recent_actions.filter(user_id=OuterRef("user_id"))
             .values("user_id")
@@ -324,7 +354,6 @@ def start_experiment_planning(request):
             UserActions.objects.filter(
                 user_id=request.user.id,
                 regression_analysis_type="EXPERIMENT_PLANNING",
-                exam=exam,
             ).aggregate(Max("attempt_num"))["attempt_num__max"]
             or 0
         )
