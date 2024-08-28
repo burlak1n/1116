@@ -4,15 +4,16 @@ document.getElementById('exam-filter').addEventListener('change', function() {
 
     rows.forEach(function(row) {
         var exam = row.getAttribute('data-exam');
-        if (exam) {
+
+        if (exam === null || exam.trim() === '') {
+            row.style.display = (selectedExam === 'all') ? '' : 'none';
+        } else {
             exam = exam.trim();
             if (selectedExam === 'all' || exam === selectedExam.trim()) { // Сравнение после удаления пробелов
                 row.style.display = '';
             } else {
                 row.style.display = 'none';
             }
-        } else {
-            console.log('Row without data-exam:', row);
         }
     });
 

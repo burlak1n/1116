@@ -4,6 +4,8 @@ from django.core.exceptions import PermissionDenied
 from django.db.models import Max
 from functools import wraps
 
+from django.utils import timezone
+
 from main.models import Factors, ExperimentPlannings, UserActions, Exams
 from main.services import (
     make_experiments_results_matrix,
@@ -68,7 +70,46 @@ def track_user_progress(stage):
                 if stage == 18:
                     penalty = 0.02 * request.session["score"] * request.session["mistakes"]
                     request.session["score"] -= penalty
-                    # TODO: если контрольный режим, то бонус за скорость
+
+                    if variant_type == "exam":
+                        last_attempt = (
+                            UserActions.objects.filter(user_id=request.user.id, exam_id__isnull=False)
+                            .order_by("-completed_step_at")
+                            .first()
+                        )
+                        attempt_count = (
+                            UserActions.objects.filter(user_id=request.user.id, exam_id=last_attempt.exam_id)
+                            .values("attempt_num")
+                            .distinct()
+                            .count()
+                        )
+
+                        logger.debug(f"exam attempt count: {attempt_count}")
+                        while attempt_count > 1:
+                            request.session["score"] *= 0.8
+                            attempt_count -= 1
+
+                        start_time = (
+                            UserActions.objects.filter(
+                                user_id=request.user.id,
+                                attempt_num=user_last_attempt_num,
+                                completed_step_num=0,
+                                exam_id=last_attempt.exam_id,
+                            )
+                            .order_by("completed_step_at")
+                            .values_list("completed_step_at", flat=True)
+                            .first()
+                        )
+
+                        duration_seconds = (timezone.now() - start_time).total_seconds()
+                        logger.debug(f"test time: {duration_seconds}")
+
+                        max_good_duration = 7200  # 120 минут
+                        duration_seconds = min(duration_seconds, max_good_duration)
+                        bonus = (max_good_duration - duration_seconds) * 0.05
+
+                        request.session["score"] += bonus
+                        request.session["score"] = round(request.session["score"], 2)
 
                     user_action.score = request.session["score"]
                     user_action.mistakes = request.session["mistakes"]
