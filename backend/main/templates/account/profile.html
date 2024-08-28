@@ -34,19 +34,20 @@
         </div>
         <div class="flex flex-col items-end">
           <div class="">
-            <form action="{% url 'start_experiment_planning' %}" method="post">
+            <form id="startExperimentForm" action="{% url 'start_experiment_planning' %}" method="post">
               {% csrf_token %}
+              <input type="hidden" id="variantType" name="variant_type" value="">
 
               <div class="grid">
-                  <p class="profile-text-display" >Начать новое планирование:</p>
-                  <button name="variant_type" value="training" class="rounded-lg bg-button px-10 text-m mt-2 mb-4 py-[.6rem] font-semibold text-white shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton" style="max-width: 300px;">
+                  <p class="profile-text-display">Начать новое планирование:</p>
+                  <button id="confirmButton1" name="variant_type" data-value="training" class="rounded-lg bg-button px-10 text-m mt-2 mb-4 py-[.6rem] font-semibold text-white shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton" style="max-width: 300px;">
                       Тренировочный режим
                   </button>
-                  <button name="variant_type" value="complex" class="rounded-lg bg-button px-10 text-m mb-4 py-[.6rem] font-semibold text-white shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton" style="max-width: 300px;">
+                  <button id="confirmButton2" name="variant_type" data-value="complex" class="rounded-lg bg-button px-10 text-m mb-4 py-[.6rem] font-semibold text-white shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton" style="max-width: 300px;">
                       Тренировочный режим (усложненный вариант)
                   </button>
                   {% if exam_started %}
-                    <button name="variant_type" value="exam" class="rounded-lg bg-button px-10 text-m mb-4 py-[.6rem] font-semibold text-white shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton" style="max-width: 300px;">
+                    <button id="confirmButton3" name="variant_type" data-value="exam" class="rounded-lg bg-button px-10 text-m mb-4 py-[.6rem] font-semibold text-white shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton" style="max-width: 300px;">
                       Контрольный режим
                   </button>
                   {% endif %}
@@ -83,7 +84,7 @@
 
       {% if user.is_staff %}
 
-        <span class="text-2xl mt-12 font-semibold">Результаты участников</span>
+        <span class="text-2xl mt-20 font-semibold">Результаты участников</span>
         <button id="DashboardBtn"
                 class="shadow-[0_0_10px_2px_rgba(143,213,149,0.7)] hover:shadow-[0_0_30px_10px_rgba(143,213,149,0.9)] ease-in-out duration-200 rounded-full bg-greenButton w-90 h-20">
           <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -216,6 +217,7 @@
         <script src="{% static 'app/js/update_profile.js' %}"></script>
         <script src="{% static 'app/js/sort_user_results_table.js' %}"></script>
         <script src="{% static 'app/js/filter_user_results_table.js' %}"></script>
+        <script src="{% static 'app/js/confirm_start.js' %}"></script>
       </section>
 
     </main>

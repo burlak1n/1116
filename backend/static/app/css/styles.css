@@ -1692,6 +1692,16 @@ next-button.disabled {
   background-color: rgb(242 242 242 / var(--tw-bg-opacity));
   transition: background-color 0.4s ease, box-shadow 0.4s ease;
 }
+.bg-white-button {
+  --tw-bg-opacity: 1;
+  background-color: rgb(242 242 242 / var(--tw-bg-opacity));
+  transition: background-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.bg-white-button:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(233 233 233 / var(--tw-bg-opacity));
+}
 .py-6 {
   padding-top: 1.5rem;
   padding-bottom: 1.5rem;
@@ -1926,4 +1936,10 @@ span.text-center {
 /* Показываем стрелку вниз, если сортировка по убыванию */
 .sortable-header.desc .sort-arrow.down {
     display: inline;
+}
+
+
+.my-custom-modal .swal2-popup {
+    border-radius: 10px; /* Пример скругления углов */
+    padding: 16px; /* Увеличиваем внутренние отступы */
 }
