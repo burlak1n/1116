@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 Swal.fire({
                     title: 'Внимание',
                     text: 'Ваши данные с текущего планирования эксперимента не сохранятся. ' +
-                          'В случае контрольного режима, каждая повторная попытка дает штраф в 20% от итоговой суммы баллов.',
+                          'В случае контрольного режима, каждая повторная попытка предусматривает штраф в 20% от итоговой суммы баллов.',
                     icon: 'warning',
                     customClass: {
                         confirmButton: 'w-40 rounded-lg bg-button py-[.6rem] font-semibold text-white shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton',

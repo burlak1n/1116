@@ -47,14 +47,17 @@ def is_model_appropriate(model: str, experiments_amt: int, degrees_of_freedom: i
         "a13x1x3",
         "a23x2x3",
         "a123x1x2x3",
-        "a14x1x4",
-        "a24x2x4",
-        "a34x3x4",
-        "a124x1x2x4",
-        "a134x1x3x4",
-        "a234x2x3x4",
-        "a1234x1x2x3x4",
     }
+    if factors_num == 4:
+        optional_components.update({
+            "a14x1x4",
+            "a24x2x4",
+            "a34x3x4",
+            "a124x1x2x4",
+            "a134x1x3x4",
+            "a234x2x3x4",
+            "a1234x1x2x3x4",
+        })
 
     for req_component in required_components:
         if req_component not in given_components:
@@ -122,6 +125,16 @@ def get_specified_model_with_initial_factors(variant: int, optional_component: s
     elif variant == 3:
         base = "15.783-3.633(X1-8.2)/1.2-9.117(X2-4.4)/0.8+15.783(X3-12)/3"
         return base
+    elif variant == 4:
+        base = "23.569+3.081(X1-7.5)/2.1+4.581(X2-5.7)/1.3-2.356(X3-13.4)/2.5"
+        if optional_component == "x1x2":
+            return base + "+3.706(X1-7.5)/2.1(X2-5.7)/1.3"
+        if optional_component == "x1x3":
+            return base + "+3.706(X1-7.5)/2.1(X3-13.4)/2.5"
+        if optional_component == "x2x3":
+            return base + "+3.706(X2-5.7)/1.3(X3-13.4)/2.5"
+        if optional_component == "x1x2x3":
+            return base + "+3.706(X1-7.5)/2.1(X2-5.7)/1.3(X3-13.4)/2.5"
     return ""
 
 
@@ -195,6 +208,16 @@ def make_initial_results_matrix(variant_num: int) -> dict[str, list]:  # TODO: g
             "y3": [11.4, 15.4, 13.2, 2, 20.2, 5.9, 18.9, 14.5],
             "y4": [19.4, 12.6, 25.2, 24, 22.2, 16.9, 12.9, 31.5],
         }
+    elif variant_num == 4:
+        matrix = {
+            "x1": [1, 0, 0, 1, 0, 1, 1, 0],
+            "x2": [7, 7, 3, 3, 3, 3, 7, 7],
+            "x3": [12, 12, 12, 12, 15, 15, 15, 15],
+            "y1": [45.1, 27.3, 18.4, 11.7, 23.8, 27.9, 25.6, 16.2],
+            "y2": [49.1, 22.7, 20.2, 17.3, 15.8, 23.6, 27.5, 17.9],
+            "y3": [42.6, 21.1, 15.4, 15.5, 18.7, 13.4, 19.3, 18.6],
+            "y4": [48.7, 20.9, 19.7, 19.1, 24.9, 18.4, 21.6, 26.2],
+        }
     return matrix
 
 
@@ -230,6 +253,13 @@ def make_experiments_results_matrix(
             prefix + "y2": [13.9, 25.3, 28.1, 8, 15.5, 18.6, 19.2, 24.2],
             prefix + "y3": [18.9, 11.4, 5.9, 2, 14.5, 15.4, 20.2, 13.2],
             prefix + "y4": [12.9, 19.4, 14.9, 24, 31.5, 12.6, 22.2, 25.2],
+        }
+    elif variant_num == 4:
+        result_matrix = {
+            prefix + "y1": [18.4, 23.8, 27.3, 16.2, 11.7, 27.9, 45.1, 25.6],
+            prefix + "y2": [20.2, 15.8, 22.7, 17.9, 17.3, 23.6, 49.1, 27.5],
+            prefix + "y3": [15.4, 18.7, 21.1, 18.6, 15.5, 13.4, 42.6, 19.3],
+            prefix + "y4": [19.7, 24.9, 20.9, 26.2, 19.1, 18.4, 48.7, 21.6],
         }
     return result_matrix
 
