@@ -135,6 +135,16 @@ def get_specified_model_with_initial_factors(variant: int, optional_component: s
             return base + "+3.706(X2-5.7)/1.3(X3-13.4)/2.5"
         if optional_component == "x1x2x3":
             return base + "+3.706(X1-7.5)/2.1(X2-5.7)/1.3(X3-13.4)/2.5"
+    elif variant == 5:
+        base = "34.283+3.906(X1-8.2)/1.9+6.861(X2-6.5)/1.1-13.094(X3-12.7)/3"
+        if optional_component == "x1x2":
+            return base + "+14.772(X1-8.2)/1.9(X2-6.5)/1.1"
+        if optional_component == "x1x3":
+            return base + "+14.772(X1-8.2)/1.9(X3-12.7)/3"
+        if optional_component == "x2x3":
+            return base + "+14.772(X2-6.5)/1.1(X3-12.7)/3"
+        if optional_component == "x1x2x3":
+            return base + "+14.772(X1-8.2)/1.9(X2-6.5)/1.1(X3-12.7)/3"
     return ""
 
 
@@ -218,6 +228,15 @@ def make_initial_results_matrix(variant_num: int) -> dict[str, list]:  # TODO: g
             "y3": [42.6, 21.1, 15.4, 15.5, 18.7, 13.4, 19.3, 18.6],
             "y4": [48.7, 20.9, 19.7, 19.1, 24.9, 18.4, 21.6, 26.2],
         }
+    elif variant_num == 5:
+        matrix = {
+            "x1": [3, 2, 2, 3, 2, 3, 3, 2],
+            "x2": [7, 7, 4, 4, 4, 4, 7, 7],
+            "x3": [12, 12, 12, 12, 15, 15, 15, 15],
+            "y1": [37.3, 26.2, 28.4, 33.8, 55.1, 35.6, 21.7, 37.9],
+            "y2": [32.7, 27.9, 30.2, 25.8, 59.1, 37.5, 27.3, 33.6],
+            "y3": [31.1, 28.6, 25.4, 28.7, 52.6, 29.3, 25.5, 23.4],
+        }
     return matrix
 
 
@@ -260,6 +279,12 @@ def make_experiments_results_matrix(
             prefix + "y2": [20.2, 15.8, 22.7, 17.9, 17.3, 23.6, 49.1, 27.5],
             prefix + "y3": [15.4, 18.7, 21.1, 18.6, 15.5, 13.4, 42.6, 19.3],
             prefix + "y4": [19.7, 24.9, 20.9, 26.2, 19.1, 18.4, 48.7, 21.6],
+        }
+    elif variant_num == 5:
+        result_matrix = {
+            prefix + "y1": [28.4, 33.8, 37.3, 26.2, 21.7, 37.9, 55.1, 35.6],
+            prefix + "y2": [30.2, 25.8, 32.7, 27.9, 27.3, 33.6, 59.1, 37.5],
+            prefix + "y3": [25.4, 28.7, 31.1, 28.6, 25.5, 23.4, 52.6, 29.3],
         }
     return result_matrix
 
@@ -391,6 +416,8 @@ def filter_experiments(experiments: dict[str, list], variant: int) -> dict[str, 
         indices_to_remove = {0, 1, 5, 7, 9, 10, 11, 12, 15}
     if variant == 3:
         indices_to_remove = {2, 6}
+    if variant == 5:
+        indices_to_remove = {3, 5}
     for key, values in new_experiments.items():
         new_experiments[key] = [item if i not in indices_to_remove else None for i, item in enumerate(values)]
     return new_experiments
@@ -432,6 +459,7 @@ def get_fisher(row: int, col: int, alpha: float) -> float | None:
         table = {
             (3, 3): 5.39,
             (4, 4): 4.11,
+            (2, 2): 9,
         }
     return table.get((row, col))
 
@@ -440,9 +468,10 @@ def get_student(m: float, N: int, alpha: float) -> float | None:
     f_sy2 = (int(m) - 1) * N
     table = {
         (24, 0.05): 2.0639,
-        (28, 0.1): 1.7011,
         (9, 0.1): 1.8331,
+        (12, 0.1): 1.7823,
         (18, 0.1): 1.7341,
+        (28, 0.1): 1.7011,
     }
     return table.get((f_sy2, alpha))
 

@@ -340,7 +340,8 @@ def start_experiment_planning(request):
         if variant_type == "complex":
             experiment_planning = ExperimentPlannings.objects.get(id=2)
         elif variant_type == "training":
-            experiment_planning = ExperimentPlannings.objects.exclude(id=2).order_by("?").first()
+            # experiment_planning = ExperimentPlannings.objects.exclude(id=2).order_by("?").first()
+            experiment_planning = ExperimentPlannings.objects.get(id=5) # TODO: fix
         elif variant_type == "exam":
             experiment_planning = ExperimentPlannings.objects.exclude(id=2).order_by("?").first()
             # TODO: different vars for training and exam
@@ -406,7 +407,7 @@ def experiment_planning_1(request):
     clear_localstorage = False
     if "test_started" not in request.session:
         request.session["test_started"] = True
-    #     clear_localstorage = True  TODO: uncomment
+        clear_localstorage = True  # TODO: uncomment
 
     context = get_base_context(request=request, stage=1)
     context["clear_localstorage"] = clear_localstorage
@@ -864,14 +865,6 @@ def experiment_planning_9(request):
                 )
             ],
             prefix
-            + "y4": [
-                is_almost_equal(val, ref, 0.001)
-                for val, ref in zip(
-                    request.POST.getlist(prefix + "y4"),
-                    request.filtered_true_exp_results[prefix + "y4"],
-                )
-            ],
-            prefix
             + "fisher_value": (
                 is_almost_equal(
                     given_value=given_fisher_value,
@@ -881,6 +874,19 @@ def experiment_planning_9(request):
             ),
             prefix + "is_homogenous": request.POST.get(prefix + "is_homogenous") == is_homogenous_answer,
         }
+        if request.session["variant_number"] != 5:  # TODO: can be checked another way
+            response.update(
+                {
+                    prefix
+                    + "y4": [
+                        is_almost_equal(val, ref, 0.001)
+                        for val, ref in zip(
+                            request.POST.getlist(prefix + "y4"),
+                            request.filtered_true_exp_results[prefix + "y4"],
+                        )
+                    ]
+                }
+            )
         if request.session["variant_number"] == 2:
             response.update(
                 {

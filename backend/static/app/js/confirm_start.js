@@ -23,7 +23,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     },
                     showCancelButton: true,
                     confirmButtonText: 'ОК',
-                    cancelButtonText: 'Отмена'
+                    cancelButtonText: 'Отмена',
+                    reverseButtons: true
                 }).then((result) => {
                     if (result.isConfirmed) {
                         document.getElementById('startExperimentForm').submit();
