@@ -340,8 +340,7 @@ def start_experiment_planning(request):
         if variant_type == "complex":
             experiment_planning = ExperimentPlannings.objects.get(id=2)
         elif variant_type == "training":
-            # experiment_planning = ExperimentPlannings.objects.exclude(id=2).order_by("?").first()
-            experiment_planning = ExperimentPlannings.objects.get(id=5) # TODO: fix
+            experiment_planning = ExperimentPlannings.objects.exclude(id=2).order_by("?").first()
         elif variant_type == "exam":
             experiment_planning = ExperimentPlannings.objects.exclude(id=2).order_by("?").first()
             # TODO: different vars for training and exam
@@ -874,7 +873,7 @@ def experiment_planning_9(request):
             ),
             prefix + "is_homogenous": request.POST.get(prefix + "is_homogenous") == is_homogenous_answer,
         }
-        if request.session["variant_number"] != 5:  # TODO: can be checked another way
+        if request.session["variant_number"] not in [5, 6]:  # TODO: can be checked another way
             response.update(
                 {
                     prefix
