@@ -24,8 +24,7 @@ def track_user_progress(stage):
         @wraps(view_func)
         def _wrapped_view(request, *args, **kwargs):
 
-            debug = True  # TODO: temp
-            if not debug:
+            if not request.user.is_staff:
                 available_step = request.session.get("last_completed_step", 0) + 1
                 if available_step == 4:
                     available_step = 4.1

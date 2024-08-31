@@ -87,7 +87,7 @@
   <div class="flex items-center justify-between w-screen mt-8 px-40">
     <a href="{% url 'experiment_planning_6' %}"
       class="bg-button rounded-lg text-white px-14 py-3 mb-8 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Назад</a>
-    {% if last_completed_step >= 7 or True %}
+    {% if last_completed_step >= 7 or user.is_staff %}
     <a href="{% url 'experiment_planning_8' %}"
       class="bg-button rounded-lg text-white px-14 py-3 mb-8 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton next-button">Далее</a>
     {% else %}
