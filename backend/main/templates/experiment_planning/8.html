@@ -40,12 +40,11 @@
         <button id="table80Btn"
           class="bg-button rounded-lg text-white px-4 tracking-tight leading-5 py-2 shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Табличное распределение Фишера <br> для alpha = 0.05</button>
       </div>
-      <div id="table80" class="hidden absolute bottom-24 left-8">
+      <div id="table80" class="hidden absolute bottom-22 left-8">
         <table class="shadow-[0_0_10px_0px_rgba(0,0,0,0.3)]">
           <tbody>
             <tr>
               <td class="cellHeader border-gray-500" rowspan="2"></td>
-              <td class="cellHeader border-gray-500" colspan="5">1...120</td>
             </tr>
             <tr>
               {% for header_cell in fisher_matrix_0.keys %}
@@ -53,9 +52,9 @@
               {% endfor %}
             </tr>
             {% load index %}
-            {% for i in '01234567'|make_list %}
+            {% for i in '0123456789'|make_list %}
             <tr>
-              <td class="cellHeader border-gray-500 px-4">{{ i|add:"3" }}</td>
+              <td class="cellHeader border-gray-500 px-4">{{ i|add:"1" }}</td>
               {% for header_cell, lst in fisher_matrix_0.items %}
                 <td class="cellHeader px-3 bg-white">{{ lst|index:i }}</td>
               {% endfor %}
@@ -68,12 +67,11 @@
         <button id="table81Btn"
           class="bg-button rounded-lg text-white px-4 tracking-tight leading-5 py-2 shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Табличное распределение Фишера <br> для alpha = 0.1</button>
       </div>
-      <div id="table81" class="hidden absolute bottom-24 right-8">
+      <div id="table81" class="hidden absolute bottom-22 right-8">
         <table class="shadow-[0_0_10px_0px_rgba(0,0,0,0.3)]">
           <tbody>
             <tr>
               <td class="cellHeader border-gray-500" rowspan="2"></td>
-              <td class="cellHeader border-gray-500" colspan="5">1...120</td>
             </tr>
             <tr>
               {% for header_cell in fisher_matrix_1.keys %}
@@ -81,9 +79,9 @@
               {% endfor %}
             </tr>
             {% load index %}
-            {% for i in '01234567'|make_list %}
+            {% for i in '0123456789'|make_list %}
             <tr>
-              <td class="cellHeader border-gray-500 px-4">{{ i|add:"3" }}</td>
+              <td class="cellHeader border-gray-500 px-4">{{ i|add:"1" }}</td>
               {% for header_cell, lst in fisher_matrix_1.items %}
                 <td class="cellHeader px-3 bg-white">{{ lst|index:i }}</td>
               {% endfor %}

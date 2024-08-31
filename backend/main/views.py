@@ -41,6 +41,7 @@ from main.services import (
     filter_experiments,
     clean_none_vals,
     get_user_results,
+    get_student_matrix,
 )
 
 logging.basicConfig(level=logging.DEBUG)
@@ -343,7 +344,6 @@ def start_experiment_planning(request):
             experiment_planning = ExperimentPlannings.objects.exclude(id=2).order_by("?").first()
         elif variant_type == "exam":
             experiment_planning = ExperimentPlannings.objects.exclude(id=2).order_by("?").first()
-            # TODO: different vars for training and exam
 
         if experiment_planning:
             request.session["variant_number"] = experiment_planning.id
@@ -406,7 +406,7 @@ def experiment_planning_1(request):
     clear_localstorage = False
     if "test_started" not in request.session:
         request.session["test_started"] = True
-        clear_localstorage = True  # TODO: uncomment
+        clear_localstorage = True
 
     context = get_base_context(request=request, stage=1)
     context["clear_localstorage"] = clear_localstorage
@@ -873,7 +873,7 @@ def experiment_planning_9(request):
             ),
             prefix + "is_homogenous": request.POST.get(prefix + "is_homogenous") == is_homogenous_answer,
         }
-        if request.session["variant_number"] not in [5, 6]:  # TODO: can be checked another way
+        if request.session["variant_number"] not in [5, 6]:  # can be checked another way
             response.update(
                 {
                     prefix
@@ -1082,7 +1082,8 @@ def experiment_planning_12(request):
             "m": request.experiment_planning.m,
             "alpha": request.experiment_planning.alpha,
             "N": N,
-            "student_matrix": {},
+            "student_matrix": get_student_matrix(),
+            "student_rows": [9, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28],
         }
     )
     return render(request, "experiment_planning/12.html", context)

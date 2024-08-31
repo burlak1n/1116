@@ -49,15 +49,17 @@ def is_model_appropriate(model: str, experiments_amt: int, degrees_of_freedom: i
         "a123x1x2x3",
     }
     if factors_num == 4:
-        optional_components.update({
-            "a14x1x4",
-            "a24x2x4",
-            "a34x3x4",
-            "a124x1x2x4",
-            "a134x1x3x4",
-            "a234x2x3x4",
-            "a1234x1x2x3x4",
-        })
+        optional_components.update(
+            {
+                "a14x1x4",
+                "a24x2x4",
+                "a34x3x4",
+                "a124x1x2x4",
+                "a134x1x3x4",
+                "a234x2x3x4",
+                "a1234x1x2x3x4",
+            }
+        )
 
     for req_component in required_components:
         if req_component not in given_components:
@@ -194,7 +196,7 @@ def get_planning_matrix_col(column: str, factors_num: int) -> list[int | None]:
     return [None for _ in range(2**factors_num)]
 
 
-def make_initial_results_matrix(variant_num: int) -> dict[str, list]:  # TODO: generate this
+def make_initial_results_matrix(variant_num: int) -> dict[str, list]:
     matrix = {}
     if variant_num == 1:
         matrix = {
@@ -265,7 +267,6 @@ def make_experiments_results_matrix(
     variant_num: int,
     prefix: str,
 ) -> dict[str, list]:
-    # TODO: generate this
     result_matrix = {}
     if variant_num == 1:
         result_matrix = {
@@ -319,7 +320,6 @@ def get_planning_matrix_dct(
     optional_component: str | None,
     factors_num: int,
 ) -> dict[str, list[int]]:
-
     matrix_dct = {}
     for col in planning_matrix_columns:
         next_col = get_planning_matrix_col(
@@ -392,8 +392,8 @@ def make_calculations(
             y_triangle.append(a_r_vals[j] * x_r_vals[j][i])
         y_triangle_vals.append(sum(y_triangle))
 
-    significant_coefs = 5  # TODO: coincidence that all coefs are significant
-    if len(matrix[0]) == 5:  # TODO: it's variant 2
+    significant_coefs = 5  # coincidence that all coefs are significant
+    if len(matrix[0]) == 5:  # it's variant 2
         significant_coefs = 6
     s2_ad = sum((y_triangle - avg) ** 2 for y_triangle, avg in zip(y_triangle_vals, avg_vals)) / (N - significant_coefs)
     logger.debug(f"N - significant coefs: {N - significant_coefs}")
@@ -469,9 +469,21 @@ def get_grubbs_criterion(m: float, alpha: float) -> float:
 def get_fisher_matrix(alpha: float) -> dict[str, list[float]]:
     matrix = {}
     if alpha == 0.05:
-        matrix.update({})
-    if alpha == 0.1:
-        matrix.update({})
+        matrix = {
+            1: [161, 18.5, 10.1, 7.71, 6.61, 5.99, 5.59, 5.32, 5.12, 4.96],
+            2: [200, 19, 9.55, 6.94, 5.79, 5.14, 4.74, 4.46, 4.26, 4.1],
+            3: [216, 19.2, 9.28, 6.59, 5.41, 4.76, 4.35, 4.07, 3.86, 3.71],
+            4: [225, 19.2, 9.12, 6.39, 5.19, 4.53, 4.12, 3.84, 3.63, 3.48],
+            5: [230, 19.3, 9.01, 6.26, 5.05, 4.39, 3.97, 3.69, 3.48, 3.33],
+        }
+    elif alpha == 0.1:
+        matrix = {
+            1: [39.9, 8.53, 5.54, 4.54, 4.06, 3.78, 3.59, 3.46, 3.36, 3.29],
+            2: [49.5, 9, 5.46, 4.32, 3.78, 3.46, 3.26, 3.11, 3.01, 2.92],
+            3: [53.6, 9.16, 5.39, 4.19, 3.62, 3.29, 3.07, 2.92, 2.81, 2.73],
+            4: [55.8, 9.24, 5.34, 4.11, 3.52, 3.18, 2.96, 2.81, 2.69, 2.61],
+            5: [57.2, 9.29, 5.31, 4.05, 3.45, 3.11, 2.88, 2.73, 2.61, 2.52],
+        }
     return matrix
 
 
@@ -484,11 +496,109 @@ def get_fisher(row: int, col: int, alpha: float) -> float | None:
         }
     elif alpha == 0.1:
         table = {
+            (2, 2): 9,
             (3, 3): 5.39,
             (4, 4): 4.11,
-            (2, 2): 9,
         }
     return table.get((row, col))
+
+
+def get_student_matrix() -> dict[float, list[float]]:
+    matrix = {
+        0.2: [0] * 9
+        + [
+            1.383,
+            1.372,
+            0,
+            1.3562,
+            0,
+            1.345,
+            0,
+            1.336,
+            0,
+            1.3304,
+            0,
+            1.3253,
+            0,
+            1.3212,
+            0,
+            1.3178,
+            0,
+            1.315,
+            0,
+            1.3125,
+        ],
+        0.1: [0] * 9
+        + [
+            1.8331,
+            1.8125,
+            0,
+            1.7823,
+            0,
+            1.7613,
+            0,
+            1.745,
+            0,
+            1.7341,
+            0,
+            1.7247,
+            0,
+            1.7117,
+            0,
+            1.7109,
+            0,
+            1.705,
+            0,
+            1.7011,
+        ],
+        0.05: [0] * 9
+        + [
+            2.2622,
+            2.2281,
+            0,
+            2.1788,
+            0,
+            2.1448,
+            0,
+            2.119,
+            0,
+            2.1009,
+            0,
+            2.086,
+            0,
+            2.0739,
+            0,
+            2.0639,
+            0,
+            2.059,
+            0,
+            2.0484,
+        ],
+        0.02: [0] * 9
+        + [
+            2.8214,
+            2.7638,
+            0,
+            2.681,
+            0,
+            2.6245,
+            0,
+            2.583,
+            0,
+            2.5514,
+            0,
+            2.528,
+            0,
+            2.5083,
+            0,
+            2.4922,
+            0,
+            2.478,
+            0,
+            2.4671,
+        ],
+    }
+    return matrix
 
 
 def get_student(m: float, N: int, alpha: float) -> float | None:

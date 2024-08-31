@@ -122,7 +122,7 @@ AUTHENTICATION_BACKENDS = [
 
 # ACCOUNT_EMAIL_REQUIRED = True
 # ACCOUNT_UNIQUE_EMAIL = True
-# ACCOUNT_EMAIL_VERIFICATION = "mandatory"  # TODO: turn on
+# ACCOUNT_EMAIL_VERIFICATION = "mandatory"
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 
