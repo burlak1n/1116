@@ -89,8 +89,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     const ctxSession = document.getElementById("lastPersonalStatChart").getContext("2d");
                     const ctxCommon = document.getElementById("StatChart").getContext("2d");
 
-                    sessionChart = createChart(ctxSession, data.labels, data.sessionStats, "Статистика последней сессии");
-                    commonChart = createChart(ctxCommon, data.labels, data.commonStats, "Средняя статистика по всем ученикам");
+                    sessionChart = createChart(ctxSession, data.labels, data.sessionStats, "Статистика последнего контрольного режима");
+                    commonChart = createChart(ctxCommon, data.labels, data.commonStats, "Статистика по всем пользователям");
                 }
 
                 const ctxPersonal = personalChartCanvas.getContext("2d");

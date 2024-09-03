@@ -3,10 +3,10 @@
 {% include 'head.html' %}
 <body class="bg-bg text-text">
   {% include 'menu.html' %}
-  <main class="flex items-center justify-center w-screen mt-10 px-40">
-    <div class="flex flex-col bg-white w-full h-[33rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-5 relative">
+  <main class="flex items-center justify-center w-screen mt-8 px-40">
+    <div class="flex flex-col bg-white w-full h-[33rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.15)] rounded-xl py-5 relative">
       {% include 'experiment_planning/info_button.html' %}
-      <div class="flex justify-between px-10">
+      <div class="flex justify-between px-10 custom-margin-left">
         <h1></h1>
         <h1 class="flex justify-center text-3xl font-semibold">Этап 4.1: выбор значений для матрицы планирования</h1>
         {% include 'feedback_button.html' %}
@@ -18,22 +18,46 @@
         <div class="flex justify-center gap-x-20">
           <div class="grid items-center justify-center">
             <span class="text-center my-6 font-medium">Выберите необходимые столбцы для матрицы планирования</span>
-            <table class="flex justify-center">
-              <tbody>
-                <tr>
-                  <td class="cellHeader">Столбец</td>
-                  <td class="cellHeader w-24">Матрица планирования</td>
-                </tr>
-                {% for coef_name in planning_matrix_columns %}
-                    <tr>
-                      <td class="cellInactive px-5">{{ coef_name }}</td>
-                      <td class="borderCell"><input id="stage4_1_columns" class="pl-2 w-full"
-                                                    type="checkbox" name="stage4_1_columns"
-                                                    data-save-group="stage4_1_columns" value="{{ coef_name }}"></td>
-                    </tr>
-                  {% endfor %}
-              </tbody>
-            </table>
+              <div class="flex justify-center items-center gap-4">
+                {% if first_chunk %}
+                <table class="flex justify-center">
+                    <tbody>
+                        <tr>
+                            <td class="cellHeader">Столбец</td>
+                            <td class="cellHeader w-24">Матрица планирования</td>
+                        </tr>
+                        {% for coef_name in first_chunk %}
+                        <tr>
+                            <td class="cellInactive px-5">{{ coef_name }}</td>
+                            <td class="borderCell">
+                                <input id="stage4_1_columns" class="pl-2 w-full" type="checkbox" name="stage4_1_columns" data-save-group="stage4_1_columns" value="{{ coef_name }}">
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% endif %}
+
+                {% if second_chunk %}
+                <table class="flex justify-center">
+                    <tbody>
+                        <tr>
+                            <td class="cellHeader">Столбец</td>
+                            <td class="cellHeader w-24">Матрица планирования</td>
+                        </tr>
+                        {% for coef_name in second_chunk %}
+                        <tr>
+                            <td class="cellInactive px-5">{{ coef_name }}</td>
+                            <td class="borderCell">
+                                <input id="stage4_1_columns" class="pl-2 w-full" type="checkbox" name="stage4_1_columns" data-save-group="stage4_1_columns" value="{{ coef_name }}">
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% endif %}
+              </div>
+
           </div>
         </div>
       </div>
@@ -57,7 +81,7 @@
   <div class="flex items-center justify-between w-screen mt-8 px-40">
     <a href="{% url 'experiment_planning_3' %}"
       class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Назад</a>
-    {% if last_completed_step >= 4 or True %}
+    {% if last_completed_step >= 4 or user.is_staff %}
     <a href="{% url 'experiment_planning_4_2' %}"
       class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton next-button">Далее</a>
     {% else %}

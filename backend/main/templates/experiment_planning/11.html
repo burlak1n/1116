@@ -3,8 +3,8 @@
 {% include 'head.html' %}
 <body class="bg-bg text-text">
   {% include 'menu.html' %}
-  <main class="flex items-center justify-center w-screen mt-10 px-40">
-    <div class="flex flex-col bg-white w-full h-[33rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-5 relative">
+  <main class="flex items-center justify-center w-screen mt-8 px-40">
+    <div class="flex flex-col bg-white w-full h-[33rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.15)] rounded-xl py-5 relative">
       {% include 'experiment_planning/info_button.html' %}
       <div class="flex justify-between px-10">
         <h1></h1>
@@ -33,15 +33,15 @@
                 </thead>
                 <tbody>
                 {% load index %}
-                {% for i in '01234567'|make_list %}
+                {% for i in 0|to:rows_num_sm %}
                 <tr>
                   {% for header_cell, lst in calculated_values.items %}
                     <td class="cellInactive pl-2 w-14">{{ lst|index:i }}</td>
                   {% endfor %}
-                  {% if i == '0' %}
-                  <td class="borderCell w-12" rowspan="8"><input class="w-full h-56 pl-2" type="number" step="any"
+                  {% if i == 0 %}
+                  <td class="borderCell w-12" rowspan="16"><input class="w-full h-56 pl-2" type="number" step="any"
                                                                  name="stage11_s2_y" data-save-group="stage11_s2_y"></td>
-                  <td class="borderCell w-12" rowspan="8"><input class="w-full h-56 pl-2" type="number" step="any"
+                  <td class="borderCell w-12" rowspan="16"><input class="w-full h-56 pl-2" type="number" step="any"
                                                                  name="stage11_s2_a" data-save-group="stage11_s2_a"></td>
                   {% endif %}
                 </tr>
@@ -88,7 +88,7 @@
   <div class="flex items-center justify-between w-screen mt-8 px-40">
     <a href="{% url 'experiment_planning_10' %}"
       class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Назад</a>
-    {% if last_completed_step >= 11 or True %}
+    {% if last_completed_step >= 11 or user.is_staff %}
     <a href="{% url 'experiment_planning_12' %}"
       class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton next-button">Далее</a>
     {% else %}

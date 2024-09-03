@@ -2,10 +2,10 @@
 <html lang="en">
 {% include 'head.html' %}
 
-<body class="bg-bg text-text">
+<body class="bg-bg text-text overflow-x-hidden">
   {% include 'menu.html' %}
   <main class="flex items-center justify-center w-screen mt-8 px-40">
-    <div class="flex flex-col bg-white w-full h-[33rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-4 relative">
+    <div id="dynamic-container" class="flex flex-col bg-white w-full h-[33rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.15)] rounded-xl py-4 relative">
       {% include 'experiment_planning/info_button.html' %}
       <div class="flex justify-between items-center px-10">
         <h1></h1>
@@ -18,7 +18,7 @@
       <div class="px-40 mt-2">
 
         <div class="flex justify-center gap-x-20">
-          <div class="grid items-center justify-center">
+          <div class="grid items-center justify-center custom-margin-left">
             <span class="text-center my-4 font-medium">Заполните поля <br> Значения округите до 3-х знаков после запятой</span>
             <table id="tableLeft" class="ease-in-out duration-500">
               <thead>
@@ -36,7 +36,7 @@
               </thead>
               <tbody>
                 {% load index %}
-                {% for i in '01234567'|make_list %}
+                {% for i in 0|to:rows_num_sm %}
                 <tr>
                   {% for header_cell, lst in experiments_result_matrix.items %}
                     {% if lst|index:i != None %}
@@ -46,11 +46,11 @@
                     {% endif %}
                   {% endfor %}
                   {% for col in calculation_matrix_columns %}
-                  <td class="borderCell"><input class="pl-2 w-14" type="number" name="{{ col }}" data-save-group="{{ col }}" step="any"></td>
+                  <td class="borderCell"><input class="pl-2 w-15" type="number" name="{{ col }}" data-save-group="{{ col }}" step="any"></td>
                   {% endfor %}
 
-                  {% if i == '0' %}
-                  <td class="borderCell bg-cell narrow-cell" rowspan="8"><button class="px-1" onclick="pasteFromClipboard()">
+                  {% if i == 0 %}
+                  <td class="borderCell bg-cell narrow-cell" rowspan="16"><button id="pasteButton" class="px-1" onclick="pasteFromClipboard()">
                     Нажмите, чтобы вставить вычисления из буфера обмена (разделитель — табуляция)</button>
                   {% endif %}
                 </tr>
@@ -68,26 +68,57 @@
           class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
       </div>
       </form>
+      <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          var button = document.getElementById('pasteButton');
+          var clickTimeout = null; // Хранит идентификатор таймера
+
+          button.addEventListener('click', function() {
+            // Если таймер уже установлен, значит, выполнялся предыдущий клик
+            if (clickTimeout) {
+              clearTimeout(clickTimeout);
+              clickTimeout = null; // Сбрасываем таймер
+              return; // Возвращаемся, если мы уже выполняли клик
+            }
+
+            // Устанавливаем таймер для имитации двойного клика
+            clickTimeout = setTimeout(function() {
+              // Выполняем двойной клик
+              button.dispatchEvent(new MouseEvent('click', {
+                bubbles: true,
+                cancelable: true,
+                view: window
+              }));
+              clickTimeout = null; // Сбрасываем таймер после выполнения
+            }, 100); // Задержка, чтобы обработать асинхронные операции
+          });
+        });
+      </script>
       <script src="{% static 'app/js/form_saver.js' %}"></script>
       <script src="{% static 'app/js/table_form_validation.js' %}"></script>
       <script>
           var fieldsToCheck = ['stage5_y_avg', 'stage5_s2', 'stage5_s', 'stage5_u_min', 'stage5_u_max'];
           setupFormValidation(fieldsToCheck, 'experimentForm', 5, "{% url 'experiment_planning_6' %}");
       </script>
+      <script src="{% static 'app/js/dynamic_container.js' %}"></script>
+      <script>
+          const rowsNumSm = {{ rows_num_sm }};
+          setContainerHeight(rowsNumSm);
+      </script>
       <div class="flex items-center absolute bottom-6 left-64">
         <span class="score-display">Балл: <span id="score">0</span></span>
       </div>
     </div>
   </main>
-  <div class="flex items-center justify-between w-screen mt-10 px-40">
+  <div class="flex items-center justify-between w-screen mt-8 px-40">
     <a href="{% url 'experiment_planning_4_2' %}"
-      class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Назад</a>
-        {% if last_completed_step >= 5 or True %}
+      class="bg-button rounded-lg text-white px-14 py-3 mb-8 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Назад</a>
+        {% if last_completed_step >= 5 or user.is_staff %}
     <a href="{% url 'experiment_planning_6' %}"
-      class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton next-button">Далее</a>
+      class="bg-button rounded-lg text-white px-14 py-3 mb-8 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton next-button">Далее</a>
     {% else %}
     <a href="{% url 'experiment_planning_6' %}"
-      class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton next-button disabled">Далее</a>
+      class="bg-button rounded-lg text-white px-14 py-3 mb-8 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton next-button disabled">Далее</a>
     {% endif %}
   </div>
   {% include 'sidebar.html' %}

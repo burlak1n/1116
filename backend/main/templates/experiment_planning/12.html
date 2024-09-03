@@ -3,8 +3,8 @@
 {% include 'head.html' %}
 <body class="bg-bg text-text">
   {% include 'menu.html' %}
-  <main class="flex items-center justify-center w-screen mt-10 px-40">
-    <div class="flex flex-col bg-white w-full h-[33rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.3)] rounded-xl py-5 relative">
+  <main class="flex items-center justify-center w-screen mt-8 px-40">
+    <div class="flex flex-col bg-white w-full h-[33rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.15)] rounded-xl py-5 relative">
       {% include 'experiment_planning/info_button.html' %}
       <div class="flex justify-between px-10">
         <h1></h1>
@@ -37,16 +37,15 @@
       <div class="flex items-center absolute bottom-6 left-64">
         <span class="score-display">Балл: <span id="score">0</span></span>
       </div>
-      <div class="grid absolute bottom-5 left-8 gap-y-5">
+      <div class="grid absolute bottom-5 left-8">
         <button id="table12Btn"
           class="bg-button rounded-lg text-white px-8 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Значения коэффициентов</button>
       </div>
-      <div id="table12" class="hidden absolute bottom-24 left-8">
+      <div id="table12" class="hidden absolute bottom-20 left-8">
         <table class="shadow-[0_0_10px_0px_rgba(0,0,0,0.3)]">
           <tbody>
             <tr>
               <td class="cellHeader border-gray-500" rowspan="2"></td>
-              <td class="cellHeader border-gray-500" colspan="5">1...120</td>
             </tr>
             <tr>
               {% for header_cell in student_matrix.keys %}
@@ -54,10 +53,10 @@
               {% endfor %}
             </tr>
             {% load index %}
-            {% for i in '01234567'|make_list %}
+            {% for i in student_rows %}
             <tr>
-              <td class="cellHeader border-gray-500 px-4">{{ i|add:"3" }}</td>
-              {% for header_cell, lst in fisher_matrix_0.items %}
+              <td class="cellHeader border-gray-500 px-4">{{ i }}</td>
+              {% for header_cell, lst in student_matrix.items %}
                 <td class="cellHeader px-3 bg-white">{{ lst|index:i }}</td>
               {% endfor %}
             </tr>
@@ -85,7 +84,7 @@
   <div class="flex items-center justify-between w-screen mt-8 px-40">
     <a href="{% url 'experiment_planning_11' %}"
       class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Назад</a>
-    {% if last_completed_step >= 12 or True %}
+    {% if last_completed_step >= 12 or user.is_staff %}
     <a href="{% url 'experiment_planning_13' %}"
       class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton next-button">Далее</a>
     {% else %}

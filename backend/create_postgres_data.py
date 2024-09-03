@@ -26,85 +26,113 @@ factors = [
     (1, "x20", 6.0, "Δ2", 1.0),
     (1, "x30", 10.0, "Δ3", 2.0),
     (1, "x40", 0.0, "Δ4", 0.0),
-    # (2, "x10", 1.5, "delta1", 0.5),
+    #
+    (2, "x10", 1.5, "Δ1", 0.5),
+    (2, "x20", 8.0, "Δ2", 2.0),
+    (2, "x30", 10.0, "Δ3", 2.0),
+    (2, "x40", 12.0, "Δ4", 2.0),
+    #
+    (3, "x10", 8.2, "Δ1", 1.2),
+    (3, "x20", 4.4, "Δ2", 0.8),
+    (3, "x30", 12.0, "Δ3", 3.0),
+    (3, "x40", 15.3, "Δ4", 0.0),
+    #
+    (4, "x10", 7.5, "Δ1", 2.1),
+    (4, "x20", 5.7, "Δ2", 1.3),
+    (4, "x30", 13.4, "Δ3", 2.5),
+    (4, "x40", 14.1, "Δ4", 0.0),
+    #
+    (5, "x10", 8.2, "Δ1", 1.9),
+    (5, "x20", 6.5, "Δ2", 1.1),
+    (5, "x30", 12.7, "Δ3", 3.0),
+    (5, "x40", 15.3, "Δ4", 0.0),
+    #
+    (6, "x10", 58.4, "Δ1", 11.2),
+    (6, "x20", 64.3, "Δ2", 8.7),
+    (6, "x30", 62.8, "Δ3", 4.1),
+    (6, "x40", 69.5, "Δ4", 0.0),
 ]
 planning_experiments = [
-    (4.0, 0.05),
-    # (3.0, 0.01),
+    # m, alpha, dof
+    (4.0, 0.05, 3),
+    (5.0, 0.1, 10),
+    (4.0, 0.1, 4),
+    (4.0, 0.05, 3),
+    (3.0, 0.1, 3),
+    (3.0, 0.05, 3),
 ]
 
 test_users = [
-    {"username": "user1", "password": "pass1", "email": "user1@example.com"},
-    {"username": "user2", "password": "pass2", "email": "user2@example.com"},
-    {"username": "user3", "password": "pass3", "email": "user3@example.com"},
-    {"username": "user4", "password": "pass4", "email": "user4@example.com"},
-    {"username": "user5", "password": "pass5", "email": "user5@example.com"},
-    {"username": "user6", "password": "pass6", "email": "user6@example.com"},
-    {"username": "user7", "password": "pass7", "email": "user7@example.com"},
-    {"username": "admin", "password": "admin", "email": "admin@admin.ru"},
-    {"username": "vasya", "password": "promprog", "email": "vasya@vasya.ru"},
+    {"username": "user1", "password": "pass1", "email": "user1@example.com", "first_name": "Ivanov Ivan"},
+    {"username": "user2", "password": "pass2", "email": "user2@example.com", "first_name": "Иванов Иван"},
+    {"username": "user3", "password": "pass3", "email": "user3@example.com", "first_name": "Петров Петр Петрович"},
+    {"username": "user4", "password": "pass4", "email": "user4@example.com", "first_name": "Ivanov Ivan Ivanovich"},
+    {"username": "user5", "password": "pass5", "email": "user5@example.com", "first_name": "Кызы Кызы"},
+    {"username": "user6", "password": "pass6", "email": "user6@example.com", "first_name": "Иванова Анна Игоревна"},
+    {"username": "user7", "password": "pass7", "email": "user7@example.com", "first_name": "Петрова Анна Игоревна"},
+    {"username": "admin", "password": "admin", "email": "admin@admin.ru", "first_name": "Алексеев Алексей Алексеевич"},
+    {"username": "vasya", "password": "promprog", "email": "vasya@vasya.ru", "first_name": "Ван"},
 ]
 
 test_data = [
-    (1, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=30), 1, 5, 2),
-    (1, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=30), 2, 4, 3),
-    (1, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=20), 1, 10, 2),
-    # должно вывести 4 (за последний час сделал несколько попыток)
-    (2, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=10), 1, 7, 1),
-    (
-        2,
-        "EXPERIMENT_PLANNING",
-        datetime.now() - timedelta(minutes=5),
-        1,
-        15,
-        1,
-    ),  # attempt, completed_step, variant
-    # должно вывести 15 (одна попытка, несколько выполненных шагов)
-    (3, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=37), 3, 3, 1),
-    (3, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=35), 3, 8, 1),
-    (3, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=35), 3, 9, 1),
-    # должно вывести 9 (одна попытка, несколько выполненных шагов)
-    (4, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=35), 1, 10, 3),
-    # должно вывести 10 (одна попытка, один выполненный шаг)
-    (5, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=86), 3, 0, 1),
-    (5, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=85), 3, 1, 1),
-    # должно вывести ничего (все попытки за пределами часа)
-    (6, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=80), 1, 9, 1),
-    (
-        6,
-        "EXPERIMENT_PLANNING",
-        datetime.now() - timedelta(minutes=37),
-        2,
-        3,
-        1,
-    ),
-    # должно вывести 3 (одна попытка за пределом часа)
-    (
-        7,
-        "EXPERIMENT_PLANNING",
-        datetime.now() - timedelta(minutes=30),
-        1,
-        5,
-        2,
-    ),  # attempt, completed_step, variant
-    (7, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=30), 2, 3, 1),
-    (7, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=20), 1, 10, 2),
-    # должно вывести 3 (за последний час сделал несколько попыток)
-    (8, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=80), 1, 5, 2),
-    (8, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=30), 2, 7, 1),
-    (8, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=80), 1, 10, 2),
-    # должно вывести 7 (некоторые попытки за пределом часа)
-    (9, "EXPERIMENT_PLANNING", datetime.now() - timedelta(minutes=10), 2, 7, 1),
-    (
-        9,
-        "EXPERIMENT_PLANNING",
-        datetime.now() - timedelta(minutes=5),
-        2,
-        14,
-        1,
-    ),  # attempt, completed_step, variant
-    # должно вывести 14 (одна попытка, несколько выполненных шагов)
-    # итого 4 15 9 10 3 3 7 14 (актуально только при фильтре в час)
+    # user_id, ra_type, exam_id, completed_step_at, attempt, completed_step, variant, mistakes, score
+    (2, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1200, seconds=30), 1, 0, 1, None, None),
+    (2, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1200, seconds=25), 1, 1, 1, None, None),
+    (2, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1193, seconds=26), 1, 2, 1, None, None),
+    (2, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1186, seconds=27), 1, 3, 1, None, None),
+    (2, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1178, seconds=28), 1, 4, 1, None, None),
+    (2, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1170, seconds=29), 1, 5, 1, None, None),
+    (2, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1163, seconds=30), 1, 6, 1, None, None),
+    (2, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1155, seconds=31), 1, 7, 1, None, None),
+    (2, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1147, seconds=32), 1, 8, 1, None, None),
+    (2, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1139, seconds=33), 1, 9, 1, None, None),
+    (2, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1132, seconds=34), 1, 10, 1, None, None),
+    (2, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1124, seconds=35), 1, 11, 1, None, None),
+    (2, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1116, seconds=36), 1, 12, 1, None, None),
+    (2, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1108, seconds=37), 1, 13, 1, None, None),
+    (2, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1101, seconds=38), 1, 14, 1, None, None),
+    (2, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1093, seconds=39), 1, 15, 1, None, None),
+    (2, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1082, seconds=15), 1, 16, 1, None, None),
+    (2, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1070, seconds=32), 1, 17, 1, 2, 158),
+    #
+    (3, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1200, seconds=45), 1, 0, 1, None, None),
+    (3, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1198, seconds=15), 1, 1, 1, None, None),
+    (3, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1191, seconds=33), 1, 2, 1, None, None),
+    (3, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1184, seconds=27), 1, 3, 1, None, None),
+    (3, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1176, seconds=49), 1, 4, 1, None, None),
+    (3, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1168, seconds=12), 1, 5, 1, None, None),
+    (3, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1161, seconds=30), 1, 6, 1, None, None),
+    (3, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1153, seconds=45), 1, 7, 1, None, None),
+    (3, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1146, seconds=28), 1, 8, 1, None, None),
+    (3, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1138, seconds=55), 1, 9, 1, None, None),
+    (3, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1131, seconds=20), 1, 10, 1, None, None),
+    (3, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1123, seconds=42), 1, 11, 1, None, None),
+    (3, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1115, seconds=55), 1, 12, 1, None, None),
+    (3, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1107, seconds=18), 1, 13, 1, None, None),
+    (3, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1100, seconds=50), 1, 14, 1, None, None),
+    (3, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1092, seconds=22), 1, 15, 1, None, None),
+    (3, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1081, seconds=10), 1, 16, 1, None, None),
+    (3, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1069, seconds=39), 1, 17, 1, 9, 119),
+    #
+    (4, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1195, seconds=40), 1, 0, 3, None, None),
+    (4, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1187, seconds=22), 1, 1, 3, None, None),
+    (4, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1179, seconds=55), 1, 2, 3, None, None),
+    (4, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1173, seconds=10), 1, 3, 3, None, None),
+    (4, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1165, seconds=35), 1, 4, 3, None, None),
+    (4, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1158, seconds=20), 1, 5, 3, None, None),
+    (4, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1150, seconds=45), 1, 6, 3, None, None),
+    (4, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1143, seconds=18), 1, 7, 3, None, None),
+    (4, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1135, seconds=49), 1, 8, 3, None, None),
+    (4, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1128, seconds=30), 1, 9, 3, None, None),
+    (4, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1120, seconds=55), 1, 10, 3, None, None),
+    (4, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1113, seconds=40), 1, 11, 3, None, None),
+    (4, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1106, seconds=12), 1, 12, 3, None, None),
+    (4, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1098, seconds=35), 1, 13, 3, None, None),
+    (4, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1091, seconds=5), 1, 14, 3, None, None),
+    (4, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1083, seconds=25), 1, 15, 3, None, None),
+    (4, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1075, seconds=40), 1, 16, 3, None, None),
+    (4, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1066, seconds=20), 1, 17, 3, 0, 194),
+    #
 ]
 
 with psycopg2.connect(**db_config) as conn:
@@ -117,27 +145,28 @@ with psycopg2.connect(**db_config) as conn:
             hashed_password = make_password(user_data["password"])
             cursor.execute(
                 """
-                INSERT INTO auth_user (username, password, email, is_superuser, is_staff, is_active, date_joined, first_name, last_name)
-                VALUES (%s, %s, %s, %s, %s, %s, NOW(), %s, %s)
+                INSERT INTO auth_user (username, password, email, is_superuser, is_staff, is_active, date_joined, first_name, last_name, study_group)
+                VALUES (%s, %s, %s, %s, %s, %s, NOW(), %s, %s, %s)
                 """,
                 (
                     user_data["username"],
                     hashed_password,
                     user_data["email"],
                     False,
-                    False,
+                    True if user_data["username"] == "admin" else False,
                     True,
+                    user_data["first_name"],
                     "",
-                    "",
+                    "МКС234",
                 ),
             )
 
-        for m, alpha in planning_experiments:
+        for m, alpha, dof in planning_experiments:
             cursor.execute(
                 """
-            INSERT INTO experiment_plannings (m, alpha) VALUES (%s, %s)
+            INSERT INTO experiment_plannings (m, alpha, dof) VALUES (%s, %s, %s)
             """,
-                (m, alpha),
+                (m, alpha, dof),
             )
 
         for (
@@ -154,10 +183,16 @@ with psycopg2.connect(**db_config) as conn:
                 (experiment_id, factor_name, factor_value, delta_name, delta_value),
             )
 
+        cursor.execute(
+            """
+            INSERT INTO exams (comment, is_active) VALUES (%s, %s)
+            """,
+            ("тестовое занятие", False),
+        )
         insert_query = sql.SQL(
             """
-                    INSERT INTO user_actions (user_id, regression_analysis_type, completed_step_at, attempt_num, completed_step_num, variant_num)
-                    VALUES (%s, %s, %s, %s, %s, %s)
+                    INSERT INTO user_actions (user_id, regression_analysis_type, exam_id, completed_step_at, attempt_num, completed_step_num, variant_num, mistakes, score)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """
         )
 

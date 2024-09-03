@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.urls import path, include
 
 from main import views as main_views
-from main.views import logout_view
+from main.views import logout_view, user_results_ajax
 
 handler403 = "main.views.error_403"
 handler404 = "main.views.error_404"
@@ -12,7 +12,13 @@ urlpatterns = [
     path("api/ollama/", main_views.request_to_ollama, name="request_to_ollama"),
     path("accounts/", include("allauth.urls")),
     path("accounts/logout/", logout_view, name="logout"),
-    path("accounts/profile/", main_views.user_profile, name="profile"),
+    path("accounts/profile/", main_views.user_profile, name="profile"),  # если убрать /, то в .dev чек кнопку профиля
+    path(
+        "accounts/profile/manage-exam/",
+        main_views.manage_exam,
+        name="manage_exam",
+    ),
+    path("accounts/profile/ajax/", user_results_ajax, name="user_results_ajax"),
     path("accounts/profile/statistics/", main_views.user_profile_stats, name="profile_stats"),
     path(
         "experiment-planning/activity/",

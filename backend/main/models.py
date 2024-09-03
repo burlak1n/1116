@@ -14,10 +14,9 @@ class CustomUser(AbstractUser):
         unique=True,
         help_text=_("Required. 20 characters or fewer. Letters, digits and @/./+/_ only."),
         validators=[username_validator],
-        error_messages={
-            "unique": _("A user with that username already exists."),
-        },
     )
+    first_name = models.CharField(_("first name"), max_length=50)
+    study_group = models.CharField(max_length=10)
 
     class Meta:
         db_table = "auth_user"
@@ -26,6 +25,7 @@ class CustomUser(AbstractUser):
 class ExperimentPlannings(models.Model):
     m = models.FloatField()
     alpha = models.FloatField()
+    dof = models.IntegerField()
 
     class Meta:
         db_table = "experiment_plannings"
@@ -42,6 +42,14 @@ class Factors(models.Model):
         db_table = "factors"
 
 
+class Exams(models.Model):
+    comment = models.CharField(max_length=30)
+    is_active = models.BooleanField()
+
+    class Meta:
+        db_table = "exams"
+
+
 class UserActions(models.Model):
     class RegressionAnalysisType(models.TextChoices):
         EXPERIMENT_PLANNING = "EXPERIMENT_PLANNING"
@@ -52,7 +60,10 @@ class UserActions(models.Model):
     completed_step_num = models.IntegerField()
     completed_step_at = models.DateTimeField(auto_now_add=True)
     regression_analysis_type = models.CharField(max_length=50, choices=RegressionAnalysisType.choices)
+    exam = models.ForeignKey(to=Exams, on_delete=models.CASCADE, null=True)
     variant_num = models.IntegerField()
+    score = models.DecimalField(max_digits=6, decimal_places=2, null=True)
+    mistakes = models.IntegerField(null=True)
 
     class Meta:
         db_table = "user_actions"

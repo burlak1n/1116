@@ -120,9 +120,9 @@ AUTHENTICATION_BACKENDS = [
     "allauth.account.auth_backends.AuthenticationBackend",
 ]
 
-ACCOUNT_EMAIL_REQUIRED = True
-ACCOUNT_UNIQUE_EMAIL = True
-# ACCOUNT_EMAIL_VERIFICATION = "mandatory"  # TODO: turn on
+# ACCOUNT_EMAIL_REQUIRED = True
+# ACCOUNT_UNIQUE_EMAIL = True
+# ACCOUNT_EMAIL_VERIFICATION = "mandatory"
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 
@@ -166,6 +166,9 @@ STATICFILES_DIRS = [
 LOGIN_REDIRECT_URL = "/accounts/profile"
 
 AUTH_USER_MODEL = "main.CustomUser"
+ACCOUNT_FORMS = {
+    "signup": "main.forms.CustomSignupForm",
+}
 
 CSRF_TRUSTED_ORIGINS = [
     "http://147.45.246.31:8000/",
@@ -175,6 +178,7 @@ CSRF_TRUSTED_ORIGINS = [
 OLLAMA_BACKEND_HOST = "ollama-backend"
 OLLAMA_BACKEND_PORT = 11434
 OLLAMA_BACKEND_HEADERS = {
+    "Content-Type": "application/x-www-form-urlencoded",
     "Content-Type": "application/x-www-form-urlencoded",
 }
 
