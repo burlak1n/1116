@@ -273,9 +273,9 @@ def error_404(request, exception):
 
 
 def experiment_planning_users_activity(request):
-    """Сначала фильтровать из таблицы UserActions по regression_analysis_type="EXPERIMENT_PLANNING",
-    далее по условию (например все записи за последний час).
-    Затем брать максимальные completed_step_num из максимальных (последних) попыток каждого польз-ля.
+    """
+    Сначала фильтровать из таблицы UserActions по regression_analysis_type="EXPERIMENT_PLANNING",
+    затем брать максимальные completed_step_num из максимальных (последних) попыток каждого польз-ля.
     """
 
     last_exam_id = Exams.objects.latest("id").id
