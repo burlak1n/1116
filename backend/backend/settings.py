@@ -172,9 +172,11 @@ ACCOUNT_FORMS = {
 }
 
 CSRF_TRUSTED_ORIGINS = [
-    "http://147.45.246.31:8000/",
-    "http://147.45.246.31/",
+    "https://ex-pla.ru",
 ]
+
+CSRF_COOKIE_SECURE = True
+SESSION_COOKIE_SECURE = True
 
 OLLAMA_BACKEND_HOST = "ollama-backend"
 OLLAMA_BACKEND_PORT = 11434

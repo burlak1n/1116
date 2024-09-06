@@ -29,15 +29,29 @@ services:
 
   nginx:
     build: ./nginx
+    restart: unless-stopped
     volumes:
-       - ./backend:/app
-       - ./backend/docs/_build:/app/docs/_build
-       - ./nginx/nginx.conf:/etc/nginx/conf.d/nginx.conf
+      - ./backend:/app
+      - ./backend/docs/_build:/app/docs/_build
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/nginx.conf
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
     ports:
       - "443:443"
       - "80:80"
     depends_on:
       - web
+
+  certbot:
+    image: certbot/certbot
+    container_name: certbot
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    command: >
+      certonly --webroot -w ${CERTBOT_WEBROOT}
+      --force-renewal --email ${CERTBOT_EMAIL}
+      -d ${CERTBOT_DOMAIN} --agree-tos
 
 
 volumes:
