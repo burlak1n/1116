@@ -163,7 +163,7 @@ STATICFILES_DIRS = [
     os.path.join(BASE_DIR, "static"),
 ]
 
-LOGIN_REDIRECT_URL = "/accounts/profile"
+LOGIN_REDIRECT_URL = "/accounts/profile/"
 
 AUTH_USER_MODEL = "main.CustomUser"
 ACCOUNT_FORMS = {
