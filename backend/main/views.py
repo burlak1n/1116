@@ -383,7 +383,7 @@ def experiment_planning_feedback(request):
         email_message = f"""Сообщение от пользователя {request.user}: {message}
             Этап: {stage}
             Вариант: {request.session.get("variant_number")}"""
-        recipient_list = [settings.EMAIL_HOST_USER]
+        recipient_list = [settings.EMAIL_RECIPIENT]
 
         if message:
             send_mail(

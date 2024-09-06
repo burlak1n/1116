@@ -133,6 +133,7 @@ EMAIL_USE_TLS = True
 EMAIL_HOST_USER = env("BACKEND_EMAIL")
 EMAIL_HOST_PASSWORD = env("BACKEND_EMAIL_APP_PASSWORD")
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+EMAIL_RECIPIENT = env("EMAIL_RECIPIENT")
 
 # Internationalization
 # https://docs.djangoproject.com/en/3.2/topics/i18n/
