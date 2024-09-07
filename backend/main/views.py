@@ -386,13 +386,15 @@ def experiment_planning_feedback(request):
         recipient_list = [settings.EMAIL_RECIPIENT]
 
         if message:
-            send_mail(
-                subject,
-                email_message,
-                settings.DEFAULT_FROM_EMAIL,
-                recipient_list,
-                fail_silently=True,
-            )
+            pass  # TODO: fix
+            # send_mail(
+            #     subject,
+            #     email_message,
+            #     settings.DEFAULT_FROM_EMAIL,
+            #     recipient_list,
+            #     fail_silently=True,
+            # )
+
         if 4 < stage < 5:
             return redirect(reverse(f"experiment_planning_{int(stage)}_{str(stage).split('.')[1]}"))
         return redirect(reverse(f"experiment_planning_{int(stage)}"))
