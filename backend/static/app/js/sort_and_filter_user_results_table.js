@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Функция для обновления таблицы с учетом параметров запроса
     function updateTable(params) {
-        fetch(`/accounts/profile/ajax?sort=${encodeURIComponent(params.sort)}&order=${encodeURIComponent(params.order)}&filter=${encodeURIComponent(params.filter)}`)
+        fetch(`accounts/profile/ajax/?sort=${encodeURIComponent(params.sort)}&order=${encodeURIComponent(params.order)}&filter=${encodeURIComponent(params.filter)}`)
             .then(response => {
                 if (!response.ok) {
                     throw new Error('Network response was not ok');
