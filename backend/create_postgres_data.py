@@ -63,15 +63,15 @@ planning_experiments = [
 ]
 
 test_users = [
-    {"username": "user1", "password": "pass1", "email": "user1@example.com", "first_name": "Ivanov Ivan"},
-    {"username": "user2", "password": "pass2", "email": "user2@example.com", "first_name": "Иванов Иван"},
-    {"username": "user3", "password": "pass3", "email": "user3@example.com", "first_name": "Петров Петр Петрович"},
-    {"username": "user4", "password": "pass4", "email": "user4@example.com", "first_name": "Ivanov Ivan Ivanovich"},
-    {"username": "user5", "password": "pass5", "email": "user5@example.com", "first_name": "Кызы Кызы"},
-    {"username": "user6", "password": "pass6", "email": "user6@example.com", "first_name": "Иванова Анна Игоревна"},
-    {"username": "user7", "password": "pass7", "email": "user7@example.com", "first_name": "Петрова Анна Игоревна"},
-    {"username": "admin", "password": "admin", "email": "admin@admin.ru", "first_name": "Алексеев Алексей Алексеевич"},
-    {"username": "vasya", "password": "promprog", "email": "vasya@vasya.ru", "first_name": "Ван"},
+    {"username": "user1", "password": "b?r2teYhtn", "email": "user1@example.com", "first_name": "Ivanov Ivan"},
+    {"username": "user2", "password": "b?r2teYhtn", "email": "user2@example.com", "first_name": "Иванов Иван"},
+    {"username": "user3", "password": "b?r2teYhtn", "email": "user3@example.com", "first_name": "Петров Петр Петрович"},
+    {"username": "user4", "password": "b?r2teYhtn", "email": "user4@example.com", "first_name": "Ivanov Ivan Ivanovich"},
+    {"username": "user5", "password": "b?r2teYhtn", "email": "user5@example.com", "first_name": "Григорий"},
+    {"username": "user6", "password": "b?r2teYhtn", "email": "user6@example.com", "first_name": "Иванова Анна Игоревна"},
+    {"username": "user7", "password": "b?r2teYhtn", "email": "user7@example.com", "first_name": "Петрова Анна Игоревна"},
+    {"username": "vasya", "password": "b?r2teYhtn", "email": "vasya@vasya.ru", "first_name": "Ван"},
+    {"username": "admin", "password": "dcPx6()X#v", "email": "admin@admin.ru", "first_name": "Варнавский Александр Николаевич"},
 ]
 
 test_data = [
@@ -133,6 +133,24 @@ test_data = [
     (4, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1075, seconds=40), 1, 16, 3, None, None),
     (4, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(days=50, minutes=1066, seconds=20), 1, 17, 3, 0, 194),
     #
+    (5, "EXPERIMENT_PLANNING", 2, datetime.now() - timedelta(days=50, hours=8, minutes=13), 1, 0, 3, None, None),
+    (5, "EXPERIMENT_PLANNING", 2, datetime.now() - timedelta(days=50, hours=8, minutes=3), 1, 1, 3, None, None),
+    (5, "EXPERIMENT_PLANNING", 2, datetime.now() - timedelta(days=50, hours=7, minutes=51), 1, 2, 3, None, None),
+    (5, "EXPERIMENT_PLANNING", 2, datetime.now() - timedelta(days=50, hours=7, minutes=38), 1, 3, 3, None, None),
+    (5, "EXPERIMENT_PLANNING", 2, datetime.now() - timedelta(days=50, hours=7, minutes=25), 1, 4, 3, None, None),
+    (5, "EXPERIMENT_PLANNING", 2, datetime.now() - timedelta(days=50, hours=7, minutes=11), 1, 5, 3, None, None),
+    (5, "EXPERIMENT_PLANNING", 2, datetime.now() - timedelta(days=50, hours=6, minutes=58), 1, 6, 3, None, None),
+    (5, "EXPERIMENT_PLANNING", 2, datetime.now() - timedelta(days=50, hours=6, minutes=45), 1, 7, 3, None, None),
+    (5, "EXPERIMENT_PLANNING", 2, datetime.now() - timedelta(days=50, hours=6, minutes=32), 1, 8, 3, None, None),
+    (5, "EXPERIMENT_PLANNING", 2, datetime.now() - timedelta(days=50, hours=6, minutes=19), 1, 9, 3, None, None),
+    (5, "EXPERIMENT_PLANNING", 2, datetime.now() - timedelta(days=50, hours=6, minutes=5), 1, 10, 3, None, None),
+    (5, "EXPERIMENT_PLANNING", 2, datetime.now() - timedelta(days=50, hours=5, minutes=52), 1, 11, 3, None, None),
+    (5, "EXPERIMENT_PLANNING", 2, datetime.now() - timedelta(days=50, hours=5, minutes=39), 1, 12, 3, None, None),
+    (5, "EXPERIMENT_PLANNING", 2, datetime.now() - timedelta(days=50, hours=5, minutes=25), 1, 13, 3, None, None),
+    (5, "EXPERIMENT_PLANNING", 2, datetime.now() - timedelta(days=50, hours=5, minutes=11), 1, 14, 3, None, None),
+    (5, "EXPERIMENT_PLANNING", 2, datetime.now() - timedelta(days=50, hours=4, minutes=56), 1, 15, 3, None, None),
+    (5, "EXPERIMENT_PLANNING", 2, datetime.now() - timedelta(days=50, hours=4, minutes=42), 1, 16, 3, None, None),
+    (5, "EXPERIMENT_PLANNING", 2, datetime.now() - timedelta(days=50, hours=4, minutes=27), 1, 17, 3, 0, 149),
 ]
 
 with psycopg2.connect(**db_config) as conn:
@@ -157,7 +175,7 @@ with psycopg2.connect(**db_config) as conn:
                     True,
                     user_data["first_name"],
                     "",
-                    "МКС234",
+                    "" if user_data["username"] == "admin" else "МКС234",
                 ),
             )
 
@@ -188,6 +206,12 @@ with psycopg2.connect(**db_config) as conn:
             INSERT INTO exams (comment, is_active) VALUES (%s, %s)
             """,
             ("тестовое занятие", False),
+        )
+        cursor.execute(
+            """
+            INSERT INTO exams (comment, is_active) VALUES (%s, %s)
+            """,
+            ("МКС123 01.09", False),
         )
         insert_query = sql.SQL(
             """

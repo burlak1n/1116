@@ -26,7 +26,7 @@ urlpatterns = [
         name="experiment_planning_users_activity",
     ),
     path(
-        "experiment-planning/start",
+        "experiment-planning/start/",
         main_views.start_experiment_planning,
         name="start_experiment_planning",
     ),
