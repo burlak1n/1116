@@ -46,10 +46,13 @@ function showZoomRecommendation() {
                 }, 100);
 
                 // Обработчик для кнопки "Больше не показывать"
-                document.getElementById('noShowAlertBtn').addEventListener('click', () => {
-                    sessionStorage.setItem('noShowAlert', true);
-                    Swal.close();
-                });
+                const noShowAlertBtn = document.getElementById('noShowAlertBtn');
+                if (noShowAlertBtn) {
+                    noShowAlertBtn.addEventListener('click', () => {
+                        sessionStorage.setItem('noShowAlert', true);
+                        Swal.close();
+                    });
+                }
             },
         }).then((result) => {
             if (result.dismiss === Swal.DismissReason.timer) {
