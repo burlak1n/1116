@@ -640,7 +640,7 @@ def experiment_planning_5(request):
         response = {
             prefix
             + "y_avg": [
-                is_almost_equal(val, ref, 0.001)
+                is_almost_equal(val, ref, 0.01)
                 for val, ref in zip(
                     request.POST.getlist(prefix + "y_avg"),
                     true_calculated_values["y_avg"],
@@ -648,17 +648,17 @@ def experiment_planning_5(request):
             ],
             prefix
             + "s2": [
-                is_almost_equal(val, ref, 0.001)
+                is_almost_equal(val, ref, 0.01)
                 for val, ref in zip(request.POST.getlist(prefix + "s2"), true_calculated_values["s2"])
             ],
             prefix
             + "s": [
-                is_almost_equal(val, ref, 0.001)
+                is_almost_equal(val, ref, 0.01)
                 for val, ref in zip(request.POST.getlist(prefix + "s"), true_calculated_values["s"])
             ],
             prefix
             + "u_min": [
-                is_almost_equal(val, ref, 0.001)
+                is_almost_equal(val, ref, 0.01)
                 for val, ref in zip(
                     request.POST.getlist(prefix + "u_min"),
                     true_calculated_values["u_min"],
@@ -666,7 +666,7 @@ def experiment_planning_5(request):
             ],
             prefix
             + "u_max": [
-                is_almost_equal(val, ref, 0.001)
+                is_almost_equal(val, ref, 0.01)
                 for val, ref in zip(
                     request.POST.getlist(prefix + "u_max"),
                     true_calculated_values["u_max"],
@@ -843,7 +843,7 @@ def experiment_planning_9(request):
         response = {
             prefix
             + "y1": [
-                is_almost_equal(val, ref, 0.001)
+                is_almost_equal(val, ref, 0.01)
                 for val, ref in zip(
                     request.POST.getlist(prefix + "y1"),
                     request.filtered_true_exp_results[prefix + "y1"],
@@ -851,7 +851,7 @@ def experiment_planning_9(request):
             ],
             prefix
             + "y2": [
-                is_almost_equal(val, ref, 0.001)
+                is_almost_equal(val, ref, 0.01)
                 for val, ref in zip(
                     request.POST.getlist(prefix + "y2"),
                     request.filtered_true_exp_results[prefix + "y2"],
@@ -859,7 +859,7 @@ def experiment_planning_9(request):
             ],
             prefix
             + "y3": [
-                is_almost_equal(val, ref, 0.001)
+                is_almost_equal(val, ref, 0.01)
                 for val, ref in zip(
                     request.POST.getlist(prefix + "y3"),
                     request.filtered_true_exp_results[prefix + "y3"],
@@ -870,7 +870,7 @@ def experiment_planning_9(request):
                 is_almost_equal(
                     given_value=given_fisher_value,
                     true_value=request.calculations_after_filter["fisher"],
-                    precision=0.001,
+                    precision=0.01,
                 )
             ),
             prefix + "is_homogenous": request.POST.get(prefix + "is_homogenous") == is_homogenous_answer,
@@ -880,7 +880,7 @@ def experiment_planning_9(request):
                 {
                     prefix
                     + "y4": [
-                        is_almost_equal(val, ref, 0.001)
+                        is_almost_equal(val, ref, 0.01)
                         for val, ref in zip(
                             request.POST.getlist(prefix + "y4"),
                             request.filtered_true_exp_results[prefix + "y4"],
@@ -893,7 +893,7 @@ def experiment_planning_9(request):
                 {
                     prefix
                     + "y5": [
-                        is_almost_equal(val, ref, 0.001)
+                        is_almost_equal(val, ref, 0.01)
                         for val, ref in zip(
                             request.POST.getlist(prefix + "y5"),
                             request.filtered_true_exp_results[prefix + "y5"],
@@ -996,7 +996,7 @@ def experiment_planning_11(request):
         response = {
             prefix
             + "s2_y": [
-                is_almost_equal(given_value=val, true_value=ref, precision=0.001)
+                is_almost_equal(given_value=val, true_value=ref, precision=0.01)
                 for val, ref in zip(
                     request.POST.getlist(prefix + "s2_y"),
                     [request.calculations_after_filter["s2_y"]],
@@ -1004,7 +1004,7 @@ def experiment_planning_11(request):
             ],
             prefix
             + "s2_a": [
-                is_almost_equal(given_value=val, true_value=ref, precision=0.001)
+                is_almost_equal(given_value=val, true_value=ref, precision=0.01)
                 for val, ref in zip(
                     request.POST.getlist(prefix + "s2_a"),
                     [request.calculations_after_filter["s2_a"]],
@@ -1012,7 +1012,7 @@ def experiment_planning_11(request):
             ],
             prefix
             + "t_criterion": [
-                is_almost_equal(given_value=val, true_value=ref, precision=0.001)
+                is_almost_equal(given_value=val, true_value=ref, precision=0.01)
                 for val, ref in zip(
                     request.POST.getlist(prefix + "t_criterion"),
                     request.calculations_after_filter["t_criterion"],
@@ -1288,7 +1288,7 @@ def experiment_planning_16(request):
         response = {
             prefix
             + "y_triangle": [
-                is_almost_equal(given_value=val, true_value=ref, precision=0.001)
+                is_almost_equal(given_value=val, true_value=ref, precision=0.01)
                 for val, ref in zip(
                     request.POST.getlist(prefix + "y_triangle"),
                     request.calculations_after_filter["y_triangle"],
@@ -1296,7 +1296,7 @@ def experiment_planning_16(request):
             ],
             prefix
             + "s2_ad": [
-                is_almost_equal(given_value=val, true_value=ref, precision=0.001)
+                is_almost_equal(given_value=val, true_value=ref, precision=0.01)
                 for val, ref in zip(
                     request.POST.getlist(prefix + "s2_ad"),
                     [request.calculations_after_filter["s2_ad"]],
@@ -1343,7 +1343,7 @@ def experiment_planning_17(request):
             prefix
             + "f_calc": (
                 is_almost_equal(
-                    given_value=given_f_calc, true_value=request.calculations_after_filter["f_calc"], precision=0.001
+                    given_value=given_f_calc, true_value=request.calculations_after_filter["f_calc"], precision=0.01
                 )
             ),
             prefix + "f_table": (true_f_table == float(given_f_table) if given_f_table else False),
