@@ -40,7 +40,7 @@
                 <tr>
                   {% for header_cell, lst in experiments_result_matrix.items %}
                     {% if lst|index:i != None %}
-                    <td class="cellInactive">{{ lst|index:i }}</td>
+                    <td class="cellInactive">{{ lst|index:i|float_comma }}</td>
                     {% else %}
                     <td class="cellInactive pl-2"></td>
                     {% endif %}
