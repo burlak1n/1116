@@ -95,15 +95,15 @@ def get_specified_model(coefficients: dict[str, str], selected_model: str) -> li
 
 def get_specified_model_with_initial_factors(variant: int, optional_component: str) -> str:
     if variant == 1:
-        base = "65.556-1.869(X1-0.5)/0.5+1.081(X2-6)/1+17.806(X3-10)/2"
+        base = "65.494-1.931(X1-0.5)/0.5+1.144(X2-6)/1+17.869(X3-10)/2"
         if optional_component == "x1x2":
-            return base + "-14.194(X1-0.5)/0.5(X2-6)/1"
+            return base + "-14.131(X1-0.5)/0.5(X2-6)/1"
         if optional_component == "x1x3":
-            return base + "+4.531(X1-0.5)/0.5(X3-10)/2"
+            return base + "+4.594(X1-0.5)/0.5(X3-10)/2"
         if optional_component == "x2x3":
-            return base + "-8.719(X2-6)/1(X3-10)/2"
+            return base + "-8.781(X2-6)/1(X3-10)/2"
         if optional_component == "x1x2x3":
-            return base + "+16.506(X1-0.5)/0.5(X2-6)/1(X3-10)/2"
+            return base + "+16.444(X1-0.5)/0.5(X2-6)/1(X3-10)/2"
     elif variant == 2:
         base = "83.371-10.32(X1-1.5)/0.5+8.554(X2-8)/2+17.394(X3-10)/2-44.926(X4-12)/2"
         if optional_component == "x1x2":
@@ -205,7 +205,7 @@ def make_initial_results_matrix(variant_num: int) -> dict[str, list]:
             "x3": [12, 12, 12, 12, 8, 8, 8, 8],
             "y1": [90.4, 92.6, 81.2, 70, 20.2, 94.9, 12.9, 62.5],
             "y2": [91.4, 91.6, 80.2, 71, 19.2, 95.9, 13.9, 61.5],
-            "y3": [89.4, 90.6, 82.2, 72, 20.2, 94.9, 14.9, 62.5],
+            "y3": [89.4, 90.6, 82.2, 72, 20.2, 94.9, 14.9, 60.5],
             "y4": [91.4, 90.6, 79.2, 70, 22.2, 92.9, 12.9, 62.5],
         }
     elif variant_num == 2:
@@ -272,7 +272,7 @@ def make_experiments_results_matrix(
         result_matrix = {
             prefix + "y1": [12.9, 90.4, 94.9, 70, 62.5, 92.6, 20.2, 81.2],
             prefix + "y2": [13.9, 91.4, 95.9, 71, 61.5, 91.6, 19.2, 80.2],
-            prefix + "y3": [14.9, 89.4, 94.9, 72, 62.5, 90.6, 20.2, 82.2],
+            prefix + "y3": [14.9, 89.4, 94.9, 72, 60.5, 90.6, 20.2, 82.2],
             prefix + "y4": [12.9, 91.4, 92.9, 70, 62.5, 90.6, 22.2, 79.2],
         }
     elif variant_num == 2:
