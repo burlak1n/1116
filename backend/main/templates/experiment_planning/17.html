@@ -79,7 +79,7 @@
             {% load index %}
             {% for i in '01234567'|make_list %}
             <tr>
-              <td class="cellHeader border-gray-500 px-4">{{ i|add:"3" }}</td>
+              <td class="cellHeader border-gray-500 px-4">{{ i|add:"1" }}</td>
               {% for header_cell, lst in fisher_matrix_0.items %}
                 <td class="cellHeader px-3 bg-white">{{ lst|index:i }}</td>
               {% endfor %}
@@ -108,7 +108,7 @@
             {% load index %}
             {% for i in '01234567'|make_list %}
             <tr>
-              <td class="cellHeader border-gray-500 px-4">{{ i|add:"3" }}</td>
+              <td class="cellHeader border-gray-500 px-4">{{ i|add:"1" }}</td>
               {% for header_cell, lst in fisher_matrix_1.items %}
                 <td class="cellHeader px-3 bg-white">{{ lst|index:i }}</td>
               {% endfor %}
