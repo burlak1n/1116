@@ -10,7 +10,8 @@ async function pasteFromClipboard() {
 
             cells.forEach((cell, cellIndex) => {
                 if (inputCells[cellIndex]) {
-                    inputCells[cellIndex].value = cell.trim();
+                    const sanitizedValue = cell.trim().replace(',', '.');
+                    inputCells[cellIndex].value = sanitizedValue;
                 }
             });
         });
@@ -19,6 +20,7 @@ async function pasteFromClipboard() {
         console.error('Failed to read clipboard contents: ', err);
     }
 }
+
 
 function saveFormData() {
     const groups = {};
