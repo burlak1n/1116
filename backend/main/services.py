@@ -223,8 +223,8 @@ def make_initial_results_matrix(variant_num: int) -> dict[str, list]:
     elif variant_num == 3:
         matrix = {
             "x1": [0, 1, 1, 0, 1, 0, 0, 1],
-            "x2": [5, 5, 9, 9, 9, 9, 5, 5],
-            "x3": [10, 10, 10, 10, 8, 8, 8, 8],
+            "x2": [3, 3, 5, 5, 5, 5, 3, 3],
+            "x3": [8, 8, 8, 8, 4, 4, 4, 4],
             "y1": [20.4, 26.3, 29.3, 10, 20.2, 30.9, 7.9, 8.5],
             "y2": [25.3, 20.6, 24.2, 8, 19.2, 28.1, 13.9, 15.5],
             "y3": [11.4, 12.4, 13.2, 2, 20.2, 5.9, 18.9, 14.5],
@@ -233,8 +233,8 @@ def make_initial_results_matrix(variant_num: int) -> dict[str, list]:
     elif variant_num == 4:
         matrix = {
             "x1": [1, 0, 0, 1, 0, 1, 1, 0],
-            "x2": [7, 7, 3, 3, 3, 3, 7, 7],
-            "x3": [12, 12, 12, 12, 15, 15, 15, 15],
+            "x2": [3, 3, 1, 1, 1, 1, 3, 3],
+            "x3": [2, 2, 2, 2, 6, 6, 6, 6],
             "y1": [45.1, 27.3, 18.4, 11.7, 23.8, 27.9, 25.6, 16.2],
             "y2": [49.1, 22.7, 20.2, 17.3, 15.8, 23.6, 27.5, 17.9],
             "y3": [42.6, 21.1, 15.4, 15.5, 18.7, 13.4, 19.3, 18.6],
@@ -242,18 +242,18 @@ def make_initial_results_matrix(variant_num: int) -> dict[str, list]:
         }
     elif variant_num == 5:
         matrix = {
-            "x1": [3, 2, 2, 3, 2, 3, 3, 2],
-            "x2": [7, 7, 4, 4, 4, 4, 7, 7],
-            "x3": [12, 12, 12, 12, 15, 15, 15, 15],
+            "x1": [3, 1, 1, 3, 1, 3, 3, 1],
+            "x2": [2, 2, 1, 1, 1, 1, 2, 2],
+            "x3": [4, 4, 4, 4, 6, 6, 6, 6],
             "y1": [37.3, 26.2, 28.4, 33.8, 55.1, 35.6, 21.7, 37.9],
             "y2": [32.7, 27.9, 30.2, 25.8, 59.1, 37.5, 27.3, 33.6],
             "y3": [31.1, 28.6, 25.4, 28.7, 52.6, 29.3, 25.5, 23.4],
         }
     elif variant_num == 6:
         matrix = {
-            "x1": [4, 5, 5, 4, 5, 4, 4, 5],
-            "x2": [8, 8, 5, 5, 5, 5, 8, 8],
-            "x3": [13, 13, 13, 13, 16, 16, 16, 16],
+            "x1": [2, 4, 4, 2, 4, 2, 2, 4],
+            "x2": [7, 7, 5, 5, 5, 5, 7, 7],
+            "x3": [7, 7, 7, 7, 11, 11, 11, 11],
             "y1": [9.7, 32.5, 37.8, 11.2, 10.1, 39.4, 56.3, 10.5],
             "y2": [8.3, 30.4, 39.7, 12.8, 10.2, 37.1, 53.5, 11.9],
             "y3": [6.4, 33.2, 39.3, 14.4, 11.8, 38.1, 52.7, 12.8],
@@ -392,7 +392,7 @@ def make_calculations(
             y_triangle.append(a_r_vals[j] * x_r_vals[j][i])
         y_triangle_vals.append(sum(y_triangle))
 
-    significant_coefs = 5  # coincidence that all coefs are significant
+    significant_coefs = 5  # coincidence that all coefs are significant 4 для варианта 3
     if len(matrix[0]) == 5:  # it's variant 2
         significant_coefs = 6
     s2_ad = sum((y_triangle - avg) ** 2 for y_triangle, avg in zip(y_triangle_vals, avg_vals)) / (N - significant_coefs)
