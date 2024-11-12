@@ -1943,3 +1943,7 @@ span.text-center {
     border-radius: 10px; /* Пример скругления углов */
     padding: 16px; /* Увеличиваем внутренние отступы */
 }
+
+.no-select {
+  user-select: none;
+}
