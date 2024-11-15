@@ -946,7 +946,7 @@ def experiment_planning_10(request):
         response = {
             prefix
             + "model_coefficients": [
-                float(val) == ref if val else ref is None
+                is_almost_equal(given_value=val, true_value=ref, precision=0.01)
                 for val, ref in zip(
                     request.POST.getlist(prefix + "model_coefficients"),
                     request.calculations_after_filter["model_coefficients"],
