@@ -41,7 +41,7 @@ from main.services import (
     filter_experiments,
     clean_none_vals,
     get_user_results,
-    get_student_matrix,
+    get_student_matrix, get_specified_model_str,
 )
 
 logging.basicConfig(level=logging.DEBUG)
@@ -1212,19 +1212,10 @@ def experiment_planning_15(request):
         optional_component=request.session.get("selected_optional_model_component"),
         factors_num=request.factors_num,
     )
-    coefficient_names = [split_component(comp)[0] for comp in split_model(selected_model)]
-    coefficients = list(zip(coefficient_names, request.calculations_after_filter["model_coefficients"]))
-    specified_model = get_specified_model(dict(coefficients), selected_model)
-    specified_model_str = ""
-    for idx, el in enumerate(specified_model):
-        if not el.startswith("-"):
-            if idx == 0:
-                specified_model_str += el
-            else:
-                specified_model_str += "+ " + el
-        else:
-            specified_model_str += "- " + el.strip("-")
-        specified_model_str += " "
+    specified_model_str = get_specified_model_str(
+        selected_model,
+        request.calculations_after_filter["model_coefficients"],
+    )
     true_factors = request.factors.exclude(delta_value=0)
 
     central_values = partly_int_format([factor.factor_value for factor in true_factors])
@@ -1274,6 +1265,14 @@ def experiment_planning_15(request):
 @track_user_progress(stage=16)
 def experiment_planning_16(request):
     prefix = "stage16_"
+    selected_model = get_selected_model(
+        optional_component=request.session.get("selected_optional_model_component"),
+        factors_num=request.factors_num,
+    )
+    specified_model_str = get_specified_model_str(
+        selected_model,
+        request.calculations_after_filter["model_coefficients"],
+    )
     x_cols_dct = get_planning_matrix_dct(
         request.planning_matrix_columns,
         optional_component=request.session.get("selected_optional_model_component"),
@@ -1316,6 +1315,8 @@ def experiment_planning_16(request):
     context = get_base_context(request=request, stage=16)
     context.update(
         {
+            "selected_model": selected_model,
+            "specified_model": specified_model_str,
             "experiments_result_matrix": request.cleaned_true_exp_results,
             "y_columns": request.experiment_results_columns,
             "calculated_values": calculated_values,

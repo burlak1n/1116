@@ -160,6 +160,23 @@ def get_specified_model_with_initial_factors(variant: int, optional_component: s
     return ""
 
 
+def get_specified_model_str(selected_model: str, model_coefficients: list[float]) -> str:
+    coefficient_names = [split_component(comp)[0] for comp in split_model(selected_model)]
+    coefficients = list(zip(coefficient_names, model_coefficients))
+    specified_model = get_specified_model(dict(coefficients), selected_model)
+    specified_model_str = ""
+    for idx, el in enumerate(specified_model):
+        if not el.startswith("-"):
+            if idx == 0:
+                specified_model_str += el
+            else:
+                specified_model_str += "+ " + el
+        else:
+            specified_model_str += "- " + el.strip("-")
+        specified_model_str += " "
+    return specified_model_str
+
+
 def split_component(component: str) -> tuple[str, str]:
     """Split components like 'a1x1x2' into ('a1', 'x1x2')."""
     component = component.replace(" ", "")

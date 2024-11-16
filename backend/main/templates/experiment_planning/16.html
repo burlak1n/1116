@@ -13,8 +13,15 @@
       <hr class="mt-4 border-[1.5px] border-cell2">
       <form id="experimentForm" action="{% url 'experiment_planning_16' %}" method="post">
       {% csrf_token %}
-      <div class="justify-center gap-x-20 px-40 mt-4">
-        <span class="grid text-center my-4 font-medium">Введите расчётные значения</span>
+      <div class="justify-center px-40 mt-4">
+        <div class="flex justify-center gap-x-40">
+          <div class="text-lg text-center font-semibold">
+            Заданная модель: <br> {{ selected_model }}
+          </div>
+          <div class="text-lg text-center font-semibold">
+            Уточнённая модель с закодированными факторами: <br> {{ specified_model }}
+          </div>
+        </div>
         <div class="flex-me items-center justify-center">
           <table>
               <thead>
