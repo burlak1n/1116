@@ -837,6 +837,11 @@ def experiment_planning_9(request):
         request.calculations["calculated_lists_matrix"],
         [prefix + el for el in ["y_avg", "s2", "s", "u_min", "u_max"]],
     )
+    true_fisher_table_value = get_fisher(
+        row=fisher_dof * request.calculations["N"],
+        col=request.calculations["N"] - request.calculations["significant_coefs"],
+        alpha=request.experiment_planning.alpha
+    )
     if request.method == "POST":
         is_homogenous_answer = "yes"
         if len(list(experiments_results_matrix.values())[0]) != len(
@@ -923,7 +928,7 @@ def experiment_planning_9(request):
             "y_columns": request.experiment_results_columns,
             "calculated_values": calculated_values,
             "u_table": get_grubbs_criterion(m=request.experiment_planning.m, alpha=request.experiment_planning.alpha),
-            "f_table": get_fisher(row=fisher_dof, col=fisher_dof, alpha=request.experiment_planning.alpha),
+            "f_table": true_fisher_table_value,
             "rows_num_sm": 2**request.factors_num - 1,
             "variant_num": request.session["variant_number"],
         }
