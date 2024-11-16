@@ -70,19 +70,18 @@
           <tbody>
             <tr>
               <td class="cellHeader border-gray-500" rowspan="2"></td>
-              <td class="cellHeader border-gray-500" colspan="5">1...120</td>
             </tr>
             <tr>
               {% for header_cell in fisher_matrix_0.keys %}
               <td class="cellHeader border-gray-500 px-3">{{ header_cell }}</td>
               {% endfor %}
             </tr>
-            {% for i in '01234567'|make_list %}
+            {% for row_index in fisher_matrix_keys %}
             <tr>
-              <td class="cellHeader border-gray-500 px-4">{{ i|add:"1" }}</td>
-              {% for header_cell, lst in fisher_matrix_0.items %}
-                <td class="cellHeader px-3 bg-white">{{ lst|index:i }}</td>
-              {% endfor %}
+                <td class="cellHeader border-gray-500 px-4">{{ row_index }}</td>
+                {% for column_key, column_values in fisher_matrix_0.items %}
+                <td class="cellHeader px-3 bg-white">{{ column_values|index:forloop.parentloop.counter0 }}</td>
+                {% endfor %}
             </tr>
             {% endfor %}
           </tbody>
@@ -98,7 +97,6 @@
           <tbody>
             <tr>
               <td class="cellHeader border-gray-500" rowspan="2"></td>
-              <td class="cellHeader border-gray-500" colspan="5">1...120</td>
             </tr>
             <tr>
               {% for header_cell in fisher_matrix_1.keys %}
@@ -106,12 +104,12 @@
               {% endfor %}
             </tr>
             {% load index %}
-            {% for i in '01234567'|make_list %}
+            {% for row_index in fisher_matrix_keys %}
             <tr>
-              <td class="cellHeader border-gray-500 px-4">{{ i|add:"1" }}</td>
-              {% for header_cell, lst in fisher_matrix_1.items %}
-                <td class="cellHeader px-3 bg-white">{{ lst|index:i }}</td>
-              {% endfor %}
+                <td class="cellHeader border-gray-500 px-4">{{ row_index }}</td>
+                {% for column_key, column_values in fisher_matrix_1.items %}
+                <td class="cellHeader px-3 bg-white">{{ column_values|index:forloop.parentloop.counter0 }}</td>
+                {% endfor %}
             </tr>
             {% endfor %}
           </tbody>

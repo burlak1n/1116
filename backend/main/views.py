@@ -1368,6 +1368,7 @@ def experiment_planning_17(request):
             "s2_ad": request.calculations_after_filter["s2_ad"],
             "fisher_matrix_0": get_fisher_matrix(alpha=0.05),
             "fisher_matrix_1": get_fisher_matrix(alpha=0.1),
+            "fisher_matrix_keys": list(range(10, 30, 2)),
         }
     )
     return render(request, "experiment_planning/17.html", context)
