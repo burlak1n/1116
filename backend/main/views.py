@@ -1243,9 +1243,9 @@ def experiment_planning_15(request):
             " ", ""
         ).replace(",", ".")
     if request.method == "POST":
-        response = {
-            prefix + "specified_model_with_initial_factors": given_specified_model_with_initial_factors
-            == true_specified_model_with_initial_factors,
+        response = {  # TODO: now false positive answers possible but they have to be very close
+            prefix + "specified_model_with_initial_factors": given_specified_model_with_initial_factors.replace("/1", "")
+            == true_specified_model_with_initial_factors.replace("/1", ""),
         }
         valid_ans = [val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 15:
