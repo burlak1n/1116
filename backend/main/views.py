@@ -818,7 +818,7 @@ def experiment_planning_8(request):
         {
             "fisher_matrix_0": get_fisher_matrix(alpha=0.05),
             "fisher_matrix_1": get_fisher_matrix(alpha=0.1),
-            "fisher_matrix_keys": list(range(10, 30, 2)),
+            "fisher_matrix_keys": list(range(12, 26, 2)) + [28, 32, 64],
             "m": request.experiment_planning.m,
             "alpha": request.experiment_planning.alpha,
         }
@@ -1351,7 +1351,7 @@ def experiment_planning_17(request):
         given_f_table = request.POST.get(prefix + "f_table")
         fisher_dof = int(request.experiment_planning.m) - 1
         true_f_table = get_fisher(
-            row=fisher_dof * request.calculations["N"],
+            row=fisher_dof * request.calculations_after_filter["N"],
             col=request.calculations_after_filter["N"] - request.calculations_after_filter["significant_coefs"],
             alpha=request.experiment_planning.alpha
         )
@@ -1386,7 +1386,7 @@ def experiment_planning_17(request):
             "s2_ad": request.calculations_after_filter["s2_ad"],
             "fisher_matrix_0": get_fisher_matrix(alpha=0.05),
             "fisher_matrix_1": get_fisher_matrix(alpha=0.1),
-            "fisher_matrix_keys": list(range(10, 30, 2)),
+            "fisher_matrix_keys": list(range(12, 26, 2)) + [28, 32, 64],
         }
     )
     return render(request, "experiment_planning/17.html", context)
