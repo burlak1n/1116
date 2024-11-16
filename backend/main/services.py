@@ -402,7 +402,7 @@ def make_calculations(
     logger.debug(f"{N=}, {significant_coefs=}")
     logger.debug(f"s2ad: {s2_ad}")
     logger.debug(f"s2_y: {s2_y}")
-    f_criterion = s2_ad / s2_y
+    f_criterion = round(s2_ad, 3) / round(s2_y, 3)
 
     response = {
         "calculated_lists_matrix": result,
