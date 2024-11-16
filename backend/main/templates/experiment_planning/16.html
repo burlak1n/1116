@@ -16,56 +16,46 @@
       <div class="justify-center gap-x-20 px-40 mt-4">
         <span class="grid text-center my-4 font-medium">Введите расчётные значения</span>
         <div class="flex-me items-center justify-center">
-           <table>
+          <table>
               <thead>
-                <tr>
-                  {% for header_cell in x_cols_dct.keys %}
-                  <td class="cellHeader">{{ header_cell }}</td>
-                  {% endfor %}
-                  {% for header_cell in y_columns %}
-                  <td class="cellHeader">{{ header_cell }}</td>
-                  {% endfor %}
-                  <td class="cellHeader">Ycp</td>
-                  <td class="cellHeader">S2</td>
-                  <td class="cellHeader">S</td>
-                  <td class="cellHeader">Umin</td>
-                  <td class="cellHeader">Umax</td>
-                </tr>
-                </thead>
+                  <tr>
+                      {% for header_cell in x_cols_dct.keys %}
+                      <td class="cellHeader">{{ header_cell }}</td>
+                      {% endfor %}
+                      {% for header_cell in y_columns %}
+                      <td class="cellHeader">{{ header_cell }}</td>
+                      {% endfor %}
+                      <td class="cellHeader">Ycp</td>
+                      <td class="cellHeader">S2</td>
+                      <td class="cellHeader">S</td>
+                      <td class="cellHeader">Umin</td>
+                      <td class="cellHeader">Umax</td>
+                      <td class="cellHeader">Y^</td>
+                      <td class="cellHeader">S2ад</td>
+                  </tr>
+              </thead>
               <tbody>
-                {% load index %}
-                {% for i in 0|to:rows_num_sm %}
-                <tr>
-                  {% for header_cell, lst in x_cols_dct.items %}
-                    <td class="cellInactive">{{ lst|index:i|float_comma }}</td>
+                  {% load index %}
+                  {% for i in 0|to:rows_num_sm %}
+                  <tr>
+                      {% for header_cell, lst in x_cols_dct.items %}
+                      <td class="cellInactive">{{ lst|index:i|float_comma }}</td>
+                      {% endfor %}
+                      {% for header_cell, lst in experiments_result_matrix.items %}
+                      <td class="cellInactive">{{ lst|index:i|float_comma }}</td>
+                      {% endfor %}
+                      {% for header_cell, lst in calculated_values.items %}
+                      <td class="cellInactive">{{ lst|index:i|float_comma }}</td>
+                      {% endfor %}
+                      <td class="borderCell"><input class="pl-2 w-15" type="number" step="any"
+                                                    name="stage16_y_triangle" data-save-group="stage16_y_triangle"></td>
+                      {% if i == 0 %}
+                      <td class="borderCell" rowspan="16"><input class="pl-2 w-16 h-56" type="number" step="any"
+                                                    name="stage16_s2_ad" data-save-group="stage16_s2_ad"></td>
+                      {% endif %}
+                  </tr>
                   {% endfor %}
-                  {% for header_cell, lst in experiments_result_matrix.items %}
-                    <td class="cellInactive">{{ lst|index:i|float_comma }}</td>
-                  {% endfor %}
-                  {% for header_cell, lst in calculated_values.items %}
-                    <td class="cellInactive">{{ lst|index:i|float_comma }}</td>
-                  {% endfor %}
-                </tr>
-                {% endfor %}
               </tbody>
-            </table>
-          <table class="flex justify-center mt-4">
-            <tbody>
-              <tr>
-                <td class="cellHeader">Y^</td>
-                <td class="cellHeader">S2ад</td>
-              </tr>
-              {% for i in 0|to:rows_num_sm %}
-              <tr>
-                <td class="borderCell"><input class="pl-2 w-15" type="number" step="any"
-                                              name="stage16_y_triangle" data-save-group="stage16_y_triangle"></td>
-                {% if i == 0 %}
-                <td class="borderCell" rowspan="16"><input class="pl-2 w-16 h-56" type="number" step="any"
-                                              name="stage16_s2_ad" data-save-group="stage16_s2_ad"></td>
-                {% endif %}
-              </tr>
-              {% endfor %}
-            </tbody>
           </table>
         </div>
       </div>
