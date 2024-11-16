@@ -431,6 +431,8 @@ def make_calculations(
         "y_triangle": [round(y_triangle, 3) for y_triangle in y_triangle_vals],
         "s2_ad": round(s2_ad, 3),
         "f_calc": round(f_criterion, 3),
+        "N": N,
+        "significant_coefs": significant_coefs,
     }
 
     return response
@@ -513,14 +515,14 @@ def get_fisher(row: int, col: int, alpha: float) -> float | None:
     table = None
     if alpha == 0.05:
         table = {
-            (2, 2): 19,
-            (3, 3): 9.28,
+            (16, 3): 3.24,
+            (24, 3): 3.01,
         }
     elif alpha == 0.1:
         table = {
-            (2, 2): 9,
-            (3, 3): 5.39,
-            (4, 4): 4.11,
+            (12, 1): 3.18,
+            (18, 2): 2.62,
+            (28, 1): 2.89,
         }
     return table.get((row, col))
 

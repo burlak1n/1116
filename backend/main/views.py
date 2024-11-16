@@ -783,13 +783,17 @@ def experiment_planning_7(request):
 
 
 @login_required
-@get_experiment_data()
+@get_experiment_data(do_calculations=True)
 @track_user_progress(stage=8)
 def experiment_planning_8(request):
     prefix = "stage8_"
     if request.method == "POST":
         fisher_dof = int(request.experiment_planning.m) - 1
-        true_fisher_table_value = get_fisher(row=fisher_dof, col=fisher_dof, alpha=request.experiment_planning.alpha)
+        true_fisher_table_value = get_fisher(
+            row=fisher_dof * request.calculations["N"],
+            col=request.calculations["N"] - request.calculations["significant_coefs"],
+            alpha=request.experiment_planning.alpha
+        )
         response = {
             prefix
             + "fisher": [
@@ -812,6 +816,7 @@ def experiment_planning_8(request):
         {
             "fisher_matrix_0": get_fisher_matrix(alpha=0.05),
             "fisher_matrix_1": get_fisher_matrix(alpha=0.1),
+            "fisher_matrix_keys": list(range(10, 30, 2)),
             "m": request.experiment_planning.m,
             "alpha": request.experiment_planning.alpha,
         }
@@ -1337,7 +1342,11 @@ def experiment_planning_17(request):
         given_f_calc = request.POST.get(prefix + "f_calc")
         given_f_table = request.POST.get(prefix + "f_table")
         fisher_dof = int(request.experiment_planning.m) - 1
-        true_f_table = get_fisher(fisher_dof, fisher_dof, request.experiment_planning.alpha)
+        true_f_table = get_fisher(
+            row=fisher_dof * request.calculations["N"],
+            col=request.calculations_after_filter["N"] - request.calculations_after_filter["significant_coefs"],
+            alpha=request.experiment_planning.alpha
+        )
         is_adequate_answer = "yes" if request.calculations_after_filter["f_calc"] <= true_f_table else "no"
 
         response = {
