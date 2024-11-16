@@ -445,7 +445,7 @@ def experiment_planning_2(request):
                 is_almost_equal(val, ref, 0.0001) for val, ref in zip(negative_levels, true_negative_levels)
             ],
         }
-        valid_ans = [all(lst) for key, lst in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 2:
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
@@ -485,7 +485,7 @@ def experiment_planning_3(request):
             "m": str(int(true_m)) == request.POST.get("m"),
             "model": is_model_good,
         }
-        valid_ans = [val for key, val in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 3:
             if all(valid_ans):
                 request.session["score"] += len(valid_ans)
@@ -524,7 +524,7 @@ def experiment_planning_4_1(request):
             prefix
             + "columns": [val == ref for val, ref in zip(planning_matrix_columns_mapping, true_planning_matrix_columns)]
         }
-        valid_ans = [val for key, val in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 4.1:
             if all(valid_ans):
                 request.session["score"] += len(valid_ans)
@@ -597,13 +597,13 @@ def experiment_planning_4_2(request):
                 for col in request.experiment_results_columns
             }
         )
-        valid_ans = [all(lst) for key, lst in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 4.2:
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
                 request.session["last_completed_step"] = 4.2
             else:
-                request.session["mistakes"] += 1
+                request.session["mistakes"] += 0.3  # soft penalty
 
         return JsonResponse(response)
 
@@ -673,7 +673,9 @@ def experiment_planning_5(request):
                 )
             ],
         }
-        valid_ans = [all(lst) for key, lst in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
+        logger.info(response.items())
+        logger.info(valid_ans)
         if request.session.get("last_completed_step", 0) < 5:
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
@@ -719,7 +721,7 @@ def experiment_planning_6(request):
                 for val, ref in zip(request.POST.getlist(prefix + "u_table_value"), [true_u_table_value])
             ]
         }
-        valid_ans = [all(lst) for key, lst in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 6:
             request.session["mistakes"] = int(request.session["mistakes"])
             if all(valid_ans):
@@ -757,7 +759,7 @@ def experiment_planning_7(request):
         response = {
             prefix + "are_standout_values": request.POST.get(prefix + "are_standout_values") == are_standout_values,
         }
-        valid_ans = [lst for lst in response.values()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 7:
             if all(valid_ans):
                 request.session["score"] += len(valid_ans)
@@ -801,7 +803,7 @@ def experiment_planning_8(request):
                 for val, ref in zip(request.POST.getlist(prefix + "fisher"), [true_fisher_table_value])
             ]
         }
-        valid_ans = [all(lst) for key, lst in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 8:
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
@@ -911,7 +913,7 @@ def experiment_planning_9(request):
                     ],
                 }
             )
-        valid_ans = [val for key, val in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 9:
             if all(valid_ans):
                 request.session["score"] += len(valid_ans)
@@ -963,7 +965,7 @@ def experiment_planning_10(request):
                 )
             ],
         }
-        valid_ans = [all(lst) for key, lst in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 10:
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
@@ -1029,7 +1031,7 @@ def experiment_planning_11(request):
                 )
             ],
         }
-        valid_ans = [all(lst) for key, lst in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 11:
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
@@ -1078,7 +1080,8 @@ def experiment_planning_12(request):
                 else False
             ),
         }
-        valid_ans = [val for key, val in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
+        logger.info(valid_ans)
         if request.session.get("last_completed_step", 0) < 12:
             if all(valid_ans):
                 request.session["score"] += len(valid_ans)
@@ -1143,7 +1146,7 @@ def experiment_planning_13(request):
                 true_significance_count[s] += 1
 
         response = {prefix + "significance": [el in true_significance for el in significance_mapping]}
-        valid_ans = [all(lst) for key, lst in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 13:
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
@@ -1193,7 +1196,7 @@ def experiment_planning_14(request):
         response = {
             prefix + "specified_model": true_specified_model == given_components,
         }
-        valid_ans = [val for key, val in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 14:
             if all(valid_ans):
                 request.session["score"] += len(valid_ans)
@@ -1247,7 +1250,7 @@ def experiment_planning_15(request):
             prefix + "specified_model_with_initial_factors": given_specified_model_with_initial_factors.replace("/1", "")
             == true_specified_model_with_initial_factors.replace("/1", ""),
         }
-        valid_ans = [val for key, val in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 15:
             if all(valid_ans):
                 request.session["score"] += len(valid_ans)
@@ -1312,7 +1315,7 @@ def experiment_planning_16(request):
                 )
             ],
         }
-        valid_ans = [all(lst) for key, lst in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 16:
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
@@ -1364,7 +1367,7 @@ def experiment_planning_17(request):
             prefix + "f_table": (true_f_table == float(given_f_table) if given_f_table else False),
             prefix + "is_adequate": request.POST.get(prefix + "is_adequate") == is_adequate_answer,
         }
-        valid_ans = [val for key, val in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 17:
             if all(valid_ans):
                 request.session["score"] += len(valid_ans)
