@@ -128,5 +128,5 @@ function updateScore(data) {
         }
     }
     const scoreElement = document.getElementById('score');
-    scoreElement.textContent = `${count}/${total}`;
+    scoreElement.textContent = `Балл: ${count}/${total}`;
 }
