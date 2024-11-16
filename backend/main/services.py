@@ -125,38 +125,38 @@ def get_specified_model_with_initial_factors(variant: int, optional_component: s
         if optional_component == "x1x2x3x4":
             return base + "-36.726(X1-1.5)/0.5(X2-8)/2(X3-10)/2(X4-12)/2"
     elif variant == 3:
-        base = "17.496+2.988(X1-8.2)/1.2-6.171(X2-4.4)/0.8+7.196(X3-12)/3"
+        base = "17.496+2.988(X1-0.5)/0.5-6.171(X2-4)/1+7.196(X3-6)/2"
         return base
     elif variant == 4:
-        base = "23.569+3.081(X1-7.5)/2.1+4.581(X2-5.7)/1.3-2.356(X3-13.4)/2.5"
+        base = "23.569+3.081(X1-0.5)/0.5+4.581(X2-2)/1-2.356(X3-4)/2"
         if optional_component == "x1x2":
-            return base + "+3.706(X1-7.5)/2.1(X2-5.7)/1.3"
+            return base + "+3.706(X1-0.5)/0.5(X2-2)/1"
         if optional_component == "x1x3":
-            return base + "-2.131(X1-7.5)/2.1(X3-13.4)/2.5"
+            return base + "-2.131(X1-0.5)/0.5(X3-4)/2"
         if optional_component == "x2x3":
-            return base + "-4.181(X2-5.7)/1.3(X3-13.4)/2.5"
+            return base + "-4.181(X2-2)/1(X3-4)/2"
         if optional_component == "x1x2x3":
-            return base + "-2.769(X1-7.5)/2.1(X2-5.7)/1.3(X3-13.4)/2.5"
+            return base + "-2.769(X1-0.5)/0.5(X2-2)/1(X3-4)/2"
     elif variant == 5:
-        base = "34.283+3.906(X1-8.2)/1.9+6.861(X2-6.5)/1.1-13.094(X3-12.7)/3"
+        base = "34.283+3.906(X1-2)/1+6.861(X2-1.5)/0.5-13.094(X3-5)/1"
         if optional_component == "x1x2":
-            return base + "+14.772(X1-8.2)/1.9(X2-6.5)/1.1"
+            return base + "+14.772(X1-2)/1(X2-1.5)/0.5"
         if optional_component == "x1x3":
-            return base + "-2.339(X1-8.2)/1.9(X3-12.7)/3"
+            return base + "-2.339(X1-2)/1(X3-5)/1"
         if optional_component == "x2x3":
-            return base + "-5.294(X2-6.5)/1.1(X3-12.7)/3"
+            return base + "-5.294(X2-1.5)/0.5(X3-5)/1"
         if optional_component == "x1x2x3":
-            return base + "+6.417(X1-8.2)/1.9(X2-6.5)/1.1(X3-12.7)/3"
+            return base + "+6.417(X1-2)/1(X2-1.5)/0.5(X3-5)/1"
     elif variant == 6:
-        base = "25.837-2.487(X1-58.4)/11.2+0.679(X2-64.3)/8.7+2.863(X3-62.8)/4.1"
+        base = "25.837-2.487(X1-3)/1+0.679(X2-6)/1+2.863(X3-9)/2"
         if optional_component == "x1x2":
-            return base + "-2.146(X1-58.4)/11.2(X2-64.3)/8.7"
+            return base + "-2.146(X1-3)/1(X2-6)/1"
         if optional_component == "x1x3":
-            return base + "-14.996(X1-58.4)/11.2(X3-62.8)/4.1"
+            return base + "-14.996(X1-3)/1(X3-9)/2"
         if optional_component == "x2x3":
-            return base + "+3.571(X2-64.3)/8.7(X3-62.8)/4.1"
+            return base + "+3.571(X2-6)/1(X3-9)/2"
         if optional_component == "x1x2x3":
-            return base + "-1.587(X1-58.4)/11.2(X2-64.3)/8.7(X3-62.8)/4.1"
+            return base + "-1.587(X1-3)/1(X2-6)/1(X3-9)/2"
     return ""
 
 
