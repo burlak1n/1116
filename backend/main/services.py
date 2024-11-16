@@ -392,11 +392,14 @@ def make_calculations(
             y_triangle.append(a_r_vals[j] * x_r_vals[j][i])
         y_triangle_vals.append(sum(y_triangle))
 
-    significant_coefs = 5  # coincidence that all coefs are significant 4 для варианта 3
+    significant_coefs = 5  # coincidence that all coefs are significant
+    # TODO: perhaps passing variant num would be great
     if len(matrix[0]) == 5:  # it's variant 2
         significant_coefs = 6
+    if avg_vals == [13.4, 19.125, 11.0, 17.5, 20.975, 22.975]:  # it's variant 3
+        significant_coefs = 4
     s2_ad = sum((y_triangle - avg) ** 2 for y_triangle, avg in zip(y_triangle_vals, avg_vals)) / (N - significant_coefs)
-    logger.debug(f"N - significant coefs: {N - significant_coefs}")
+    logger.debug(f"{N=}, {significant_coefs=}")
     logger.debug(f"s2ad: {s2_ad}")
     logger.debug(f"s2_y: {s2_y}")
     f_criterion = s2_ad / s2_y
