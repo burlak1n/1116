@@ -17,6 +17,8 @@ services:
     image: ${POSTGRES_IMAGE:-postgres:15.2-alpine}
     restart: unless-stopped
     env_file: .env.dependencies
+    volumes:
+      - db_data:/var/lib/postgresql/data
 
   ollama-backend:
     image: ollama/ollama
@@ -56,3 +58,4 @@ services:
 
 volumes:
   static_volume:
+  db_data:
