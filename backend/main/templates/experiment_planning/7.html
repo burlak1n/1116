@@ -47,13 +47,13 @@
                 {% for i in 0|to:rows_num_sm %}
                 <tr>
                   {% for header_cell, lst in experiments_result_matrix.items %}
-                    <td class="cellNonactive">{{ lst|index:i }}</td>
+                    <td class="cellNonactive">{{ lst|index:i|float_comma }}</td>
                   {% endfor %}
                   {% for header_cell, lst in calculated_values.items %}
-                    <td class="cellNonactive">{{ lst|index:i }}</td>
+                    <td class="cellNonactive">{{ lst|index:i|float_comma }}</td>
                   {% endfor %}
                   {% if i == 0 %}
-                  <td class="cellInactive" rowspan="16">{{ u_table }}</td>
+                  <td class="cellInactive" rowspan="16">{{ u_table|float_comma }}</td>
                   {% endif %}
                 </tr>
                 {% endfor %}

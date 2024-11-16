@@ -19,6 +19,7 @@
           <div class="grid items-center justify-center">
             <span class="text-center text-lg font-semibold my-2">Заданная модель: <br> {{ selected_model }}</span>
             <div class="flex flex-col justify-center items-center gap-x-10 gap-y-2">
+              {% load index %}
               <table class="flex justify-center">
                 <tbody>
                   <tr>
@@ -27,7 +28,7 @@
                   {% for coef_name, coef_value in coefficients %}
                     <tr>
                       <td class="cellInactive px-5">{{ coef_name }}</td>
-                      <td class="cellInactive px-5">{{ coef_value }}</td>
+                      <td class="cellInactive px-5">{{ coef_value|float_comma }}</td>
                     </tr>
                   {% endfor %}
                 </tbody>

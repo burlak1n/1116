@@ -36,7 +36,7 @@
                 {% for i in 0|to:rows_num_sm %}
                 <tr>
                   {% for header_cell, lst in calculated_values.items %}
-                    <td class="cellInactive pl-2 w-14">{{ lst|index:i }}</td>
+                    <td class="cellInactive pl-2 w-14">{{ lst|index:i|float_comma }}</td>
                   {% endfor %}
                   {% if i == 0 %}
                   <td class="borderCell w-12" rowspan="16"><input class="w-full h-56 pl-2" type="number" step="any"
@@ -57,7 +57,7 @@
                   {% for coef_name, coef_value in coefficients %}
                     <tr>
                       <td class="cellInactive px-5">{{ coef_name }}</td>
-                      <td class="cellInactive px-5">{{ coef_value }}</td>
+                      <td class="cellInactive px-5">{{ coef_value|float_comma }}</td>
                       <td class="borderCell"><input class="pl-2 w-full" type="number" step="any"
                                                     name="stage11_t_criterion" data-save-group="stage11_t_criterion"></td>
                     </tr>

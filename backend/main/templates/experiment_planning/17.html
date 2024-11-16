@@ -16,6 +16,7 @@
       <div class="grid justify-center items-center gap-y-8 px-40">
         <span class="text-center font-medium mt-4">Введите расчётные значения</span>
         <span class="text-center font-medium">m = {{ m }}, α = {{ alpha }}</span>
+        {% load index %}
         <table>
           <tbody>
             <tr>
@@ -25,8 +26,8 @@
               <td class="cellHeader px-4 py-2">Fтабл</td>
             </tr>
             <tr>
-              <td class="cellInactive px-4">{{ s2_y }}</td>
-              <td class="cellInactive px-4">{{ s2_ad }}</td>
+              <td class="cellInactive px-4">{{ s2_y|float_comma }}</td>
+              <td class="cellInactive px-4">{{ s2_ad|float_comma }}</td>
               <td class="borderCell w-24"><input class="pl-2 w-full" type="number" step="any"
                                                  name="stage17_f_calc" data-save-group="stage17_f_calc"></td>
               <td class="borderCell w-24"><input class="pl-2 w-full" type="number" step="any"
@@ -76,7 +77,6 @@
               <td class="cellHeader border-gray-500 px-3">{{ header_cell }}</td>
               {% endfor %}
             </tr>
-            {% load index %}
             {% for i in '01234567'|make_list %}
             <tr>
               <td class="cellHeader border-gray-500 px-4">{{ i|add:"1" }}</td>

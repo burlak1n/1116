@@ -62,13 +62,13 @@
                   {% endif %}
                   {% endfor %}
                   {% for header_cell, lst in calculated_values.items %}
-                    <td class="cellInactive pl-2 w-14">{{ lst|index:i }}</td>
+                    <td class="cellInactive pl-2 w-14">{{ lst|index:i|float_comma }}</td>
                   {% endfor %}
                   {% if i == 0 %}
                   <td class="borderCell w-12" rowspan="16"><input class="w-full h-56 pl-2" type="number" step="any"
                                                                  name="stage9_fisher_value" data-save-group="stage9_fisher_value"></td>
-                  <td class="cellInactive" rowspan="16">{{ u_table }}</td>
-                  <td class="cellInactive" rowspan="16">{{ f_table }}</td>
+                  <td class="cellInactive" rowspan="16">{{ u_table|float_comma }}</td>
+                  <td class="cellInactive" rowspan="16">{{ f_table|float_comma }}</td>
                   {% endif %}
                 </tr>
                 {% endfor %}

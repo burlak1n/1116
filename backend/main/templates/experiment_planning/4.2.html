@@ -87,7 +87,7 @@
                 {% for i in 0|to:rows_num_sm %}
                 <tr>
                   {% for header_cell, lst in initial_results_matrix.items %}
-                  <td class="borderCell text-center bg-white px-3">{{ lst|index:i }}</td>
+                  <td class="borderCell text-center bg-white px-3">{{ lst|index:i|float_comma }}</td>
                   {% endfor %}
                   <td class="borderCell bg-cell"><button type="button" class="px-1" onclick="copyRow(this)">Копировать</button></td>
                 </tr>
