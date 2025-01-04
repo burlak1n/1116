@@ -3,7 +3,7 @@
    You can adapt this file completely to your liking, but it should at least
    contain the root `toctree` directive.
 
-Welcome to Разработка веб-приложения для отработки навыков построения студентами эмпирических моделей показателей работы систем's documentation!
+Документация тренажера для отработки навыков построения эмпирических моделей показателей работы систем
 ================================================================================================================================================
 
 .. toctree::
@@ -11,8 +11,9 @@ Welcome to Разработка веб-приложения для отрабо�
    :caption: Contents:
 
    README.md
-   usage
    contributing
+   models
+   api
 
 
 Indices and tables

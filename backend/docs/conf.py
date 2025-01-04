@@ -14,7 +14,7 @@ from recommonmark.parser import CommonMarkParser
 import django
 
 project = "Веб-приложение для отработки построения студентами эмпирических моделей"
-copyright = "2024, Максим Ликсаков, Ильяс Гасанов"
+copyright = "2025, Максим Ликсаков, Ильяс Гасанов"
 author = "Максим Ликсаков, Ильяс Гасанов"
 release = "0.1.0"
 
@@ -35,6 +35,7 @@ html_static_path = ["_static"]
 
 sys.path.insert(0, os.path.abspath("/app"))
 sys.path.insert(0, os.path.abspath("../../backend"))
+sys.path.insert(0, os.path.abspath(".."))
 os.environ["DJANGO_SETTINGS_MODULE"] = "backend.settings"
 
 django.setup()
@@ -43,6 +44,9 @@ extensions = [
     "recommonmark",
     "sphinx_markdown_tables",
     "sphinx.ext.autodoc",
+    'sphinx.ext.viewcode',
+    'sphinx.ext.napoleon',
+    "sphinxcontrib.httpdomain",
 ]
 
 source_parsers = {
