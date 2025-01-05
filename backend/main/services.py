@@ -488,7 +488,28 @@ def get_grubbs_criterion(m: float, alpha: float) -> float:
         return table[alpha][int(m - 3)]
 
 
-def get_fisher_matrix(alpha: float) -> dict[str, list[float]]:
+def get_fisher_matrix_stage_8(alpha: float) -> dict[str, list[float]]:
+    matrix = {}
+    if alpha == 0.05:
+        matrix = {
+            1: [161, 18.5, 10.1, 7.71, 6.61, 5.99, 5.59, 5.32, 5.12, 4.96],
+            2: [200, 19, 9.55, 6.94, 5.79, 5.14, 4.74, 4.46, 4.26, 4.1],
+            3: [216, 19.2, 9.28, 6.59, 5.41, 4.76, 4.35, 4.07, 3.86, 3.71],
+            4: [225, 19.2, 9.12, 6.39, 5.19, 4.53, 4.12, 3.84, 3.63, 3.48],
+            5: [230, 19.3, 9.01, 6.26, 5.05, 4.39, 3.97, 3.69, 3.48, 3.33],
+        }
+    elif alpha == 0.1:
+        matrix = {
+            1: [39.9, 8.53, 5.54, 4.54, 4.06, 3.78, 3.59, 3.46, 3.36, 3.29],
+            2: [49.5, 9, 5.46, 4.32, 3.78, 3.46, 3.26, 3.11, 3.01, 2.92],
+            3: [53.6, 9.16, 5.39, 4.19, 3.62, 3.29, 3.07, 2.92, 2.81, 2.73],
+            4: [55.8, 9.24, 5.34, 4.11, 3.52, 3.18, 2.96, 2.81, 2.69, 2.61],
+            5: [57.2, 9.29, 5.31, 4.05, 3.45, 3.11, 2.88, 2.73, 2.61, 2.52],
+        }
+    return matrix
+
+
+def get_fisher_matrix_stage_17(alpha: float) -> dict[str, list[float]]:
     matrix = {}
     if alpha == 0.05:
         matrix = {
@@ -517,17 +538,28 @@ def get_fisher(row: int, col: int, alpha: float) -> float | None:
     table = None
     if alpha == 0.05:
         table = {
+            # stage 8
+            (2, 2): 19,
+            (3, 3): 9.28,
+
+            # stage 17
             (16, 3): 3.24,
             (24, 3): 3.01,
         }
     elif alpha == 0.1:
         table = {
+            # stage 8
+            (2, 2): 9,
+            (3, 3): 5.39,
+            (4, 4): 4.11,
+
+            # stage 17
             (12, 1): 3.18,
-            (16, 3): 2.46,
+            (16, 3): 2.46,  # perhaps not needed
             (18, 2): 2.62,
-            (24, 4): 2.19,
+            (24, 4): 2.19,  # perhaps not needed
             (28, 1): 2.89,
-            (64, 10): 1.71,
+            (64, 10): 1.71,  # perhaps not needed
         }
     return table.get((row, col))
 

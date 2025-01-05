@@ -35,13 +35,13 @@ from main.services import (
     get_planning_matrix_dct,
     get_specified_model_with_initial_factors,
     partly_int_format,
-    get_fisher_matrix,
+    get_fisher_matrix_stage_17,
     get_base_context,
     is_almost_equal,
     filter_experiments,
     clean_none_vals,
     get_user_results,
-    get_student_matrix, get_specified_model_str,
+    get_student_matrix, get_specified_model_str, get_fisher_matrix_stage_8,
 )
 
 logging.basicConfig(level=logging.DEBUG)
@@ -785,17 +785,13 @@ def experiment_planning_7(request):
 
 
 @login_required
-@get_experiment_data(do_calculations=True)
+@get_experiment_data()
 @track_user_progress(stage=8)
 def experiment_planning_8(request):
     prefix = "stage8_"
     if request.method == "POST":
         fisher_dof = int(request.experiment_planning.m) - 1
-        true_fisher_table_value = get_fisher(
-            row=fisher_dof * request.calculations["N"],
-            col=request.calculations["N"] - request.calculations["significant_coefs"],
-            alpha=request.experiment_planning.alpha
-        )
+        true_fisher_table_value = get_fisher(fisher_dof, fisher_dof, request.experiment_planning.alpha)
         response = {
             prefix
             + "fisher": [
@@ -816,9 +812,9 @@ def experiment_planning_8(request):
     context = get_base_context(request=request, stage=8)
     context.update(
         {
-            "fisher_matrix_0": get_fisher_matrix(alpha=0.05),
-            "fisher_matrix_1": get_fisher_matrix(alpha=0.1),
-            "fisher_matrix_keys": list(range(12, 26, 2)) + [28, 32, 64],
+            "fisher_matrix_0": get_fisher_matrix_stage_8(alpha=0.05),
+            "fisher_matrix_1": get_fisher_matrix_stage_8(alpha=0.1),
+            "fisher_matrix_keys": list(range(1, 11)),
             "m": request.experiment_planning.m,
             "alpha": request.experiment_planning.alpha,
         }
@@ -839,11 +835,7 @@ def experiment_planning_9(request):
         request.calculations["calculated_lists_matrix"],
         [prefix + el for el in ["y_avg", "s2", "s", "u_min", "u_max"]],
     )
-    true_fisher_table_value = get_fisher(
-        row=fisher_dof * request.calculations["N"],
-        col=request.calculations["N"] - request.calculations["significant_coefs"],
-        alpha=request.experiment_planning.alpha
-    )
+    true_fisher_table_value = get_fisher(row=fisher_dof, col=fisher_dof, alpha=request.experiment_planning.alpha)
     if request.method == "POST":
         is_homogenous_answer = "yes"
         if len(list(experiments_results_matrix.values())[0]) != len(
@@ -1384,8 +1376,8 @@ def experiment_planning_17(request):
             "alpha": request.experiment_planning.alpha,
             "s2_y": request.calculations_after_filter["s2_y"],
             "s2_ad": request.calculations_after_filter["s2_ad"],
-            "fisher_matrix_0": get_fisher_matrix(alpha=0.05),
-            "fisher_matrix_1": get_fisher_matrix(alpha=0.1),
+            "fisher_matrix_0": get_fisher_matrix_stage_17(alpha=0.05),
+            "fisher_matrix_1": get_fisher_matrix_stage_17(alpha=0.1),
             "fisher_matrix_keys": list(range(12, 26, 2)) + [28, 32, 64],
         }
     )
