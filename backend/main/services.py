@@ -95,69 +95,86 @@ def get_specified_model(coefficients: dict[str, str], selected_model: str) -> li
 
 def get_specified_model_with_initial_factors(variant: int, optional_component: str) -> str:
     if variant == 1:
-        base = "65.556-1.869(X1-0.5)/0.5+1.081(X2-6)/1+17.806(X3-10)/2"
+        base = "65.494-1.931(X1-0.5)/0.5+1.144(X2-6)/1+17.869(X3-10)/2"
         if optional_component == "x1x2":
-            return base + "-14.194(X1-0.5)/0.5(X2-6)/1"
+            return base + "-14.131(X1-0.5)/0.5(X2-6)/1"
         if optional_component == "x1x3":
-            return base + "+4.531(X1-0.5)/0.5(X3-10)/2"
+            return base + "+4.594(X1-0.5)/0.5(X3-10)/2"
         if optional_component == "x2x3":
-            return base + "-8.719(X2-6)/1(X3-10)/2"
+            return base + "-8.781(X2-6)/1(X3-10)/2"
         if optional_component == "x1x2x3":
-            return base + "+16.506(X1-0.5)/0.5(X2-6)/1(X3-10)/2"
+            return base + "+16.444(X1-0.5)/0.5(X2-6)/1(X3-10)/2"
     elif variant == 2:
-        base = "83.429-10.263(X1-1.5)/0.5+8.611(X2-8)/2+17.337(X3-10)/2-44.869(X4-12)/2"
+        base = "83.371-10.32(X1-1.5)/0.5+8.554(X2-8)/2+17.394(X3-10)/2-44.926(X4-12)/2"
         if optional_component == "x1x2":
-            return base + "+9.251(X1-1.5)/0.5(X2-8)/2"
+            return base + "+9.194(X1-1.5)/0.5(X2-8)/2"
         if optional_component == "x1x3":
-            return base + "+4.531(X1-1.5)/0.5(X3-10)/2"
+            return base + "-32.663(X1-1.5)/0.5(X3-10)/2"
         if optional_component == "x1x4":
-            return base + "+4.949(X1-1.5)/0.5(X4-12)/2"
+            return base + "+4.891(X1-1.5)/0.5(X4-12)/2"
         if optional_component == "x2x3":
-            return base + "-2.177(X2-8)/2(X3-10)/2"
+            return base + "-2.12(X2-8)/2(X3-10)/2"
         if optional_component == "x2x4":
-            return base + "-13.926(X2-8)/2(X4-12)/2"
+            return base + "-13.983(X2-8)/2(X4-12)/2"
         if optional_component == "x1x2x3":
-            return base + "+42.097(X1-1.5)/0.5(X2-8)/2(X3-10)/2"
+            return base + "+42.154(X1-1.5)/0.5(X2-8)/2(X3-10)/2"
         if optional_component == "x1x2x4":
-            return base + "+29.309(X1-1.5)/0.5(X2-8)/2(X4-12)/2"
+            return base + "+29.251(X1-1.5)/0.5(X2-8)/2(X4-12)/2"
         if optional_component == "x2x3x4":
-            return base + "-36.383(X2-8)/2(X3-10)/2(X4-12)/2"
+            return base + "-36.326(X2-8)/2(X3-10)/2(X4-12)/2"
         if optional_component == "x1x2x3x4":
-            return base + "-36.783(X1-1.5)/0.5(X2-8)/2(X3-10)/2(X4-12)/2"
+            return base + "-36.726(X1-1.5)/0.5(X2-8)/2(X3-10)/2(X4-12)/2"
     elif variant == 3:
-        base = "15.783-3.633(X1-8.2)/1.2-9.117(X2-4.4)/0.8+15.783(X3-12)/3"
+        base = "17.496+2.988(X1-0.5)/0.5-6.171(X2-4)/1+7.196(X3-6)/2"
         return base
     elif variant == 4:
-        base = "23.569+3.081(X1-7.5)/2.1+4.581(X2-5.7)/1.3-2.356(X3-13.4)/2.5"
+        base = "23.569+3.081(X1-0.5)/0.5+4.581(X2-2)/1-2.356(X3-4)/2"
         if optional_component == "x1x2":
-            return base + "+3.706(X1-7.5)/2.1(X2-5.7)/1.3"
+            return base + "+3.706(X1-0.5)/0.5(X2-2)/1"
         if optional_component == "x1x3":
-            return base + "+3.055(X1-7.5)/2.1(X3-13.4)/2.5"
+            return base + "-2.131(X1-0.5)/0.5(X3-4)/2"
         if optional_component == "x2x3":
-            return base + "-4.181(X2-5.7)/1.3(X3-13.4)/2.5"
+            return base + "-4.181(X2-2)/1(X3-4)/2"
         if optional_component == "x1x2x3":
-            return base + "-2.769(X1-7.5)/2.1(X2-5.7)/1.3(X3-13.4)/2.5"
+            return base + "-2.769(X1-0.5)/0.5(X2-2)/1(X3-4)/2"
     elif variant == 5:
-        base = "34.283+3.906(X1-8.2)/1.9+6.861(X2-6.5)/1.1-13.094(X3-12.7)/3"
+        base = "34.283+3.906(X1-2)/1+6.861(X2-1.5)/0.5-13.094(X3-5)/1"
         if optional_component == "x1x2":
-            return base + "+14.772(X1-8.2)/1.9(X2-6.5)/1.1"
+            return base + "+14.772(X1-2)/1(X2-1.5)/0.5"
         if optional_component == "x1x3":
-            return base + "-2.339(X1-8.2)/1.9(X3-12.7)/3"
+            return base + "-2.339(X1-2)/1(X3-5)/1"
         if optional_component == "x2x3":
-            return base + "-5.294(X2-6.5)/1.1(X3-12.7)/3"
+            return base + "-5.294(X2-1.5)/0.5(X3-5)/1"
         if optional_component == "x1x2x3":
-            return base + "+6.417(X1-8.2)/1.9(X2-6.5)/1.1(X3-12.7)/3"
+            return base + "+6.417(X1-2)/1(X2-1.5)/0.5(X3-5)/1"
     elif variant == 6:
-        base = "25.837-2.487(X1-58.4)/11.2+0.679(X2-64.3)/8.7+2.863(X3-62.8)/4.1"
+        base = "25.837-2.487(X1-3)/1+0.679(X2-6)/1+2.863(X3-9)/2"
         if optional_component == "x1x2":
-            return base + "-2.146(X1-58.4)/11.2(X2-64.3)/8.7"
+            return base + "-2.146(X1-3)/1(X2-6)/1"
         if optional_component == "x1x3":
-            return base + "-14.996(X1-58.4)/11.2(X3-62.8)/4.1"
+            return base + "-14.996(X1-3)/1(X3-9)/2"
         if optional_component == "x2x3":
-            return base + "+3.571(X2-64.3)/8.7(X3-62.8)/4.1"
+            return base + "+3.571(X2-6)/1(X3-9)/2"
         if optional_component == "x1x2x3":
-            return base + "-1.587(X1-58.4)/11.2(X2-64.3)/8.7(X3-62.8)/4.1"
+            return base + "-1.587(X1-3)/1(X2-6)/1(X3-9)/2"
     return ""
+
+
+def get_specified_model_str(selected_model: str, model_coefficients: list[float]) -> str:
+    coefficient_names = [split_component(comp)[0] for comp in split_model(selected_model)]
+    coefficients = list(zip(coefficient_names, model_coefficients))
+    specified_model = get_specified_model(dict(coefficients), selected_model)
+    specified_model_str = ""
+    for idx, el in enumerate(specified_model):
+        if not el.startswith("-"):
+            if idx == 0:
+                specified_model_str += el
+            else:
+                specified_model_str += "+ " + el
+        else:
+            specified_model_str += "- " + el.strip("-")
+        specified_model_str += " "
+    return specified_model_str
 
 
 def split_component(component: str) -> tuple[str, str]:
@@ -203,9 +220,9 @@ def make_initial_results_matrix(variant_num: int) -> dict[str, list]:
             "x1": [0, 1, 1, 0, 1, 0, 0, 1],
             "x2": [5, 5, 7, 7, 7, 7, 5, 5],
             "x3": [12, 12, 12, 12, 8, 8, 8, 8],
-            "y1": [90.4, 92.6, 81.2, 70, 20.2, 94.9, 7.9, 62.5],
+            "y1": [90.4, 92.6, 81.2, 70, 20.2, 94.9, 12.9, 62.5],
             "y2": [91.4, 91.6, 80.2, 71, 19.2, 95.9, 13.9, 61.5],
-            "y3": [89.4, 90.6, 82.2, 72, 20.2, 94.9, 16.9, 62.5],
+            "y3": [89.4, 90.6, 82.2, 72, 20.2, 94.9, 14.9, 60.5],
             "y4": [91.4, 90.6, 79.2, 70, 22.2, 92.9, 12.9, 62.5],
         }
     elif variant_num == 2:
@@ -215,26 +232,26 @@ def make_initial_results_matrix(variant_num: int) -> dict[str, list]:
             "x3": [12, 12, 8, 12, 8, 8, 12, 8, 12, 12, 8, 8, 8, 12, 8, 12],
             "x4": [10, 14, 14, 10, 14, 14, 10, 10, 14, 14, 10, 10, 14, 10, 10, 14],
             "y1": [86.6, 40.2, 54.7, 17.2, 58.5, 52.4, 100, 54.8, 18.5, 77.3, 49.4, 97.2, 29.1, 88.4, 76.4, 58.6],
-            "y2": [85.7, 40, 55.2, 17, 58.5, 51.8, 101.6, 54.9, 18.2, 76.2, 49.6, 96.1, 29.3, 88.1, 77.1, 58.2],
+            "y2": [85.7, 40, 55.2, 17, 57.5, 51.8, 101.6, 54.9, 18.2, 76.2, 49.6, 96.1, 29.3, 88.1, 77.1, 58.2],
             "y3": [85.8, 39.7, 54.7, 17, 57.5, 52.3, 100.9, 55, 18.2, 77.1, 50, 96.5, 29.5, 89, 75.8, 58.9],
-            "y4": [87.1, 40.3, 55.4, 17, 58.1, 51.8, 101.3, 55.2, 18.4, 76.3, 50, 96.5, 29, 88.4, 76.4, 58.2],
+            "y4": [87.1, 40.3, 55.4, 17, 57.1, 51.8, 101.3, 55.2, 18.4, 76.3, 50, 96.5, 29, 88.4, 76.4, 58.2],
             "y5": [87.2, 40.5, 55.2, 17.1, 58.3, 51.7, 101.8, 54.8, 18.4, 77, 49.5, 97.6, 29.2, 87.6, 76.1, 58.2],
         }
     elif variant_num == 3:
         matrix = {
             "x1": [0, 1, 1, 0, 1, 0, 0, 1],
-            "x2": [5, 5, 9, 9, 9, 9, 5, 5],
-            "x3": [10, 10, 10, 10, 8, 8, 8, 8],
-            "y1": [20.4, 26.3, 29.3, 10, 20.2, 30.9, 12.9, 8.5],
-            "y2": [25.3, 18.6, 24.2, 8, 19.2, 28.1, 13.9, 15.5],
-            "y3": [11.4, 15.4, 13.2, 2, 20.2, 5.9, 18.9, 14.5],
-            "y4": [19.4, 12.6, 25.2, 24, 22.2, 16.9, 12.9, 31.5],
+            "x2": [3, 3, 5, 5, 5, 5, 3, 3],
+            "x3": [8, 8, 8, 8, 4, 4, 4, 4],
+            "y1": [20.4, 26.3, 29.3, 10, 20.2, 30.9, 7.9, 8.5],
+            "y2": [25.3, 20.6, 24.2, 8, 19.2, 28.1, 13.9, 15.5],
+            "y3": [11.4, 12.4, 13.2, 2, 20.2, 5.9, 18.9, 14.5],
+            "y4": [19.4, 24.6, 25.2, 24, 22.2, 14.9, 12.9, 31.5],
         }
     elif variant_num == 4:
         matrix = {
             "x1": [1, 0, 0, 1, 0, 1, 1, 0],
-            "x2": [7, 7, 3, 3, 3, 3, 7, 7],
-            "x3": [12, 12, 12, 12, 15, 15, 15, 15],
+            "x2": [3, 3, 1, 1, 1, 1, 3, 3],
+            "x3": [2, 2, 2, 2, 6, 6, 6, 6],
             "y1": [45.1, 27.3, 18.4, 11.7, 23.8, 27.9, 25.6, 16.2],
             "y2": [49.1, 22.7, 20.2, 17.3, 15.8, 23.6, 27.5, 17.9],
             "y3": [42.6, 21.1, 15.4, 15.5, 18.7, 13.4, 19.3, 18.6],
@@ -242,18 +259,18 @@ def make_initial_results_matrix(variant_num: int) -> dict[str, list]:
         }
     elif variant_num == 5:
         matrix = {
-            "x1": [3, 2, 2, 3, 2, 3, 3, 2],
-            "x2": [7, 7, 4, 4, 4, 4, 7, 7],
-            "x3": [12, 12, 12, 12, 15, 15, 15, 15],
+            "x1": [3, 1, 1, 3, 1, 3, 3, 1],
+            "x2": [2, 2, 1, 1, 1, 1, 2, 2],
+            "x3": [4, 4, 4, 4, 6, 6, 6, 6],
             "y1": [37.3, 26.2, 28.4, 33.8, 55.1, 35.6, 21.7, 37.9],
             "y2": [32.7, 27.9, 30.2, 25.8, 59.1, 37.5, 27.3, 33.6],
             "y3": [31.1, 28.6, 25.4, 28.7, 52.6, 29.3, 25.5, 23.4],
         }
     elif variant_num == 6:
         matrix = {
-            "x1": [4, 5, 5, 4, 5, 4, 4, 5],
-            "x2": [8, 8, 5, 5, 5, 5, 8, 8],
-            "x3": [13, 13, 13, 13, 16, 16, 16, 16],
+            "x1": [2, 4, 4, 2, 4, 2, 2, 4],
+            "x2": [7, 7, 5, 5, 5, 5, 7, 7],
+            "x3": [7, 7, 7, 7, 11, 11, 11, 11],
             "y1": [9.7, 32.5, 37.8, 11.2, 10.1, 39.4, 56.3, 10.5],
             "y2": [8.3, 30.4, 39.7, 12.8, 10.2, 37.1, 53.5, 11.9],
             "y3": [6.4, 33.2, 39.3, 14.4, 11.8, 38.1, 52.7, 12.8],
@@ -272,7 +289,7 @@ def make_experiments_results_matrix(
         result_matrix = {
             prefix + "y1": [12.9, 90.4, 94.9, 70, 62.5, 92.6, 20.2, 81.2],
             prefix + "y2": [13.9, 91.4, 95.9, 71, 61.5, 91.6, 19.2, 80.2],
-            prefix + "y3": [14.9, 89.4, 94.9, 72, 62.5, 90.6, 20.2, 82.2],
+            prefix + "y3": [14.9, 89.4, 94.9, 72, 60.5, 90.6, 20.2, 82.2],
             prefix + "y4": [12.9, 91.4, 92.9, 70, 62.5, 90.6, 22.2, 79.2],
         }
     elif variant_num == 2:
@@ -280,18 +297,18 @@ def make_experiments_results_matrix(
             prefix
             + "y1": [54.8, 52.4, 88.4, 77.3, 76.4, 29.1, 86.6, 58.6, 97.2, 54.7, 17.2, 18.5, 49.4, 58.5, 100, 40.2],
             prefix
-            + "y2": [54.9, 51.8, 88.1, 76.2, 77.1, 29.3, 85.7, 58.2, 96.1, 55.2, 17, 18.2, 49.6, 58.5, 101.6, 40],
+            + "y2": [54.9, 51.8, 88.1, 76.2, 77.1, 29.3, 85.7, 58.2, 96.1, 55.2, 17, 18.2, 49.6, 57.5, 101.6, 40],
             prefix + "y3": [55, 52.3, 89, 77.1, 75.8, 29.5, 85.8, 58.9, 96.5, 54.7, 17, 18.2, 50, 57.5, 100.9, 39.7],
-            prefix + "y4": [55.2, 51.8, 88.4, 76.3, 76.4, 29, 87.1, 58.2, 96.5, 55.4, 17, 18.4, 50, 58.1, 101.3, 40.3],
+            prefix + "y4": [55.2, 51.8, 88.4, 76.3, 76.4, 29, 87.1, 58.2, 96.5, 55.4, 17, 18.4, 50, 57.1, 101.3, 40.3],
             prefix
             + "y5": [54.8, 51.7, 87.6, 77, 76.1, 29.2, 87.2, 58.2, 97.6, 55.2, 17.1, 18.4, 49.5, 58.3, 101.8, 40.5],
         }
     elif variant_num == 3:
         result_matrix = {
             prefix + "y1": [7.9, 20.4, 30.9, 10, 8.5, 26.3, 20.2, 29.3],
-            prefix + "y2": [13.9, 25.3, 28.1, 8, 15.5, 18.6, 19.2, 24.2],
-            prefix + "y3": [18.9, 11.4, 5.9, 2, 14.5, 15.4, 20.2, 13.2],
-            prefix + "y4": [12.9, 19.4, 14.9, 24, 31.5, 12.6, 22.2, 25.2],
+            prefix + "y2": [13.9, 25.3, 28.1, 8, 15.5, 20.6, 19.2, 24.2],
+            prefix + "y3": [18.9, 11.4, 5.9, 2, 14.5, 12.4, 20.2, 13.2],
+            prefix + "y4": [12.9, 19.4, 14.9, 24, 31.5, 24.6, 22.2, 25.2],
         }
     elif variant_num == 4:
         result_matrix = {
@@ -393,13 +410,16 @@ def make_calculations(
         y_triangle_vals.append(sum(y_triangle))
 
     significant_coefs = 5  # coincidence that all coefs are significant
+    # TODO: perhaps passing variant num would be great
     if len(matrix[0]) == 5:  # it's variant 2
         significant_coefs = 6
+    if avg_vals == [13.4, 19.125, 11.0, 17.5, 20.975, 22.975]:  # it's variant 3
+        significant_coefs = 4
     s2_ad = sum((y_triangle - avg) ** 2 for y_triangle, avg in zip(y_triangle_vals, avg_vals)) / (N - significant_coefs)
-    logger.debug(f"N - significant coefs: {N - significant_coefs}")
+    logger.debug(f"{N=}, {significant_coefs=}")
     logger.debug(f"s2ad: {s2_ad}")
     logger.debug(f"s2_y: {s2_y}")
-    f_criterion = s2_ad / s2_y
+    f_criterion = round(s2_ad, 3) / round(s2_y, 3)
 
     response = {
         "calculated_lists_matrix": result,
@@ -411,6 +431,8 @@ def make_calculations(
         "y_triangle": [round(y_triangle, 3) for y_triangle in y_triangle_vals],
         "s2_ad": round(s2_ad, 3),
         "f_calc": round(f_criterion, 3),
+        "N": N,
+        "significant_coefs": significant_coefs,
     }
 
     return response
@@ -466,7 +488,7 @@ def get_grubbs_criterion(m: float, alpha: float) -> float:
         return table[alpha][int(m - 3)]
 
 
-def get_fisher_matrix(alpha: float) -> dict[str, list[float]]:
+def get_fisher_matrix_stage_8(alpha: float) -> dict[str, list[float]]:
     matrix = {}
     if alpha == 0.05:
         matrix = {
@@ -487,18 +509,57 @@ def get_fisher_matrix(alpha: float) -> dict[str, list[float]]:
     return matrix
 
 
+def get_fisher_matrix_stage_17(alpha: float) -> dict[str, list[float]]:
+    matrix = {}
+    if alpha == 0.05:
+        matrix = {
+            #    12    14   16    18    20   22    24    28    32    64
+            1: [4.75, 4.6, 4.49, 4.41, 4.35, 4.3, 4.26, 4.2, 4.17, 4],
+            2: [3.89, 3.74, 3.63, 3.55, 3.49, 3.44, 3.4, 3.34, 3.32, 3.15],
+            3: [3.49, 3.34, 3.24, 3.16, 3.1, 3.05, 3.01, 2.95, 2.92, 2.76],
+            4: [3.26, 3.11, 3.01, 2.93, 2.87, 2.82, 2.78, 2.71, 2.69, 2.53],
+            5: [3.11, 2.96, 2.85, 2.77, 2.71, 2.66, 2.62, 2.56, 2.53, 2.37],
+            10: [2.75, 2.6, 2.49, 2.41, 2.35, 2.3, 2.25, 2.19, 2.16, 1.99]
+        }
+    elif alpha == 0.1:
+        matrix = {
+            #    12    14   16    18    20    22    24    28    32    64
+            1: [3.18, 3.1, 3.05, 3.01, 2.97, 2.95, 2.93, 2.89, 2.88, 2.79],
+            2: [2.81, 2.73, 2.67, 2.62, 2.59, 2.56, 2.54, 2.5, 2.49, 2.39],
+            3: [2.61, 2.52, 2.46, 2.42, 2.38, 2.35, 2.33, 2.29, 2.28, 2.18],
+            4: [2.48, 2.39, 2.33, 2.29, 2.25, 2.22, 2.19, 2.16, 2.14, 2.04],
+            5: [2.39, 2.31, 2.24, 2.2, 2.16, 2.13, 2.1, 2.06, 2.05, 1.95],
+            10: [2.19, 2.1, 2.03, 1.98, 1.94, 1.9, 1.88, 1.84, 1.82, 1.71],
+        }
+    return matrix
+
+
 def get_fisher(row: int, col: int, alpha: float) -> float | None:
     table = None
     if alpha == 0.05:
         table = {
+            # stage 8
             (2, 2): 19,
             (3, 3): 9.28,
+
+            # stage 17
+            (16, 3): 3.24,
+            (24, 3): 3.01,
         }
     elif alpha == 0.1:
         table = {
+            # stage 8
             (2, 2): 9,
             (3, 3): 5.39,
             (4, 4): 4.11,
+
+            # stage 17
+            (12, 1): 3.18,
+            (16, 3): 2.46,  # perhaps not needed
+            (18, 2): 2.62,
+            (24, 4): 2.19,  # perhaps not needed
+            (28, 1): 2.89,
+            (64, 10): 1.71,  # perhaps not needed
         }
     return table.get((row, col))
 
@@ -510,92 +571,92 @@ def get_student_matrix() -> dict[float, list[float]]:
             1.383,
             1.372,
             0,
-            1.3562,
+            1.356,
             0,
             1.345,
             0,
             1.336,
             0,
-            1.3304,
+            1.330,
             0,
-            1.3253,
+            1.325,
             0,
-            1.3212,
+            1.321,
             0,
-            1.3178,
+            1.317,
             0,
             1.315,
             0,
-            1.3125,
+            1.312,
         ],
         0.1: [0] * 9
         + [
-            1.8331,
-            1.8125,
+            1.833,
+            1.812,
             0,
-            1.7823,
+            1.782,
             0,
-            1.7613,
+            1.761,
             0,
             1.745,
             0,
-            1.7341,
+            1.734,
             0,
-            1.7247,
+            1.724,
             0,
-            1.7117,
+            1.711,
             0,
-            1.7109,
+            1.710,
             0,
             1.705,
             0,
-            1.7011,
+            1.701,
         ],
         0.05: [0] * 9
         + [
-            2.2622,
-            2.2281,
+            2.262,
+            2.228,
             0,
-            2.1788,
+            2.178,
             0,
-            2.1448,
+            2.144,
             0,
             2.119,
             0,
-            2.1009,
+            2.100,
             0,
             2.086,
             0,
-            2.0739,
+            2.073,
             0,
-            2.0639,
+            2.063,
             0,
             2.059,
             0,
-            2.0484,
+            2.048,
         ],
         0.02: [0] * 9
         + [
-            2.8214,
-            2.7638,
+            2.821,
+            2.763,
             0,
             2.681,
             0,
-            2.6245,
+            2.624,
             0,
             2.583,
             0,
-            2.5514,
+            2.551,
             0,
             2.528,
             0,
-            2.5083,
+            2.508,
             0,
-            2.4922,
+            2.492,
             0,
             2.478,
             0,
-            2.4671,
+            2.467,
         ],
     }
     return matrix
@@ -605,11 +666,11 @@ def get_student(m: float, N: int, alpha: float) -> float | None:
     f_sy2 = (int(m) - 1) * N
     table = {
         (16, 0.05): 2.119,
-        (24, 0.05): 2.0639,
-        (9, 0.1): 1.8331,
-        (12, 0.1): 1.7823,
-        (18, 0.1): 1.7341,
-        (28, 0.1): 1.7011,
+        (24, 0.05): 2.063,
+        (9, 0.1): 1.833,
+        (12, 0.1): 1.782,
+        (18, 0.1): 1.734,
+        (28, 0.1): 1.701,
     }
     return table.get((f_sy2, alpha))
 

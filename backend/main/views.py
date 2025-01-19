@@ -35,13 +35,13 @@ from main.services import (
     get_planning_matrix_dct,
     get_specified_model_with_initial_factors,
     partly_int_format,
-    get_fisher_matrix,
+    get_fisher_matrix_stage_17,
     get_base_context,
     is_almost_equal,
     filter_experiments,
     clean_none_vals,
     get_user_results,
-    get_student_matrix,
+    get_student_matrix, get_specified_model_str, get_fisher_matrix_stage_8,
 )
 
 logging.basicConfig(level=logging.DEBUG)
@@ -273,9 +273,9 @@ def error_404(request, exception):
 
 
 def experiment_planning_users_activity(request):
-    """Сначала фильтровать из таблицы UserActions по regression_analysis_type="EXPERIMENT_PLANNING",
-    далее по условию (например все записи за последний час).
-    Затем брать максимальные completed_step_num из максимальных (последних) попыток каждого польз-ля.
+    """
+    Сначала фильтровать из таблицы UserActions по regression_analysis_type="EXPERIMENT_PLANNING",
+    затем брать максимальные completed_step_num из максимальных (последних) попыток каждого польз-ля.
     """
 
     last_exam_id = Exams.objects.latest("id").id
@@ -383,16 +383,18 @@ def experiment_planning_feedback(request):
         email_message = f"""Сообщение от пользователя {request.user}: {message}
             Этап: {stage}
             Вариант: {request.session.get("variant_number")}"""
-        recipient_list = [settings.EMAIL_HOST_USER]
+        recipient_list = [settings.EMAIL_RECIPIENT]
 
         if message:
-            send_mail(
-                subject,
-                email_message,
-                settings.DEFAULT_FROM_EMAIL,
-                recipient_list,
-                fail_silently=True,
-            )
+            pass  # TODO: fix
+            # send_mail(
+            #     subject,
+            #     email_message,
+            #     settings.DEFAULT_FROM_EMAIL,
+            #     recipient_list,
+            #     fail_silently=True,
+            # )
+
         if 4 < stage < 5:
             return redirect(reverse(f"experiment_planning_{int(stage)}_{str(stage).split('.')[1]}"))
         return redirect(reverse(f"experiment_planning_{int(stage)}"))
@@ -443,7 +445,7 @@ def experiment_planning_2(request):
                 is_almost_equal(val, ref, 0.0001) for val, ref in zip(negative_levels, true_negative_levels)
             ],
         }
-        valid_ans = [all(lst) for key, lst in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 2:
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
@@ -483,7 +485,7 @@ def experiment_planning_3(request):
             "m": str(int(true_m)) == request.POST.get("m"),
             "model": is_model_good,
         }
-        valid_ans = [val for key, val in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 3:
             if all(valid_ans):
                 request.session["score"] += len(valid_ans)
@@ -522,7 +524,7 @@ def experiment_planning_4_1(request):
             prefix
             + "columns": [val == ref for val, ref in zip(planning_matrix_columns_mapping, true_planning_matrix_columns)]
         }
-        valid_ans = [val for key, val in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 4.1:
             if all(valid_ans):
                 request.session["score"] += len(valid_ans)
@@ -595,13 +597,13 @@ def experiment_planning_4_2(request):
                 for col in request.experiment_results_columns
             }
         )
-        valid_ans = [all(lst) for key, lst in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 4.2:
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
                 request.session["last_completed_step"] = 4.2
             else:
-                request.session["mistakes"] += 1
+                request.session["mistakes"] += 0.3  # soft penalty
 
         return JsonResponse(response)
 
@@ -638,7 +640,7 @@ def experiment_planning_5(request):
         response = {
             prefix
             + "y_avg": [
-                is_almost_equal(val, ref, 0.001)
+                is_almost_equal(val, ref, 0.01)
                 for val, ref in zip(
                     request.POST.getlist(prefix + "y_avg"),
                     true_calculated_values["y_avg"],
@@ -646,17 +648,17 @@ def experiment_planning_5(request):
             ],
             prefix
             + "s2": [
-                is_almost_equal(val, ref, 0.001)
+                is_almost_equal(val, ref, 0.01)
                 for val, ref in zip(request.POST.getlist(prefix + "s2"), true_calculated_values["s2"])
             ],
             prefix
             + "s": [
-                is_almost_equal(val, ref, 0.001)
+                is_almost_equal(val, ref, 0.01)
                 for val, ref in zip(request.POST.getlist(prefix + "s"), true_calculated_values["s"])
             ],
             prefix
             + "u_min": [
-                is_almost_equal(val, ref, 0.001)
+                is_almost_equal(val, ref, 0.01)
                 for val, ref in zip(
                     request.POST.getlist(prefix + "u_min"),
                     true_calculated_values["u_min"],
@@ -664,14 +666,16 @@ def experiment_planning_5(request):
             ],
             prefix
             + "u_max": [
-                is_almost_equal(val, ref, 0.001)
+                is_almost_equal(val, ref, 0.01)
                 for val, ref in zip(
                     request.POST.getlist(prefix + "u_max"),
                     true_calculated_values["u_max"],
                 )
             ],
         }
-        valid_ans = [all(lst) for key, lst in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
+        logger.info(response.items())
+        logger.info(valid_ans)
         if request.session.get("last_completed_step", 0) < 5:
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
@@ -717,7 +721,7 @@ def experiment_planning_6(request):
                 for val, ref in zip(request.POST.getlist(prefix + "u_table_value"), [true_u_table_value])
             ]
         }
-        valid_ans = [all(lst) for key, lst in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 6:
             request.session["mistakes"] = int(request.session["mistakes"])
             if all(valid_ans):
@@ -755,7 +759,7 @@ def experiment_planning_7(request):
         response = {
             prefix + "are_standout_values": request.POST.get(prefix + "are_standout_values") == are_standout_values,
         }
-        valid_ans = [lst for lst in response.values()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 7:
             if all(valid_ans):
                 request.session["score"] += len(valid_ans)
@@ -787,7 +791,7 @@ def experiment_planning_8(request):
     prefix = "stage8_"
     if request.method == "POST":
         fisher_dof = int(request.experiment_planning.m) - 1
-        true_fisher_table_value = get_fisher(row=fisher_dof, col=fisher_dof, alpha=request.experiment_planning.alpha)
+        true_fisher_table_value = get_fisher(fisher_dof, fisher_dof, request.experiment_planning.alpha)
         response = {
             prefix
             + "fisher": [
@@ -795,7 +799,7 @@ def experiment_planning_8(request):
                 for val, ref in zip(request.POST.getlist(prefix + "fisher"), [true_fisher_table_value])
             ]
         }
-        valid_ans = [all(lst) for key, lst in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 8:
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
@@ -808,8 +812,9 @@ def experiment_planning_8(request):
     context = get_base_context(request=request, stage=8)
     context.update(
         {
-            "fisher_matrix_0": get_fisher_matrix(alpha=0.05),
-            "fisher_matrix_1": get_fisher_matrix(alpha=0.1),
+            "fisher_matrix_0": get_fisher_matrix_stage_8(alpha=0.05),
+            "fisher_matrix_1": get_fisher_matrix_stage_8(alpha=0.1),
+            "fisher_matrix_keys": list(range(1, 11)),
             "m": request.experiment_planning.m,
             "alpha": request.experiment_planning.alpha,
         }
@@ -830,6 +835,7 @@ def experiment_planning_9(request):
         request.calculations["calculated_lists_matrix"],
         [prefix + el for el in ["y_avg", "s2", "s", "u_min", "u_max"]],
     )
+    true_fisher_table_value = get_fisher(row=fisher_dof, col=fisher_dof, alpha=request.experiment_planning.alpha)
     if request.method == "POST":
         is_homogenous_answer = "yes"
         if len(list(experiments_results_matrix.values())[0]) != len(
@@ -841,7 +847,7 @@ def experiment_planning_9(request):
         response = {
             prefix
             + "y1": [
-                is_almost_equal(val, ref, 0.001)
+                is_almost_equal(val, ref, 0.01)
                 for val, ref in zip(
                     request.POST.getlist(prefix + "y1"),
                     request.filtered_true_exp_results[prefix + "y1"],
@@ -849,7 +855,7 @@ def experiment_planning_9(request):
             ],
             prefix
             + "y2": [
-                is_almost_equal(val, ref, 0.001)
+                is_almost_equal(val, ref, 0.01)
                 for val, ref in zip(
                     request.POST.getlist(prefix + "y2"),
                     request.filtered_true_exp_results[prefix + "y2"],
@@ -857,7 +863,7 @@ def experiment_planning_9(request):
             ],
             prefix
             + "y3": [
-                is_almost_equal(val, ref, 0.001)
+                is_almost_equal(val, ref, 0.01)
                 for val, ref in zip(
                     request.POST.getlist(prefix + "y3"),
                     request.filtered_true_exp_results[prefix + "y3"],
@@ -868,7 +874,7 @@ def experiment_planning_9(request):
                 is_almost_equal(
                     given_value=given_fisher_value,
                     true_value=request.calculations_after_filter["fisher"],
-                    precision=0.001,
+                    precision=0.01,
                 )
             ),
             prefix + "is_homogenous": request.POST.get(prefix + "is_homogenous") == is_homogenous_answer,
@@ -878,7 +884,7 @@ def experiment_planning_9(request):
                 {
                     prefix
                     + "y4": [
-                        is_almost_equal(val, ref, 0.001)
+                        is_almost_equal(val, ref, 0.01)
                         for val, ref in zip(
                             request.POST.getlist(prefix + "y4"),
                             request.filtered_true_exp_results[prefix + "y4"],
@@ -891,7 +897,7 @@ def experiment_planning_9(request):
                 {
                     prefix
                     + "y5": [
-                        is_almost_equal(val, ref, 0.001)
+                        is_almost_equal(val, ref, 0.01)
                         for val, ref in zip(
                             request.POST.getlist(prefix + "y5"),
                             request.filtered_true_exp_results[prefix + "y5"],
@@ -899,7 +905,7 @@ def experiment_planning_9(request):
                     ],
                 }
             )
-        valid_ans = [val for key, val in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 9:
             if all(valid_ans):
                 request.session["score"] += len(valid_ans)
@@ -916,7 +922,7 @@ def experiment_planning_9(request):
             "y_columns": request.experiment_results_columns,
             "calculated_values": calculated_values,
             "u_table": get_grubbs_criterion(m=request.experiment_planning.m, alpha=request.experiment_planning.alpha),
-            "f_table": get_fisher(row=fisher_dof, col=fisher_dof, alpha=request.experiment_planning.alpha),
+            "f_table": true_fisher_table_value,
             "rows_num_sm": 2**request.factors_num - 1,
             "variant_num": request.session["variant_number"],
         }
@@ -944,14 +950,14 @@ def experiment_planning_10(request):
         response = {
             prefix
             + "model_coefficients": [
-                float(val) == ref if val else ref is None
+                is_almost_equal(given_value=val, true_value=ref, precision=0.01)
                 for val, ref in zip(
                     request.POST.getlist(prefix + "model_coefficients"),
                     request.calculations_after_filter["model_coefficients"],
                 )
             ],
         }
-        valid_ans = [all(lst) for key, lst in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 10:
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
@@ -994,7 +1000,7 @@ def experiment_planning_11(request):
         response = {
             prefix
             + "s2_y": [
-                is_almost_equal(given_value=val, true_value=ref, precision=0.001)
+                is_almost_equal(given_value=val, true_value=ref, precision=0.01)
                 for val, ref in zip(
                     request.POST.getlist(prefix + "s2_y"),
                     [request.calculations_after_filter["s2_y"]],
@@ -1002,7 +1008,7 @@ def experiment_planning_11(request):
             ],
             prefix
             + "s2_a": [
-                is_almost_equal(given_value=val, true_value=ref, precision=0.001)
+                is_almost_equal(given_value=val, true_value=ref, precision=0.01)
                 for val, ref in zip(
                     request.POST.getlist(prefix + "s2_a"),
                     [request.calculations_after_filter["s2_a"]],
@@ -1010,14 +1016,14 @@ def experiment_planning_11(request):
             ],
             prefix
             + "t_criterion": [
-                is_almost_equal(given_value=val, true_value=ref, precision=0.001)
+                is_almost_equal(given_value=val, true_value=ref, precision=0.01)
                 for val, ref in zip(
                     request.POST.getlist(prefix + "t_criterion"),
                     request.calculations_after_filter["t_criterion"],
                 )
             ],
         }
-        valid_ans = [all(lst) for key, lst in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 11:
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
@@ -1066,7 +1072,8 @@ def experiment_planning_12(request):
                 else False
             ),
         }
-        valid_ans = [val for key, val in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
+        logger.info(valid_ans)
         if request.session.get("last_completed_step", 0) < 12:
             if all(valid_ans):
                 request.session["score"] += len(valid_ans)
@@ -1131,7 +1138,7 @@ def experiment_planning_13(request):
                 true_significance_count[s] += 1
 
         response = {prefix + "significance": [el in true_significance for el in significance_mapping]}
-        valid_ans = [all(lst) for key, lst in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 13:
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
@@ -1181,7 +1188,7 @@ def experiment_planning_14(request):
         response = {
             prefix + "specified_model": true_specified_model == given_components,
         }
-        valid_ans = [val for key, val in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 14:
             if all(valid_ans):
                 request.session["score"] += len(valid_ans)
@@ -1210,19 +1217,10 @@ def experiment_planning_15(request):
         optional_component=request.session.get("selected_optional_model_component"),
         factors_num=request.factors_num,
     )
-    coefficient_names = [split_component(comp)[0] for comp in split_model(selected_model)]
-    coefficients = list(zip(coefficient_names, request.calculations_after_filter["model_coefficients"]))
-    specified_model = get_specified_model(dict(coefficients), selected_model)
-    specified_model_str = ""
-    for idx, el in enumerate(specified_model):
-        if not el.startswith("-"):
-            if idx == 0:
-                specified_model_str += el
-            else:
-                specified_model_str += "+ " + el
-        else:
-            specified_model_str += "- " + el.strip("-")
-        specified_model_str += " "
+    specified_model_str = get_specified_model_str(
+        selected_model,
+        request.calculations_after_filter["model_coefficients"],
+    )
     true_factors = request.factors.exclude(delta_value=0)
 
     central_values = partly_int_format([factor.factor_value for factor in true_factors])
@@ -1240,11 +1238,11 @@ def experiment_planning_15(request):
             " ", ""
         ).replace(",", ".")
     if request.method == "POST":
-        response = {
-            prefix + "specified_model_with_initial_factors": given_specified_model_with_initial_factors
-            == true_specified_model_with_initial_factors,
+        response = {  # TODO: now false positive answers possible but they have to be very close
+            prefix + "specified_model_with_initial_factors": given_specified_model_with_initial_factors.replace("/1", "")
+            == true_specified_model_with_initial_factors.replace("/1", ""),
         }
-        valid_ans = [val for key, val in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 15:
             if all(valid_ans):
                 request.session["score"] += len(valid_ans)
@@ -1272,6 +1270,14 @@ def experiment_planning_15(request):
 @track_user_progress(stage=16)
 def experiment_planning_16(request):
     prefix = "stage16_"
+    selected_model = get_selected_model(
+        optional_component=request.session.get("selected_optional_model_component"),
+        factors_num=request.factors_num,
+    )
+    specified_model_str = get_specified_model_str(
+        selected_model,
+        request.calculations_after_filter["model_coefficients"],
+    )
     x_cols_dct = get_planning_matrix_dct(
         request.planning_matrix_columns,
         optional_component=request.session.get("selected_optional_model_component"),
@@ -1286,7 +1292,7 @@ def experiment_planning_16(request):
         response = {
             prefix
             + "y_triangle": [
-                is_almost_equal(given_value=val, true_value=ref, precision=0.001)
+                is_almost_equal(given_value=val, true_value=ref, precision=0.01)
                 for val, ref in zip(
                     request.POST.getlist(prefix + "y_triangle"),
                     request.calculations_after_filter["y_triangle"],
@@ -1294,14 +1300,14 @@ def experiment_planning_16(request):
             ],
             prefix
             + "s2_ad": [
-                is_almost_equal(given_value=val, true_value=ref, precision=0.001)
+                is_almost_equal(given_value=val, true_value=ref, precision=0.01)
                 for val, ref in zip(
                     request.POST.getlist(prefix + "s2_ad"),
                     [request.calculations_after_filter["s2_ad"]],
                 )
             ],
         }
-        valid_ans = [all(lst) for key, lst in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 16:
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
@@ -1314,6 +1320,8 @@ def experiment_planning_16(request):
     context = get_base_context(request=request, stage=16)
     context.update(
         {
+            "selected_model": selected_model,
+            "specified_model": specified_model_str,
             "experiments_result_matrix": request.cleaned_true_exp_results,
             "y_columns": request.experiment_results_columns,
             "calculated_values": calculated_values,
@@ -1334,20 +1342,24 @@ def experiment_planning_17(request):
         given_f_calc = request.POST.get(prefix + "f_calc")
         given_f_table = request.POST.get(prefix + "f_table")
         fisher_dof = int(request.experiment_planning.m) - 1
-        true_f_table = get_fisher(fisher_dof, fisher_dof, request.experiment_planning.alpha)
+        true_f_table = get_fisher(
+            row=fisher_dof * request.calculations_after_filter["N"],
+            col=request.calculations_after_filter["N"] - request.calculations_after_filter["significant_coefs"],
+            alpha=request.experiment_planning.alpha
+        )
         is_adequate_answer = "yes" if request.calculations_after_filter["f_calc"] <= true_f_table else "no"
 
         response = {
             prefix
             + "f_calc": (
                 is_almost_equal(
-                    given_value=given_f_calc, true_value=request.calculations_after_filter["f_calc"], precision=0.001
+                    given_value=given_f_calc, true_value=request.calculations_after_filter["f_calc"], precision=0.01
                 )
             ),
             prefix + "f_table": (true_f_table == float(given_f_table) if given_f_table else False),
             prefix + "is_adequate": request.POST.get(prefix + "is_adequate") == is_adequate_answer,
         }
-        valid_ans = [val for key, val in response.items()]
+        valid_ans = [all(val) if isinstance(val, (list, tuple)) else val for key, val in response.items()]
         if request.session.get("last_completed_step", 0) < 17:
             if all(valid_ans):
                 request.session["score"] += len(valid_ans)
@@ -1364,8 +1376,9 @@ def experiment_planning_17(request):
             "alpha": request.experiment_planning.alpha,
             "s2_y": request.calculations_after_filter["s2_y"],
             "s2_ad": request.calculations_after_filter["s2_ad"],
-            "fisher_matrix_0": get_fisher_matrix(alpha=0.05),
-            "fisher_matrix_1": get_fisher_matrix(alpha=0.1),
+            "fisher_matrix_0": get_fisher_matrix_stage_17(alpha=0.05),
+            "fisher_matrix_1": get_fisher_matrix_stage_17(alpha=0.1),
+            "fisher_matrix_keys": list(range(12, 26, 2)) + [28, 32, 64],
         }
     )
     return render(request, "experiment_planning/17.html", context)

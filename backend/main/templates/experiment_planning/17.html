@@ -16,6 +16,7 @@
       <div class="grid justify-center items-center gap-y-8 px-40">
         <span class="text-center font-medium mt-4">Введите расчётные значения</span>
         <span class="text-center font-medium">m = {{ m }}, α = {{ alpha }}</span>
+        {% load index %}
         <table>
           <tbody>
             <tr>
@@ -25,8 +26,8 @@
               <td class="cellHeader px-4 py-2">Fтабл</td>
             </tr>
             <tr>
-              <td class="cellInactive px-4">{{ s2_y }}</td>
-              <td class="cellInactive px-4">{{ s2_ad }}</td>
+              <td class="cellInactive px-4">{{ s2_y|float_comma }}</td>
+              <td class="cellInactive px-4">{{ s2_ad|float_comma }}</td>
               <td class="borderCell w-24"><input class="pl-2 w-full" type="number" step="any"
                                                  name="stage17_f_calc" data-save-group="stage17_f_calc"></td>
               <td class="borderCell w-24"><input class="pl-2 w-full" type="number" step="any"
@@ -58,31 +59,29 @@
           setupFormValidation(fieldsToCheck, 'experimentForm', 17);
       </script>
       <div class="flex items-center absolute bottom-6 left-64">
-        <span class="score-display">Балл: <span id="score">0</span></span>
+        <span class="score-display"><span id="score"></span></span>
       </div>
       <div class="grid absolute bottom-5 left-8 gap-y-3">
         <button id="table80Btn"
           class="bg-button rounded-lg text-white px-4 tracking-tight leading-5 py-2 shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Табличное распределение Фишера <br> для α = 0.05</button>
       </div>
-      <div id="table80" class="hidden absolute bottom-24 left-8">
+      <div id="table80" class="hidden absolute bottom-22 left-3">
         <table class="shadow-[0_0_10px_0px_rgba(0,0,0,0.3)]">
           <tbody>
             <tr>
               <td class="cellHeader border-gray-500" rowspan="2"></td>
-              <td class="cellHeader border-gray-500" colspan="5">1...120</td>
             </tr>
             <tr>
               {% for header_cell in fisher_matrix_0.keys %}
               <td class="cellHeader border-gray-500 px-3">{{ header_cell }}</td>
               {% endfor %}
             </tr>
-            {% load index %}
-            {% for i in '01234567'|make_list %}
+            {% for row_index in fisher_matrix_keys %}
             <tr>
-              <td class="cellHeader border-gray-500 px-4">{{ i|add:"3" }}</td>
-              {% for header_cell, lst in fisher_matrix_0.items %}
-                <td class="cellHeader px-3 bg-white">{{ lst|index:i }}</td>
-              {% endfor %}
+                <td class="cellHeader border-gray-500 px-4">{{ row_index }}</td>
+                {% for column_key, column_values in fisher_matrix_0.items %}
+                <td class="cellHeader px-3 bg-white">{{ column_values|index:forloop.parentloop.counter0 }}</td>
+                {% endfor %}
             </tr>
             {% endfor %}
           </tbody>
@@ -93,12 +92,11 @@
         <button id="table81Btn"
           class="bg-button rounded-lg text-white px-4 tracking-tight leading-5 py-2 shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Табличное распределение Фишера <br> для α = 0.1</button>
       </div>
-      <div id="table81" class="hidden absolute bottom-24 right-8">
+      <div id="table81" class="hidden absolute bottom-22 right-3">
         <table class="shadow-[0_0_10px_0px_rgba(0,0,0,0.3)]">
           <tbody>
             <tr>
               <td class="cellHeader border-gray-500" rowspan="2"></td>
-              <td class="cellHeader border-gray-500" colspan="5">1...120</td>
             </tr>
             <tr>
               {% for header_cell in fisher_matrix_1.keys %}
@@ -106,12 +104,12 @@
               {% endfor %}
             </tr>
             {% load index %}
-            {% for i in '01234567'|make_list %}
+            {% for row_index in fisher_matrix_keys %}
             <tr>
-              <td class="cellHeader border-gray-500 px-4">{{ i|add:"3" }}</td>
-              {% for header_cell, lst in fisher_matrix_1.items %}
-                <td class="cellHeader px-3 bg-white">{{ lst|index:i }}</td>
-              {% endfor %}
+                <td class="cellHeader border-gray-500 px-4">{{ row_index }}</td>
+                {% for column_key, column_values in fisher_matrix_1.items %}
+                <td class="cellHeader px-3 bg-white">{{ column_values|index:forloop.parentloop.counter0 }}</td>
+                {% endfor %}
             </tr>
             {% endfor %}
           </tbody>

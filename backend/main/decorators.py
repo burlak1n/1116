@@ -67,6 +67,8 @@ def track_user_progress(stage):
                     exam=user_last_exam,
                 )
                 if stage == 18:
+                    if 0 < request.session["mistakes"] < 1:
+                        request.session["mistakes"] = 1
                     penalty = 0.02 * request.session["score"] * request.session["mistakes"]
                     request.session["score"] -= penalty
 
@@ -111,7 +113,7 @@ def track_user_progress(stage):
                         request.session["score"] = round(request.session["score"], 2)
 
                     user_action.score = request.session["score"]
-                    user_action.mistakes = request.session["mistakes"]
+                    user_action.mistakes = int(request.session["mistakes"])
                 user_action.save()
 
             return view_func(request, *args, **kwargs)

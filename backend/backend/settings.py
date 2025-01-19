@@ -29,7 +29,7 @@ env.read_env(os.path.join(BASE_DIR, "../.env.dependencies"))  # for local usage
 SECRET_KEY = env("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = ["*"]
 
@@ -127,12 +127,13 @@ AUTHENTICATION_BACKENDS = [
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 
 EMAIL_HOST = "smtp.gmail.com"
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
+EMAIL_PORT = 465
+EMAIL_USE_SSL = True
 
 EMAIL_HOST_USER = env("BACKEND_EMAIL")
 EMAIL_HOST_PASSWORD = env("BACKEND_EMAIL_APP_PASSWORD")
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+EMAIL_RECIPIENT = env("EMAIL_RECIPIENT")
 
 # Internationalization
 # https://docs.djangoproject.com/en/3.2/topics/i18n/
@@ -163,7 +164,7 @@ STATICFILES_DIRS = [
     os.path.join(BASE_DIR, "static"),
 ]
 
-LOGIN_REDIRECT_URL = "/accounts/profile"
+LOGIN_REDIRECT_URL = "/accounts/profile/"
 
 AUTH_USER_MODEL = "main.CustomUser"
 ACCOUNT_FORMS = {
@@ -171,9 +172,11 @@ ACCOUNT_FORMS = {
 }
 
 CSRF_TRUSTED_ORIGINS = [
-    "http://147.45.246.31:8000/",
-    "http://147.45.246.31/",
+    "https://ex-pla.ru",
 ]
+
+CSRF_COOKIE_SECURE = True
+SESSION_COOKIE_SECURE = True
 
 OLLAMA_BACKEND_HOST = "ollama-backend"
 OLLAMA_BACKEND_PORT = 11434

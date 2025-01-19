@@ -18,6 +18,7 @@
         <div class="flex justify-center gap-x-20">
           <div class="grid items-center justify-center">
             <span class="text-center my-6 font-medium">Укажите, являются ли <br> коэффициенты значимыми</span>
+            {% load index %}
             <table class="flex justify-center">
               <tbody>
                 <tr>
@@ -28,8 +29,8 @@
                 {% for coef_name, coef_value, t_criterion in coefficients_and_t %}
                     <tr>
                       <td class="cellInactive px-5">{{ coef_name }}</td>
-                      <td class="cellInactive px-5">{{ coef_value }}</td>
-                      <td class="cellInactive">{{ t_criterion }}</td>
+                      <td class="cellInactive px-5">{{ coef_value|float_comma }}</td>
+                      <td class="cellInactive">{{ t_criterion|float_comma }}</td>
                       <td class="borderCell"><input class="pl-2 w-full" type="checkbox" name="stage13_significance"
                       data-save-group="stage13_significance" value="{{ t_criterion }}"></td>
                     </tr>
@@ -56,7 +57,7 @@
           setupFormValidation(fieldsToCheck, 'experimentForm', 13, "{% url 'experiment_planning_14' %}");
       </script>
       <div class="flex items-center absolute bottom-6 left-64">
-        <span class="score-display">Балл: <span id="score">0</span></span>
+        <span class="score-display"><span id="score"></span></span>
       </div>
     </div>
   </main>

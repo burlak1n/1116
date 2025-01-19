@@ -10,15 +10,25 @@ async function pasteFromClipboard() {
 
             cells.forEach((cell, cellIndex) => {
                 if (inputCells[cellIndex]) {
-                    inputCells[cellIndex].value = cell.trim();
+                    const sanitizedValue = cell.trim().replace(',', '.');
+                    inputCells[cellIndex].value = sanitizedValue;
+
+                    inputCells[cellIndex].classList.remove('success', 'error');
+                    inputCells[cellIndex].classList.add('modified');
                 }
             });
         });
-        saveFormData();
     } catch (err) {
         console.error('Failed to read clipboard contents: ', err);
     }
 }
+
+
+document.getElementById('pasteButton').addEventListener('click', async function(event) {
+    event.preventDefault(); // Отключаем стандартное поведение кнопки
+    await pasteFromClipboard();
+});
+
 
 function saveFormData() {
     const groups = {};

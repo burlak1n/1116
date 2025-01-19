@@ -40,7 +40,7 @@
                 <tr>
                   {% for header_cell, lst in experiments_result_matrix.items %}
                     {% if lst|index:i != None %}
-                    <td class="cellInactive">{{ lst|index:i }}</td>
+                    <td class="cellInactive">{{ lst|index:i|float_comma }}</td>
                     {% else %}
                     <td class="cellInactive pl-2"></td>
                     {% endif %}
@@ -50,7 +50,7 @@
                   {% endfor %}
 
                   {% if i == 0 %}
-                  <td class="borderCell bg-cell narrow-cell" rowspan="16"><button id="pasteButton" class="px-1" onclick="pasteFromClipboard()">
+                  <td class="borderCell bg-cell narrow-cell no-select" rowspan="16"><button id="pasteButton" class="px-1" onclick="pasteFromClipboard()">
                     Нажмите, чтобы вставить вычисления из буфера обмена (разделитель — табуляция)</button>
                   {% endif %}
                 </tr>
@@ -68,32 +68,6 @@
           class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
       </div>
       </form>
-      <script>
-        document.addEventListener('DOMContentLoaded', function() {
-          var button = document.getElementById('pasteButton');
-          var clickTimeout = null; // Хранит идентификатор таймера
-
-          button.addEventListener('click', function() {
-            // Если таймер уже установлен, значит, выполнялся предыдущий клик
-            if (clickTimeout) {
-              clearTimeout(clickTimeout);
-              clickTimeout = null; // Сбрасываем таймер
-              return; // Возвращаемся, если мы уже выполняли клик
-            }
-
-            // Устанавливаем таймер для имитации двойного клика
-            clickTimeout = setTimeout(function() {
-              // Выполняем двойной клик
-              button.dispatchEvent(new MouseEvent('click', {
-                bubbles: true,
-                cancelable: true,
-                view: window
-              }));
-              clickTimeout = null; // Сбрасываем таймер после выполнения
-            }, 100); // Задержка, чтобы обработать асинхронные операции
-          });
-        });
-      </script>
       <script src="{% static 'app/js/form_saver.js' %}"></script>
       <script src="{% static 'app/js/table_form_validation.js' %}"></script>
       <script>
@@ -106,7 +80,7 @@
           setContainerHeight(rowsNumSm);
       </script>
       <div class="flex items-center absolute bottom-6 left-64">
-        <span class="score-display">Балл: <span id="score">0</span></span>
+        <span class="score-display"><span id="score"></span></span>
       </div>
     </div>
   </main>

@@ -18,10 +18,14 @@ function pasteRow(button) {
         const row = button.parentNode.parentNode;
         const inputs = row.querySelectorAll('input');
         inputs.forEach((input, index) => {
-            input.value = copiedData[index];
+            let value = copiedData[index];
+            if (!isNaN(value.replace(',', '.'))) {
+                value = value.replace(',', '.');
+            }
+            input.value = value;
         });
         saveFormData();
-        copiedData = []; // Очищаем данные после вставки, если нужно
+        copiedData = []; // Очищаем данные после вставки
     }
 }
 

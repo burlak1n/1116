@@ -13,6 +13,7 @@ pytest-django
 # docs
 sphinx
 sphinx-markdown-tables
+sphinxcontrib-httpdomain
 recommonmark
 
 # linters, formaters

@@ -16,7 +16,7 @@
           {% csrf_token %}
         <div class="mt-4 px-10 text-center">
           <span class="text-center text-lg">Заданная вами модель: {{ selected_model }} <br></span>
-          <span class="text-center font-medium">Заполните необходимые поля результатов опытов</span>
+          <span class="text-center font-medium">Заполните необходимые поля результатов опытов. В значениях параметров сначала указывайте -1, затем 1.</span>
           <div class="flex justify-center items-center tracking-tighter gap-3 text-[16px] mt-8">
             <style>
               input.success {
@@ -87,7 +87,7 @@
                 {% for i in 0|to:rows_num_sm %}
                 <tr>
                   {% for header_cell, lst in initial_results_matrix.items %}
-                  <td class="borderCell text-center bg-white px-3">{{ lst|index:i }}</td>
+                  <td class="borderCell text-center bg-white px-3">{{ lst|index:i|float_comma }}</td>
                   {% endfor %}
                   <td class="borderCell bg-cell"><button type="button" class="px-1" onclick="copyRow(this)">Копировать</button></td>
                 </tr>
@@ -138,7 +138,7 @@
 </script>
 
         <div class="flex items-center absolute bottom-6 left-64">
-          <span class="score-display">Балл: <span id="score">0</span></span>
+          <span class="score-display"><span id="score"></span></span>
         </div>
       </div>
     </main>

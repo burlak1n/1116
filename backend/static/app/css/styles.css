@@ -512,6 +512,10 @@ video {
   right: 8rem;
 }
 
+.right-3 {
+  right: 0.75rem;
+}
+
 .right-4 {
   right: 1rem;
 }
@@ -1942,4 +1946,8 @@ span.text-center {
 .my-custom-modal .swal2-popup {
     border-radius: 10px; /* Пример скругления углов */
     padding: 16px; /* Увеличиваем внутренние отступы */
+}
+
+.no-select {
+  user-select: none;
 }
