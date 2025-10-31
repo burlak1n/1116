@@ -4,6 +4,8 @@ services:
     build: ./backend
     command: python manage.py runserver 0.0.0.0:8000
     env_file: .env.dependencies
+    environment:
+      - DEBUG=True
     volumes:
       - ./README.md:/app/docs/README.md
       - ./backend:/app
@@ -17,16 +19,16 @@ services:
       timeout: 10s
       retries: 3
   db:
-    image: ${POSTGRES_IMAGE:-postgres:15.2-alpine}
+    image: ${POSTGRES_IMAGE:-postgres:18-alpine}
     restart: unless-stopped
     env_file: .env.dependencies
     ports:
       - "5432:5432"
-  ollama-backend:
-    image: ollama/ollama
-    ports:
-      - "11434:11434"
-    volumes:
-      - ./ollama:/root/.ollama
-    restart: always
-    container_name: ollama-backend
+  # ollama-backend:
+  #   image: ollama/ollama
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ./ollama:/root/.ollama
+  #   restart: always
+  #   container_name: ollama-backend

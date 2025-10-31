@@ -10,8 +10,8 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/3.2/ref/settings/
 """
 
-from pathlib import Path
 import os
+from pathlib import Path
 
 import environ
 
@@ -29,7 +29,7 @@ env.read_env(os.path.join(BASE_DIR, "../.env.dependencies"))  # for local usage
 SECRET_KEY = env("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = env.bool("DEBUG", default=False)
 
 ALLOWED_HOSTS = ["*"]
 
@@ -155,8 +155,8 @@ USE_TZ = True
 STATIC_URL = "/static/"
 MEDIA_URL = "/media/"
 
-STATIC_ROOT = os.path.join(BASE_DIR, "/static/")
-MEDIA_ROOT = os.path.join(BASE_DIR, "/media/")
+STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
+MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -181,7 +181,6 @@ SESSION_COOKIE_SECURE = True
 OLLAMA_BACKEND_HOST = "ollama-backend"
 OLLAMA_BACKEND_PORT = 11434
 OLLAMA_BACKEND_HEADERS = {
-    "Content-Type": "application/x-www-form-urlencoded",
     "Content-Type": "application/x-www-form-urlencoded",
 }
 

@@ -1,5 +1,7 @@
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import include, path
 
 from main import views as main_views
 from main.views import logout_view, user_results_ajax
@@ -19,7 +21,11 @@ urlpatterns = [
         name="manage_exam",
     ),
     path("accounts/profile/ajax/", user_results_ajax, name="user_results_ajax"),
-    path("accounts/profile/statistics/", main_views.user_profile_stats, name="profile_stats"),
+    path(
+        "accounts/profile/statistics/",
+        main_views.user_profile_stats,
+        name="profile_stats",
+    ),
     path(
         "experiment-planning/activity/",
         main_views.experiment_planning_users_activity,
@@ -131,3 +137,8 @@ urlpatterns = [
         name="experiment_planning_completed",
     ),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(
+        settings.STATIC_URL, document_root=settings.STATICFILES_DIRS[0]
+    )
