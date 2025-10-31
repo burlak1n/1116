@@ -3,7 +3,17 @@ import logging
 from datetime import timedelta
 from typing import Any
 
-from django.db.models import OuterRef, Case, When, Value, CharField, ExpressionWrapper, F, DateTimeField, Subquery
+from django.db.models import (
+    Case,
+    CharField,
+    DateTimeField,
+    ExpressionWrapper,
+    F,
+    OuterRef,
+    Subquery,
+    Value,
+    When,
+)
 
 from main.models import UserActions
 
@@ -30,7 +40,9 @@ def get_base_context(request, stage: int | float) -> dict[str, Any]:
     return base_context
 
 
-def is_model_appropriate(model: str, experiments_amt: int, degrees_of_freedom: int, factors_num: int) -> bool:
+def is_model_appropriate(
+    model: str, experiments_amt: int, degrees_of_freedom: int, factors_num: int
+) -> bool:
     """Check whether user's given model is good or not."""
     given_components_lst = split_model(model)
     given_components = set(given_components_lst)
@@ -66,7 +78,10 @@ def is_model_appropriate(model: str, experiments_amt: int, degrees_of_freedom: i
             return False
 
     for component in given_components:
-        if component not in required_components and component not in optional_components:
+        if (
+            component not in required_components
+            and component not in optional_components
+        ):
             return False
 
     return True
@@ -93,7 +108,9 @@ def get_specified_model(coefficients: dict[str, str], selected_model: str) -> li
     return true_components
 
 
-def get_specified_model_with_initial_factors(variant: int, optional_component: str) -> str:
+def get_specified_model_with_initial_factors(
+    variant: int, optional_component: str
+) -> str:
     if variant == 1:
         base = "65.494-1.931(X1-0.5)/0.5+1.144(X2-6)/1+17.869(X3-10)/2"
         if optional_component == "x1x2":
@@ -160,8 +177,12 @@ def get_specified_model_with_initial_factors(variant: int, optional_component: s
     return ""
 
 
-def get_specified_model_str(selected_model: str, model_coefficients: list[float]) -> str:
-    coefficient_names = [split_component(comp)[0] for comp in split_model(selected_model)]
+def get_specified_model_str(
+    selected_model: str, model_coefficients: list[float]
+) -> str:
+    coefficient_names = [
+        split_component(comp)[0] for comp in split_model(selected_model)
+    ]
     coefficients = list(zip(coefficient_names, model_coefficients))
     specified_model = get_specified_model(dict(coefficients), selected_model)
     specified_model_str = ""
@@ -231,11 +252,96 @@ def make_initial_results_matrix(variant_num: int) -> dict[str, list]:
             "x2": [10, 10, 6, 6, 10, 6, 10, 6, 6, 6, 10, 6, 10, 6, 10, 10],
             "x3": [12, 12, 8, 12, 8, 8, 12, 8, 12, 12, 8, 8, 8, 12, 8, 12],
             "x4": [10, 14, 14, 10, 14, 14, 10, 10, 14, 14, 10, 10, 14, 10, 10, 14],
-            "y1": [86.6, 40.2, 54.7, 17.2, 58.5, 52.4, 100, 54.8, 18.5, 77.3, 49.4, 97.2, 29.1, 88.4, 76.4, 58.6],
-            "y2": [85.7, 40, 55.2, 17, 57.5, 51.8, 101.6, 54.9, 18.2, 76.2, 49.6, 96.1, 29.3, 88.1, 77.1, 58.2],
-            "y3": [85.8, 39.7, 54.7, 17, 57.5, 52.3, 100.9, 55, 18.2, 77.1, 50, 96.5, 29.5, 89, 75.8, 58.9],
-            "y4": [87.1, 40.3, 55.4, 17, 57.1, 51.8, 101.3, 55.2, 18.4, 76.3, 50, 96.5, 29, 88.4, 76.4, 58.2],
-            "y5": [87.2, 40.5, 55.2, 17.1, 58.3, 51.7, 101.8, 54.8, 18.4, 77, 49.5, 97.6, 29.2, 87.6, 76.1, 58.2],
+            "y1": [
+                86.6,
+                40.2,
+                54.7,
+                17.2,
+                58.5,
+                52.4,
+                100,
+                54.8,
+                18.5,
+                77.3,
+                49.4,
+                97.2,
+                29.1,
+                88.4,
+                76.4,
+                58.6,
+            ],
+            "y2": [
+                85.7,
+                40,
+                55.2,
+                17,
+                57.5,
+                51.8,
+                101.6,
+                54.9,
+                18.2,
+                76.2,
+                49.6,
+                96.1,
+                29.3,
+                88.1,
+                77.1,
+                58.2,
+            ],
+            "y3": [
+                85.8,
+                39.7,
+                54.7,
+                17,
+                57.5,
+                52.3,
+                100.9,
+                55,
+                18.2,
+                77.1,
+                50,
+                96.5,
+                29.5,
+                89,
+                75.8,
+                58.9,
+            ],
+            "y4": [
+                87.1,
+                40.3,
+                55.4,
+                17,
+                57.1,
+                51.8,
+                101.3,
+                55.2,
+                18.4,
+                76.3,
+                50,
+                96.5,
+                29,
+                88.4,
+                76.4,
+                58.2,
+            ],
+            "y5": [
+                87.2,
+                40.5,
+                55.2,
+                17.1,
+                58.3,
+                51.7,
+                101.8,
+                54.8,
+                18.4,
+                77,
+                49.5,
+                97.6,
+                29.2,
+                87.6,
+                76.1,
+                58.2,
+            ],
         }
     elif variant_num == 3:
         matrix = {
@@ -294,14 +400,96 @@ def make_experiments_results_matrix(
         }
     elif variant_num == 2:
         result_matrix = {
-            prefix
-            + "y1": [54.8, 52.4, 88.4, 77.3, 76.4, 29.1, 86.6, 58.6, 97.2, 54.7, 17.2, 18.5, 49.4, 58.5, 100, 40.2],
-            prefix
-            + "y2": [54.9, 51.8, 88.1, 76.2, 77.1, 29.3, 85.7, 58.2, 96.1, 55.2, 17, 18.2, 49.6, 57.5, 101.6, 40],
-            prefix + "y3": [55, 52.3, 89, 77.1, 75.8, 29.5, 85.8, 58.9, 96.5, 54.7, 17, 18.2, 50, 57.5, 100.9, 39.7],
-            prefix + "y4": [55.2, 51.8, 88.4, 76.3, 76.4, 29, 87.1, 58.2, 96.5, 55.4, 17, 18.4, 50, 57.1, 101.3, 40.3],
-            prefix
-            + "y5": [54.8, 51.7, 87.6, 77, 76.1, 29.2, 87.2, 58.2, 97.6, 55.2, 17.1, 18.4, 49.5, 58.3, 101.8, 40.5],
+            prefix + "y1": [
+                54.8,
+                52.4,
+                88.4,
+                77.3,
+                76.4,
+                29.1,
+                86.6,
+                58.6,
+                97.2,
+                54.7,
+                17.2,
+                18.5,
+                49.4,
+                58.5,
+                100,
+                40.2,
+            ],
+            prefix + "y2": [
+                54.9,
+                51.8,
+                88.1,
+                76.2,
+                77.1,
+                29.3,
+                85.7,
+                58.2,
+                96.1,
+                55.2,
+                17,
+                18.2,
+                49.6,
+                57.5,
+                101.6,
+                40,
+            ],
+            prefix + "y3": [
+                55,
+                52.3,
+                89,
+                77.1,
+                75.8,
+                29.5,
+                85.8,
+                58.9,
+                96.5,
+                54.7,
+                17,
+                18.2,
+                50,
+                57.5,
+                100.9,
+                39.7,
+            ],
+            prefix + "y4": [
+                55.2,
+                51.8,
+                88.4,
+                76.3,
+                76.4,
+                29,
+                87.1,
+                58.2,
+                96.5,
+                55.4,
+                17,
+                18.4,
+                50,
+                57.1,
+                101.3,
+                40.3,
+            ],
+            prefix + "y5": [
+                54.8,
+                51.7,
+                87.6,
+                77,
+                76.1,
+                29.2,
+                87.2,
+                58.2,
+                97.6,
+                55.2,
+                17.1,
+                18.4,
+                49.5,
+                58.3,
+                101.8,
+                40.5,
+            ],
         }
     elif variant_num == 3:
         result_matrix = {
@@ -348,7 +536,10 @@ def get_planning_matrix_dct(
 
     if optional_component:
         step = 2
-        x_cols_to_multiply = [optional_component[i : i + step] for i in range(0, len(optional_component), step)]
+        x_cols_to_multiply = [
+            optional_component[i : i + step]
+            for i in range(0, len(optional_component), step)
+        ]
         product_col = matrix_dct[x_cols_to_multiply[0]]
         for x_value in x_cols_to_multiply[1:]:
             product_col = [a * b for a, b in zip(product_col, matrix_dct[x_value])]
@@ -377,7 +568,15 @@ def make_calculations(
             s = s2**0.5
             u_min = abs(avg - min(vals)) / s
             u_max = abs(avg - max(vals)) / s
-            result.append([round(avg, 3), round(s2, 3), round(s, 3), round(u_min, 3), round(u_max, 3)])
+            result.append(
+                [
+                    round(avg, 3),
+                    round(s2, 3),
+                    round(s, 3),
+                    round(u_min, 3),
+                    round(u_max, 3),
+                ]
+            )
             avg_vals.append(avg)
             y_vals.append(vals)
     N = len(y_vals)
@@ -415,7 +614,9 @@ def make_calculations(
         significant_coefs = 6
     if avg_vals == [13.4, 19.125, 11.0, 17.5, 20.975, 22.975]:  # it's variant 3
         significant_coefs = 4
-    s2_ad = sum((y_triangle - avg) ** 2 for y_triangle, avg in zip(y_triangle_vals, avg_vals)) / (N - significant_coefs)
+    s2_ad = sum(
+        (y_triangle - avg) ** 2 for y_triangle, avg in zip(y_triangle_vals, avg_vals)
+    ) / (N - significant_coefs)
     logger.debug(f"{N=}, {significant_coefs=}")
     logger.debug(f"s2ad: {s2_ad}")
     logger.debug(f"s2_y: {s2_y}")
@@ -448,7 +649,9 @@ def lists_to_dict(lists: list[list], columns: list[str]) -> dict[str, list]:
     return result
 
 
-def dict_to_lists(dct: dict[str, list[float | None]], rows_amt: int) -> list[list[float | None]]:
+def dict_to_lists(
+    dct: dict[str, list[float | None]], rows_amt: int
+) -> list[list[float | None]]:
     lists_matrix = [[] for _ in range(rows_amt)]
     for key, lst in dct.items():
         for i, val in enumerate(lst):
@@ -467,7 +670,10 @@ def filter_experiments(experiments: dict[str, list], variant: int) -> dict[str, 
     elif variant == 5:
         indices_to_remove = {3, 5}
     for key, values in new_experiments.items():
-        new_experiments[key] = [item if i not in indices_to_remove else None for i, item in enumerate(values)]
+        new_experiments[key] = [
+            item if i not in indices_to_remove else None
+            for i, item in enumerate(values)
+        ]
     return new_experiments
 
 
@@ -519,7 +725,7 @@ def get_fisher_matrix_stage_17(alpha: float) -> dict[str, list[float]]:
             3: [3.49, 3.34, 3.24, 3.16, 3.1, 3.05, 3.01, 2.95, 2.92, 2.76],
             4: [3.26, 3.11, 3.01, 2.93, 2.87, 2.82, 2.78, 2.71, 2.69, 2.53],
             5: [3.11, 2.96, 2.85, 2.77, 2.71, 2.66, 2.62, 2.56, 2.53, 2.37],
-            10: [2.75, 2.6, 2.49, 2.41, 2.35, 2.3, 2.25, 2.19, 2.16, 1.99]
+            10: [2.75, 2.6, 2.49, 2.41, 2.35, 2.3, 2.25, 2.19, 2.16, 1.99],
         }
     elif alpha == 0.1:
         matrix = {
@@ -541,7 +747,6 @@ def get_fisher(row: int, col: int, alpha: float) -> float | None:
             # stage 8
             (2, 2): 19,
             (3, 3): 9.28,
-
             # stage 17
             (16, 3): 3.24,
             (24, 3): 3.01,
@@ -552,7 +757,6 @@ def get_fisher(row: int, col: int, alpha: float) -> float | None:
             (2, 2): 9,
             (3, 3): 5.39,
             (4, 4): 4.11,
-
             # stage 17
             (12, 1): 3.18,
             (16, 3): 2.46,  # perhaps not needed
@@ -676,7 +880,10 @@ def get_student(m: float, N: int, alpha: float) -> float | None:
 
 
 def partly_int_format(values: list[float]) -> list[float | int]:
-    return [int(round(el, 3)) if int(round(el, 3)) == round(el, 3) else round(el, 3) for el in values]
+    return [
+        int(round(el, 3)) if int(round(el, 3)) == round(el, 3) else round(el, 3)
+        for el in values
+    ]
 
 
 def get_steps() -> list[dict[str, Any]]:
@@ -686,7 +893,9 @@ def get_steps() -> list[dict[str, Any]]:
     return steps
 
 
-def is_almost_equal(given_value: str | None, true_value: float | None, precision: float) -> bool:
+def is_almost_equal(
+    given_value: str | None, true_value: float | None, precision: float
+) -> bool:
     if given_value is None or given_value == "":
         return true_value is None
     if true_value is None:
@@ -700,7 +909,9 @@ def clean_none_vals(vals: dict[str, list]) -> dict[str, list]:
     return {k: [x for x in v if x is not None] for k, v in vals.items()}
 
 
-def get_user_results(sort_column: str = "completed_step_at_utc3", order: str = "asc") -> list[dict]:
+def get_user_results(
+    sort_column: str = "completed_step_at_utc3", order: str = "asc"
+) -> list[dict]:
     step_0_completion_time = UserActions.objects.filter(
         attempt_num=OuterRef("attempt_num"),
         user_id=OuterRef("user_id"),
@@ -721,7 +932,9 @@ def get_user_results(sort_column: str = "completed_step_at_utc3", order: str = "
                     regression_analysis_type="EXPERIMENT_PLANNING",
                     then=Value("планирование эксперимента"),
                 ),
-                When(regression_analysis_type="TRADITIONAL", then=Value("традиционный")),
+                When(
+                    regression_analysis_type="TRADITIONAL", then=Value("традиционный")
+                ),
                 output_field=CharField(),
             ),
             completed_step_at_utc3=ExpressionWrapper(
@@ -737,12 +950,16 @@ def get_user_results(sort_column: str = "completed_step_at_utc3", order: str = "
     )
 
     for result in user_results:
-        result.formatted_date = result.completed_step_at_utc3.strftime("%b. %d, %Y, %H:%M")
+        result.formatted_date = result.completed_step_at_utc3.strftime(
+            "%b. %d, %Y, %H:%M"
+        )
         if result.duration:
             duration_in_seconds = result.duration.total_seconds()
             duration_in_minutes = int(duration_in_seconds // 60)
             remaining_seconds = int(round(duration_in_seconds % 60))
-            result.duration_formatted = f"{duration_in_minutes} minutes" if duration_in_minutes else ""
+            result.duration_formatted = (
+                f"{duration_in_minutes} minutes" if duration_in_minutes else ""
+            )
             if remaining_seconds > 0:
                 result.duration_formatted += f" {remaining_seconds} seconds"
 
@@ -755,7 +972,9 @@ def get_user_results(sort_column: str = "completed_step_at_utc3", order: str = "
             "regression_description": result.regression_description,
             "variant_description": result.variant_description,
             "attempt_num": result.attempt_num,
-            "completed_step_at_utc3": result.completed_step_at_utc3.strftime("%b. %d, %Y, %H:%M"),
+            "completed_step_at_utc3": result.completed_step_at_utc3.strftime(
+                "%b. %d, %Y, %H:%M"
+            ),
             "formatted_date": result.formatted_date,
             "duration_formatted": result.duration_formatted,
             "mistakes": result.mistakes,

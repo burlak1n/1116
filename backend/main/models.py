@@ -5,11 +5,6 @@ from django.utils.translation import gettext_lazy as _
 from main.validators import CustomUsernameValidator
 
 
-from django.db import models
-from django.contrib.auth.models import AbstractUser
-from django.utils.translation import gettext_lazy as _
-
-
 class CustomUser(AbstractUser):
     """
     Custom user model extending the default Django user.
@@ -23,13 +18,16 @@ class CustomUser(AbstractUser):
     Meta:
         db_table (str): The database table name for the model is "auth_user".
     """
+
     username_validator = CustomUsernameValidator()
 
     username = models.CharField(
         _("username"),
         max_length=20,
         unique=True,
-        help_text=_("Required. 20 characters or fewer. Letters, digits and @/./+/_ only."),
+        help_text=_(
+            "Required. 20 characters or fewer. Letters, digits and @/./+/_ only."
+        ),
         validators=[username_validator],
     )
     first_name = models.CharField(_("first name"), max_length=50)
@@ -51,6 +49,7 @@ class ExperimentPlannings(models.Model):
     Meta:
         db_table (str): The database table name for the model is "experiment_plannings".
     """
+
     m = models.FloatField()
     alpha = models.FloatField()
     dof = models.IntegerField()
@@ -73,7 +72,10 @@ class Factors(models.Model):
     Meta:
         db_table (str): The database table name for the model is "factors".
     """
-    experiment_planning = models.ForeignKey(to=ExperimentPlannings, on_delete=models.CASCADE)
+
+    experiment_planning = models.ForeignKey(
+        to=ExperimentPlannings, on_delete=models.CASCADE
+    )
     factor_name = models.CharField(max_length=20)
     factor_value = models.FloatField()
     delta_name = models.CharField(max_length=20)
@@ -94,6 +96,7 @@ class Exams(models.Model):
     Meta:
         db_table (str): The database table name for the model is "exams".
     """
+
     comment = models.CharField(max_length=30)
     is_active = models.BooleanField()
 
@@ -126,10 +129,12 @@ class UserActions(models.Model):
             - idx_regression_analysis_type
             - idx_reg_type_completed_step_at
     """
+
     class RegressionAnalysisType(models.TextChoices):
         """
         Enum for regression analysis types.
         """
+
         EXPERIMENT_PLANNING = "EXPERIMENT_PLANNING"
         TRADITIONAL = "TRADITIONAL"
 
@@ -137,7 +142,9 @@ class UserActions(models.Model):
     attempt_num = models.IntegerField()
     completed_step_num = models.IntegerField()
     completed_step_at = models.DateTimeField(auto_now_add=True)
-    regression_analysis_type = models.CharField(max_length=50, choices=RegressionAnalysisType.choices)
+    regression_analysis_type = models.CharField(
+        max_length=50, choices=RegressionAnalysisType.choices
+    )
     exam = models.ForeignKey(to=Exams, on_delete=models.CASCADE, null=True)
     variant_num = models.IntegerField()
     score = models.DecimalField(max_digits=6, decimal_places=2, null=True)
@@ -147,11 +154,14 @@ class UserActions(models.Model):
         db_table = "user_actions"
         indexes = [
             models.Index(fields=["completed_step_at"], name="idx_completed_step_at"),
-            models.Index(fields=["user_id", "attempt_num"], name="idx_user_id_attempt_num"),
-            models.Index(fields=["regression_analysis_type"], name="idx_regression_analysis_type"),
+            models.Index(
+                fields=["user_id", "attempt_num"], name="idx_user_id_attempt_num"
+            ),
+            models.Index(
+                fields=["regression_analysis_type"], name="idx_regression_analysis_type"
+            ),
             models.Index(
                 fields=["regression_analysis_type", "completed_step_at"],
                 name="idx_reg_type_completed_step_at",
             ),
         ]
-
