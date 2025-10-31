@@ -3,10 +3,13 @@ document.addEventListener('DOMContentLoaded', (event) => {
 
     const fetchActivityData = () => {
         const apiUrl = '/experiment-planning/activity/';
+        const activityChartEl = document.getElementById('activityChart');
+        if (!activityChartEl) return;
+        
         fetch(apiUrl)
             .then(response => response.json())
             .then(data => {
-                const ctx = document.getElementById('activityChart').getContext('2d');
+                const ctx = activityChartEl.getContext('2d');
 
                 const currentUserIndex = data.users.indexOf(data.current_user_label);
 
@@ -46,13 +49,17 @@ document.addEventListener('DOMContentLoaded', (event) => {
     const Dashboard = document.getElementById('Dashboard');
     const DashboardClose = document.getElementById('DashboardClose');
 
-    DashboardBtn.addEventListener('click', function () {
-      Dashboard.classList.remove('hidden');
-      fetchActivityData();
-    });
+    if (DashboardBtn && Dashboard) {
+        DashboardBtn.addEventListener('click', function () {
+            Dashboard.classList.remove('hidden');
+            fetchActivityData();
+        });
+    }
 
-    DashboardClose.addEventListener('click', function () {
-      Dashboard.classList.add('hidden');
-    });
+    if (DashboardClose && Dashboard) {
+        DashboardClose.addEventListener('click', function () {
+            Dashboard.classList.add('hidden');
+        });
+    }
 
 });

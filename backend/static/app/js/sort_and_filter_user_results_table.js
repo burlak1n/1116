@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return {
             sort: currentSortHeader ? currentSortHeader.getAttribute('data-sort') : '',
             order: currentSortOrder,
-            filter: examFilter.value
+            filter: examFilter ? examFilter.value : ''
         };
     }
 
@@ -35,6 +35,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Функция для рендеринга таблицы
     function renderTable(data) {
         const resultsBody = document.getElementById('results-body');
+        if (!resultsBody) return;
         resultsBody.innerHTML = '';
 
         data.forEach((result, index) => {
@@ -61,6 +62,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function applyFilter() {
+        if (!examFilter) return;
         const selectedExam = examFilter.value;
         const rows = document.querySelectorAll('#results-body tr');
 
@@ -143,11 +145,15 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    examFilter.addEventListener('change', function() {
-        // Обновляем таблицу с учетом текущего фильтра и сортировки
-        updateTable(getCurrentParams());
-    });
+    if (examFilter) {
+        examFilter.addEventListener('change', function() {
+            // Обновляем таблицу с учетом текущего фильтра и сортировки
+            updateTable(getCurrentParams());
+        });
+    }
 
     // Изначальный запрос при загрузке страницы
-    updateTable(getCurrentParams());
+    if (document.getElementById('results-body')) {
+        updateTable(getCurrentParams());
+    }
 });
