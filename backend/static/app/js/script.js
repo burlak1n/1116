@@ -8,22 +8,27 @@ document.addEventListener("DOMContentLoaded", function () {
     const chatWindow = document.getElementById('chatWindow');
     const inputField = document.querySelector('textarea');
 
+    if (!chatWindow) return;
+
     // Make chatWindow a flex container
     chatWindow.style.display = 'flex';
     chatWindow.style.flexDirection = 'column';
 
-    sendBtn.addEventListener('click', function () {
-        sendMessage();
-    });
-
-    inputField.addEventListener('keypress', function (event) {
-        if (event.key === 'Enter' && !event.shiftKey) {
-            event.preventDefault();
+    if (sendBtn && inputField) {
+        sendBtn.addEventListener('click', function () {
             sendMessage();
-        }
-    });
+        });
+
+        inputField.addEventListener('keypress', function (event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        });
+    }
 
     function sendMessage() {
+        if (!inputField) return;
         const inputText = inputField.value.trim();
         if (inputText) {
             displayMessage(inputText, 'user');
@@ -70,6 +75,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function displayMessage(message, sender) {
+        if (!chatWindow) return;
         const messageElement = document.createElement('div');
         messageElement.className = 'w-2/3 px-3 py-2 message'; // Common styles for all messages with added 'message' class
         messageElement.textContent = message;
@@ -83,7 +89,9 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         chatWindow.appendChild(messageElement);
-        chatWindowContainer.scrollTop = chatWindowContainer.scrollHeight;
+        if (chatWindowContainer) {
+            chatWindowContainer.scrollTop = chatWindowContainer.scrollHeight;
+        }
     }
 
     function removeLoadingMessage() {
@@ -91,13 +99,17 @@ document.addEventListener("DOMContentLoaded", function () {
         loadingMessages.forEach(msg => msg.remove());
     }
 
-    chatBtn.addEventListener('click', function () {
-        chatBot.classList.toggle('hidden');
-    });
+    if (chatBtn && chatBot) {
+        chatBtn.addEventListener('click', function () {
+            chatBot.classList.toggle('hidden');
+        });
+    }
 
-    chatClose.addEventListener('click', function () {
-        chatBot.classList.add('hidden');
-    });
+    if (chatClose && chatBot) {
+        chatClose.addEventListener('click', function () {
+            chatBot.classList.add('hidden');
+        });
+    }
 });
 
 
@@ -107,47 +119,54 @@ document.addEventListener("DOMContentLoaded", function () {
   const feedback = document.getElementById("feedbackPopUp");
   const feedbackClose = document.getElementById("feedbackClose");
 
-  feedbackBtn.addEventListener("click", function () {
-    feedback.classList.remove("hidden");
-    feedback.classList.add("flex");
-  });
+  if (feedbackBtn && feedback) {
+    feedbackBtn.addEventListener("click", function () {
+      feedback.classList.remove("hidden");
+      feedback.classList.add("flex");
+    });
+  }
 
-  feedbackClose.addEventListener("click", function () {
-    feedback.classList.remove("flex");
-    feedback.classList.add("hidden");
-  });
+  if (feedbackClose && feedback) {
+    feedbackClose.addEventListener("click", function () {
+      feedback.classList.remove("flex");
+      feedback.classList.add("hidden");
+    });
+  }
 });
 
 //Отображение и скрытие инфоблока
-const infoBtn = document.getElementById('infoBtn');
-const info = document.getElementById('info');
-const tableLeft = document.getElementById('tableLeft');
+document.addEventListener("DOMContentLoaded", function () {
+  const infoBtn = document.getElementById('infoBtn');
+  const info = document.getElementById('info');
+  const tableLeft = document.getElementById('tableLeft');
 
-const mediaQuery = window.matchMedia('(min-resolution: 1.25dppx)');
+  if (!infoBtn || !info) return;
 
-infoBtn.addEventListener('click', function () {
-  if (info.classList.contains('hidden')) {
-    info.classList.remove('hidden');
-    info.classList.add('grid');
-  } else {
-    info.classList.remove('grid');
-    info.classList.add('hidden');
-  }
+  const mediaQuery = window.matchMedia('(min-resolution: 1.25dppx)');
 
-  // Проверяем масштаб экрана и добавляем/удаляем класс для смещения таблицы
-  if (mediaQuery.matches && info.classList.contains('grid') && document.getElementById('tableLeft')) {
-    tableLeft.classList.add('-translate-x-28');
-  } else {
-    tableLeft.classList.remove('-translate-x-28');
-  }
-  
-});
+  infoBtn.addEventListener('click', function () {
+    if (info.classList.contains('hidden')) {
+      info.classList.remove('hidden');
+      info.classList.add('grid');
+    } else {
+      info.classList.remove('grid');
+      info.classList.add('hidden');
+    }
 
-// Добавляем обработчик события при изменении масштаба экрана
-mediaQuery.addEventListener('change', function(event) {
-  if (mediaQuery.matches && info.classList.contains('grid') && document.getElementById('tableLeft')) {
-    tableLeft.classList.add('-translate-x-28');
-  } else {
-    tableLeft.classList.remove('-translate-x-28');
-  }
+    // Проверяем масштаб экрана и добавляем/удаляем класс для смещения таблицы
+    if (mediaQuery.matches && info.classList.contains('grid') && tableLeft) {
+      tableLeft.classList.add('-translate-x-28');
+    } else if (tableLeft) {
+      tableLeft.classList.remove('-translate-x-28');
+    }
+  });
+
+  // Добавляем обработчик события при изменении масштаба экрана
+  mediaQuery.addEventListener('change', function(event) {
+    if (mediaQuery.matches && info.classList.contains('grid') && tableLeft) {
+      tableLeft.classList.add('-translate-x-28');
+    } else if (tableLeft) {
+      tableLeft.classList.remove('-translate-x-28');
+    }
+  });
 });
