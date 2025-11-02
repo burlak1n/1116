@@ -95,6 +95,55 @@
       <script>
           var fieldsToCheck = ['central', 'variation_interval', 'positive_level', 'negative_level'];
           setupFormValidation(fieldsToCheck, 'experimentForm', 2, "{% url 'experiment_planning_3' %}");
+
+          // Ограничение ввода: только цифры и точка
+          document.addEventListener('DOMContentLoaded', function() {
+              const inputs = document.querySelectorAll('.input2[type="number"]');
+              inputs.forEach(input => {
+                  input.addEventListener('keypress', function(e) {
+                      // Разрешаем специальные клавиши (Backspace, Delete, Tab, стрелки и т.д.)
+                      if (e.key === 'Backspace' || e.key === 'Delete' || e.key === 'Tab' || 
+                          e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown' ||
+                          e.key === 'Home' || e.key === 'End') {
+                          return true;
+                      }
+                      // Разрешаем только цифры и точку
+                      if (!(/[0-9.]/.test(e.key))) {
+                          e.preventDefault();
+                          return false;
+                      }
+                      // Запрещаем несколько точек
+                      if (e.key === '.' && this.value.indexOf('.') !== -1) {
+                          e.preventDefault();
+                          return false;
+                      }
+                  });
+
+                  input.addEventListener('paste', function(e) {
+                      e.preventDefault();
+                      const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+                      const cleaned = pastedText.replace(/[^0-9.]/g, '');
+                      // Разрешаем только одну точку
+                      const parts = cleaned.split('.');
+                      const validValue = parts.length > 2 ? parts[0] + '.' + parts.slice(1).join('') : cleaned;
+                      this.value = validValue;
+                  });
+
+                  input.addEventListener('input', function(e) {
+                      let value = this.value;
+                      // Удаляем все недопустимые символы
+                      value = value.replace(/[^0-9.]/g, '');
+                      // Оставляем только первую точку
+                      const parts = value.split('.');
+                      if (parts.length > 2) {
+                          value = parts[0] + '.' + parts.slice(1).join('');
+                      }
+                      if (this.value !== value) {
+                          this.value = value;
+                      }
+                  });
+              });
+          });
       </script>
       <div class="flex items-center absolute bottom-6 left-64">
         <span class="score-display"><span id="score"></span></span>
