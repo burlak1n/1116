@@ -1,10 +1,13 @@
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0">
   <title>Планирование эксперимента</title>
   {% load static %}
   <link rel="stylesheet" type="text/css" href="{% static 'app/css/styles.css' %}">
+  <link rel="stylesheet" type="text/css" href="{% static 'app/css/responsive.css' %}">
   <link rel="icon" type="image/png" href="{% static 'app/img/hse_logo.png' %}">
   <script src="{% static 'app/js/sweetalert2@11.js' %}"></script>
-  <script src="{% static 'app/js/zoom_recommendation.js' %}"></script>
+  {% if user.is_authenticated %}
+  <script src="{% static 'app/js/analytics_tracker.js' %}" defer></script>
+  {% endif %}
 </head>

@@ -14,20 +14,20 @@ services:
       - db
 
   db:
-    image: ${POSTGRES_IMAGE:-postgres:15.2-alpine}
+    image: ${POSTGRES_IMAGE:-postgres:18-alpine}
     restart: unless-stopped
     env_file: .env.dependencies
     volumes:
       - db_data:/var/lib/postgresql/data
 
-  ollama-backend:
-    image: ollama/ollama
-    ports:
-      - "11434:11434"
-    volumes:
-      - ./ollama:/root/.ollama
-    restart: always
-    container_name: ollama-backend
+  # ollama-backend:
+  #   image: ollama/ollama
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ./ollama:/root/.ollama
+  #   restart: always
+  #   container_name: ollama-backend
 
   nginx:
     build: ./nginx
@@ -44,16 +44,16 @@ services:
     depends_on:
       - web
 
-  certbot:
-    image: certbot/certbot
-    container_name: certbot
-    volumes:
-      - ./certbot/conf:/etc/letsencrypt
-      - ./certbot/www:/var/www/certbot
-    command: >
-      certonly --webroot -w ${CERTBOT_WEBROOT}
-      --force-renewal --email ${CERTBOT_EMAIL}
-      -d ${CERTBOT_DOMAIN} --agree-tos
+  # certbot:
+  #   image: certbot/certbot
+  #   container_name: certbot
+  #   volumes:
+  #     - ./certbot/conf:/etc/letsencrypt
+  #     - ./certbot/www:/var/www/certbot
+  #   command: >
+  #     certonly --webroot -w ${CERTBOT_WEBROOT}
+  #     --force-renewal --email ${CERTBOT_EMAIL}
+  #     -d ${CERTBOT_DOMAIN} --agree-tos
 
 
 volumes:

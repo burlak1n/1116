@@ -12,18 +12,28 @@ services:
     ports:
       - "8000:8000"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://localhost:8000" ]
       interval: 30s
       timeout: 10s
       retries: 3
+
   db:
     image: ${POSTGRES_IMAGE:-postgres:18-alpine}
     restart: unless-stopped
     env_file: .env.dependencies
+    volumes:
+      - db_data:/var/lib/postgresql/data
     ports:
       - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d $${POSTGRES_DB} || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   # ollama-backend:
   #   image: ollama/ollama
   #   ports:
@@ -32,3 +42,6 @@ services:
   #     - ./ollama:/root/.ollama
   #   restart: always
   #   container_name: ollama-backend
+
+volumes:
+  db_data:

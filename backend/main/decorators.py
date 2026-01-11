@@ -1,4 +1,5 @@
 import logging
+import time
 
 from django.core.exceptions import PermissionDenied
 from django.db.models import Max
@@ -6,7 +7,7 @@ from functools import wraps
 
 from django.utils import timezone
 
-from main.models import Factors, ExperimentPlannings, UserActions, Exams
+from main.models import Factors, ExperimentPlannings, UserActions, Exams, UserInteractionLog
 from main.services import (
     make_experiments_results_matrix,
     dict_to_lists,

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0">
+  <title>Панель аналитики</title>
+  {% load static %}
+  <link rel="stylesheet" type="text/css" href="{% static 'app/css/styles.css' %}">
+  <link rel="stylesheet" type="text/css" href="{% static 'app/css/responsive.css' %}">
+  <link rel="icon" type="image/png" href="{% static 'app/img/hse_logo.png' %}">
+  <script src="{% static 'app/js/sweetalert2@11.js' %}"></script>
+  {# Analytics tracker НЕ загружается на dashboard - это служебная панель #}
+</head>
+
+<body class="bg-bg text-text">
+  {% include 'menu.html' %}
+  
+  <main class="container mx-auto px-4 mt-8">
+    <div class="flex justify-between items-center mb-8">
+      <h1 class="text-4xl font-bold">📊 Панель аналитики</h1>
+      <div class="flex gap-4">
+        <select id="days-filter" class="px-4 py-2 border rounded-lg" onchange="location.href='?days='+this.value">
+          <option value="7" {% if days == 7 %}selected{% endif %}>7 дней</option>
+          <option value="14" {% if days == 14 %}selected{% endif %}>14 дней</option>
+          <option value="30" {% if days == 30 %}selected{% endif %}>30 дней</option>
+          <option value="90" {% if days == 90 %}selected{% endif %}>90 дней</option>
+        </select>
+        <a href="{% url 'analytics_export_csv' %}?days={{ days }}" 
+           class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">
+          📥 Экспорт CSV
+        </a>
+        <a href="{% url 'analytics_export_excel' %}?days={{ days }}" 
+           class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600">
+          📊 Экспорт Excel
+        </a>
+      </div>
+    </div>
+
+    <!-- Overview Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <div class="bg-white p-6 rounded-lg shadow-lg">
+        <div class="text-gray-500 text-sm">Всего студентов</div>
+        <div class="text-3xl font-bold mt-2">{{ total_users }}</div>
+      </div>
+      <div class="bg-white p-6 rounded-lg shadow-lg">
+        <div class="text-gray-500 text-sm">Активных студентов</div>
+        <div class="text-3xl font-bold mt-2 text-green-600">{{ active_users }}</div>
+      </div>
+      <div class="bg-white p-6 rounded-lg shadow-lg">
+        <div class="text-gray-500 text-sm">Взаимодействий</div>
+        <div class="text-3xl font-bold mt-2 text-blue-600">{{ total_interactions }}</div>
+      </div>
+      <div class="bg-white p-6 rounded-lg shadow-lg">
+        <div class="text-gray-500 text-sm">Завершений</div>
+        <div class="text-3xl font-bold mt-2 text-purple-600">{{ total_completions }}</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+      <!-- Top Users -->
+      <div class="bg-white p-6 rounded-lg shadow-lg">
+        <h2 class="text-2xl font-bold mb-4">🏆 Самые активные студенты</h2>
+        <div class="space-y-2">
+          {% for user in top_users %}
+          <div class="flex justify-between items-center p-3 bg-gray-50 rounded">
+            <span class="font-medium">{{ user.user__first_name }} ({{ user.user__username }})</span>
+            <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">
+              {{ user.interaction_count }} действий
+            </span>
+          </div>
+          {% empty %}
+          <p class="text-gray-500">Нет данных</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Event Distribution -->
+      <div class="bg-white p-6 rounded-lg shadow-lg">
+        <h2 class="text-2xl font-bold mb-4">📈 Распределение событий</h2>
+        <canvas id="eventChart" height="300"></canvas>
+      </div>
+    </div>
+
+    <!-- Daily Activity -->
+    <div class="bg-white p-6 rounded-lg shadow-lg mb-8">
+      <h2 class="text-2xl font-bold mb-4">📅 Активность по дням</h2>
+      <canvas id="activityChart" height="100"></canvas>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <script>
+    // Хранилище для экземпляров графиков
+    let eventChartInstance = null;
+    let activityChartInstance = null;
+
+    // Event Distribution Chart
+    const eventCanvas = document.getElementById('eventChart');
+    if (eventCanvas) {
+      // Уничтожаем старый график, если существует
+      if (eventChartInstance) {
+        eventChartInstance.destroy();
+      }
+      
+      const eventCtx = eventCanvas.getContext('2d');
+      eventChartInstance = new Chart(eventCtx, {
+        type: 'doughnut',
+        data: {
+          labels: [{% for event in event_distribution %}'{{ event.event_type }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+          datasets: [{
+            data: [{% for event in event_distribution %}{{ event.count }}{% if not forloop.last %},{% endif %}{% endfor %}],
+            backgroundColor: [
+              '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF',
+              '#FF9F40', '#FF6384', '#C9CBCF', '#4BC0C0', '#FF6384'
+            ]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          aspectRatio: 1.5,
+          plugins: {
+            legend: {
+              position: 'right'
+            }
+          }
+        }
+      });
+    }
+
+    // Daily Activity Chart
+    const activityCanvas = document.getElementById('activityChart');
+    if (activityCanvas) {
+      // Уничтожаем старый график, если существует
+      if (activityChartInstance) {
+        activityChartInstance.destroy();
+      }
+      
+      const activityCtx = activityCanvas.getContext('2d');
+      activityChartInstance = new Chart(activityCtx, {
+        type: 'line',
+        data: {
+          labels: [{% for day in daily_activity %}'{{ day.day }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+          datasets: [{
+            label: 'Действия',
+            data: [{% for day in daily_activity %}{{ day.actions }}{% if not forloop.last %},{% endif %}{% endfor %}],
+            borderColor: '#36A2EB',
+            backgroundColor: 'rgba(54, 162, 235, 0.1)',
+            fill: true,
+            tension: 0.4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          aspectRatio: 2.5,
+          scales: {
+            y: {
+              beginAtZero: true
+            }
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>

@@ -63,6 +63,9 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "allauth.account.middleware.AccountMiddleware",
+    # Custom analytics middleware
+    "main.middleware.RequestMetadataMiddleware",
+    "main.middleware.UserActivityLoggingMiddleware",
 ]
 
 ROOT_URLCONF = "backend.urls"

@@ -44,7 +44,7 @@
 Для запуска проекта в режиме разработки:
 
 ```bash
-docker-compose -f docker-compose.dev.yml up --build -d
+docker compose -f docker-compose.dev.yml up --build -d
 ```
 
 После успешного запуска приложение доступно по адресам:

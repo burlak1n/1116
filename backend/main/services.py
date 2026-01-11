@@ -7,6 +7,7 @@ from django.db.models import (
     Case,
     CharField,
     DateTimeField,
+    DurationField,
     ExpressionWrapper,
     F,
     OuterRef,
@@ -941,9 +942,9 @@ def get_user_results(
                 F("completed_step_at") + timedelta(hours=3),
                 output_field=DateTimeField(),
             ),
-            duration=ExpressionWrapper(
+            session_duration=ExpressionWrapper(
                 F("completed_step_at") - Subquery(step_0_completion_time),
-                output_field=DateTimeField(),
+                output_field=DurationField(),
             ),
         )
         .order_by(f"-{sort_column}" if order == "desc" else sort_column)
@@ -953,8 +954,8 @@ def get_user_results(
         result.formatted_date = result.completed_step_at_utc3.strftime(
             "%b. %d, %Y, %H:%M"
         )
-        if result.duration:
-            duration_in_seconds = result.duration.total_seconds()
+        if result.session_duration:
+            duration_in_seconds = result.session_duration.total_seconds()
             duration_in_minutes = int(duration_in_seconds // 60)
             remaining_seconds = int(round(duration_in_seconds % 60))
             result.duration_formatted = (

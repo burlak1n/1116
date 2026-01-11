@@ -136,6 +136,12 @@ urlpatterns = [
         main_views.experiment_planning_completed,
         name="experiment_planning_completed",
     ),
+    # Analytics endpoints
+    path("api/analytics/log/", main_views.log_analytics_event, name="log_analytics"),
+    path("analytics/dashboard/", main_views.analytics_dashboard, name="analytics_dashboard"),
+    path("analytics/export/csv/", main_views.export_analytics_csv, name="analytics_export_csv"),
+    path("analytics/export/excel/", main_views.export_analytics_excel, name="analytics_export_excel"),
+    path("api/analytics/stats/", main_views.analytics_api_stats, name="analytics_api_stats"),
 ]
 
 if settings.DEBUG:
