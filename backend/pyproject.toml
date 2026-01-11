@@ -1,2 +1,33 @@
+[project]
+name = "experiment-planning"
+version = "1.0.0"
+description = "Веб-приложение для отработки навыков построения эмпирических моделей"
+requires-python = ">=3.13"
+dependencies = [
+    "django>=6.0.1",
+    "psycopg2-binary>=2.9.11",
+    "gunicorn>=23.0.0",
+    "django-environ>=0.12.0",
+    "django-allauth>=65.13.1",
+    "requests>=2.32.5",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.4.1",
+    "pytest-django>=4.9.0",
+    "ruff>=0.12.4",
+    "black>=24.12.0",
+]
+docs = [
+    "sphinx>=8.2.3",
+    "sphinx-markdown-tables>=0.0.17",
+    "sphinxcontrib-httpdomain>=1.8.1",
+    "recommonmark>=0.7.1",
+]
+
 [tool.black]
+line-length = 120
+
+[tool.ruff]
 line-length = 120
