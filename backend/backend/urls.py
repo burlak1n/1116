@@ -142,6 +142,7 @@ urlpatterns = [
     path("analytics/export/csv/", main_views.export_analytics_csv, name="analytics_export_csv"),
     path("analytics/export/excel/", main_views.export_analytics_excel, name="analytics_export_excel"),
     path("api/analytics/stats/", main_views.analytics_api_stats, name="analytics_api_stats"),
+    path("api/analytics/errors/", main_views.analytics_api_errors, name="analytics_api_errors"),
 ]
 
 if settings.DEBUG:

@@ -1777,48 +1777,34 @@ def analytics_dashboard(request):
         .order_by("day")
     )
 
+    # Ошибки по дням (отдельный график)
+    daily_errors = list(
+        UserInteractionLog.objects.filter(
+            timestamp__gte=start_date, event_type="ERROR"
+        )
+        .extra(select={"day": "DATE(timestamp)"})
+        .values("day")
+        .annotate(actions=Count("id"))
+        .order_by("day")
+    )
+
     # Ошибки для просмотра с поиском
     errors_query = UserInteractionLog.objects.filter(
         timestamp__gte=start_date, event_type="ERROR"
     ).select_related("user")
-    
-    # Поиск по пользователю
-    user_search = request.GET.get("user_search", "").strip()
-    if user_search:
+
+    # Универсальный поиск по всем полям
+    search_query = request.GET.get("search", "").strip()
+    if search_query:
         errors_query = errors_query.filter(
-            models.Q(user__username__icontains=user_search)
-            | models.Q(user__first_name__icontains=user_search)
+            Q(user__username__icontains=search_query)
+            | Q(user__first_name__icontains=search_query)
+            | Q(event_data__message__icontains=search_query)
+            | Q(event_data__filename__icontains=search_query)
+            | Q(page__icontains=search_query)
         )
-    
-    # Поиск по тексту ошибки
-    error_text_search = request.GET.get("error_text", "").strip()
-    if error_text_search:
-        errors_query = errors_query.filter(
-            models.Q(event_data__message__icontains=error_text_search)
-            | models.Q(event_data__filename__icontains=error_text_search)
-        )
-    
-    # Поиск по дате
-    date_from = request.GET.get("date_from", "").strip()
-    date_to = request.GET.get("date_to", "").strip()
-    if date_from:
-        try:
-            from datetime import datetime
-            date_from_obj = datetime.strptime(date_from, "%Y-%m-%d")
-            errors_query = errors_query.filter(timestamp__gte=date_from_obj)
-        except ValueError:
-            pass
-    if date_to:
-        try:
-            from datetime import datetime
-            date_to_obj = datetime.strptime(date_to, "%Y-%m-%d")
-            # Добавляем 23:59:59 для включения всего дня
-            date_to_obj = date_to_obj.replace(hour=23, minute=59, second=59)
-            errors_query = errors_query.filter(timestamp__lte=date_to_obj)
-        except ValueError:
-            pass
-    
-    errors = errors_query.order_by("-timestamp")[:100]  # Увеличил до 100 для поиска
+
+    errors = errors_query.order_by("-timestamp")[:50]
 
     context = {
         "total_users": total_users,
@@ -1829,12 +1815,10 @@ def analytics_dashboard(request):
         "event_distribution": event_distribution,
         "daily_completed_steps": daily_completed_steps,
         "daily_interactions": daily_interactions,
+        "daily_errors": daily_errors,
         "errors": errors,
         "days": days,
-        "user_search": user_search,
-        "error_text_search": error_text_search,
-        "date_from": date_from,
-        "date_to": date_to,
+        "search_query": search_query,
     }
 
     return render(request, "analytics/dashboard.html", context)
@@ -2045,3 +2029,48 @@ def analytics_api_stats(request):
             "hourly_distribution": list(hourly_dist),
         }
     )
+
+
+@login_required
+def analytics_api_errors(request):
+    """
+    API endpoint for errors search.
+    Returns JSON data for AJAX updates.
+    """
+    if not request.user.is_staff:
+        return JsonResponse({"error": "Permission denied"}, status=403)
+
+    days = int(request.GET.get("days", 7))
+    start_date = timezone.now() - timedelta(days=days)
+    search_query = request.GET.get("search", "").strip()
+
+    errors_query = UserInteractionLog.objects.filter(
+        timestamp__gte=start_date, event_type="ERROR"
+    ).select_related("user")
+
+    if search_query:
+        errors_query = errors_query.filter(
+            Q(user__username__icontains=search_query)
+            | Q(user__first_name__icontains=search_query)
+            | Q(event_data__message__icontains=search_query)
+            | Q(event_data__filename__icontains=search_query)
+            | Q(page__icontains=search_query)
+        )
+
+    errors = errors_query.order_by("-timestamp")[:50]
+
+    errors_data = [
+        {
+            "timestamp": error.timestamp.strftime("%Y-%m-%d %H:%M:%S"),
+            "user_name": error.user.first_name,
+            "username": error.user.username,
+            "page": error.page,
+            "message": error.event_data.get("message", "") if error.event_data else "",
+            "filename": error.event_data.get("filename", "") if error.event_data else "",
+            "lineno": error.event_data.get("lineno", "") if error.event_data else "",
+            "colno": error.event_data.get("colno", "") if error.event_data else "",
+        }
+        for error in errors
+    ]
+
+    return JsonResponse({"errors": errors_data, "count": len(errors_data)})

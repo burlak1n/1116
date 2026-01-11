@@ -85,7 +85,7 @@
     </div>
 
     <!-- Daily Activity Charts -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
       <div class="bg-white p-6 rounded-lg shadow-lg">
         <h2 class="text-2xl font-bold mb-4">📊 Завершенные шаги по дням</h2>
         <div style="position: relative; height: 300px;">
@@ -96,6 +96,12 @@
         <h2 class="text-2xl font-bold mb-4">🖱️ Взаимодействия по дням</h2>
         <div style="position: relative; height: 300px;">
           <canvas id="interactionsChart"></canvas>
+        </div>
+      </div>
+      <div class="bg-white p-6 rounded-lg shadow-lg">
+        <h2 class="text-2xl font-bold mb-4">⚠️ Ошибки по дням</h2>
+        <div style="position: relative; height: 300px;">
+          <canvas id="errorsChart"></canvas>
         </div>
       </div>
     </div>
@@ -113,122 +119,81 @@
       </div>
 
       <!-- Search Form -->
-      <form method="get" action="{% url 'analytics_dashboard' %}" class="mb-6 p-4 bg-gray-50 rounded-lg">
-        <input type="hidden" name="days" value="{{ days }}">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Пользователь</label>
-            <input 
-              type="text" 
-              name="user_search" 
-              value="{{ user_search }}"
-              placeholder="Имя или username"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Текст ошибки</label>
-            <input 
-              type="text" 
-              name="error_text" 
-              value="{{ error_text_search }}"
-              placeholder="Сообщение или файл"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Дата от</label>
-            <input 
-              type="date" 
-              name="date_from" 
-              value="{{ date_from }}"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Дата до</label>
-            <input 
-              type="date" 
-              name="date_to" 
-              value="{{ date_to }}"
-              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-          </div>
+      <div class="mb-6">
+        <input type="hidden" id="days-param" value="{{ days }}">
+        <input 
+          type="text" 
+          id="error-search-input"
+          value="{{ search_query }}"
+          placeholder="Поиск по пользователю, тексту ошибки, файлу... (поиск автоматический)"
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          autocomplete="off"
+        >
+        <div id="search-loading" class="hidden mt-2 text-sm text-gray-500">
+          🔄 Поиск...
         </div>
-        <div class="mt-4 flex gap-2">
-          <button 
-            type="submit" 
-            class="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            🔍 Поиск
-          </button>
-          <a 
-            href="{% url 'analytics_dashboard' %}?days={{ days }}"
-            class="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500"
-          >
-            🗑️ Сбросить
-          </a>
-        </div>
-      </form>
+      </div>
       
-      {% if errors %}
-      <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200">
-          <thead class="bg-gray-50">
-            <tr>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Время</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Пользователь</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Страница</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Сообщение</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Файл</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Строка</th>
-            </tr>
-          </thead>
-          <tbody class="bg-white divide-y divide-gray-200">
-            {% for error in errors %}
-            <tr class="hover:bg-gray-50">
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                {{ error.timestamp|date:"Y-m-d H:i:s" }}
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                {{ error.user.first_name }} ({{ error.user.username }})
-              </td>
-              <td class="px-6 py-4 text-sm text-gray-900">
-                {{ error.page }}
-              </td>
-              <td class="px-6 py-4 text-sm text-gray-900">
-                <span class="font-mono text-red-600">
-                  {% if error.event_data.message %}
-                    {{ error.event_data.message|truncatewords:10 }}
+      <div id="errors-table-container">
+        {% if errors %}
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Время</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Пользователь</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Страница</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Сообщение</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Файл</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Строка</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200" id="errors-tbody">
+              {% for error in errors %}
+              <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  {{ error.timestamp|date:"Y-m-d H:i:s" }}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  {{ error.user.first_name }} ({{ error.user.username }})
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-900">
+                  {{ error.page }}
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-900">
+                  <span class="font-mono text-red-600">
+                    {% if error.event_data.message %}
+                      {{ error.event_data.message|truncatewords:10 }}
+                    {% else %}
+                      Нет сообщения
+                    {% endif %}
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-500">
+                  {% if error.event_data.filename %}
+                    <span class="font-mono">{{ error.event_data.filename|truncatechars:30 }}</span>
                   {% else %}
-                    Нет сообщения
+                    —
                   {% endif %}
-                </span>
-              </td>
-              <td class="px-6 py-4 text-sm text-gray-500">
-                {% if error.event_data.filename %}
-                  <span class="font-mono">{{ error.event_data.filename|truncatechars:30 }}</span>
-                {% else %}
-                  —
-                {% endif %}
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                {% if error.event_data.lineno %}
-                  {{ error.event_data.lineno }}:{{ error.event_data.colno|default:"" }}
-                {% else %}
-                  —
-                {% endif %}
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  {% if error.event_data.lineno %}
+                    {{ error.event_data.lineno }}:{{ error.event_data.colno|default:"" }}
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center py-8 text-gray-500">
+          <p>Ошибок за выбранный период не обнаружено ✅</p>
+        </div>
+        {% endif %}
       </div>
-      {% else %}
-      <div class="text-center py-8 text-gray-500">
-        <p>Ошибок за выбранный период не обнаружено ✅</p>
-      </div>
-      {% endif %}
     </div>
   </main>
 
@@ -238,6 +203,10 @@
     let eventChartInstance = null;
     let completedStepsChartInstance = null;
     let interactionsChartInstance = null;
+    let errorsChartInstance = null;
+
+    // Инициализация графиков после загрузки DOM
+    function initCharts() {
 
     // Event Distribution Chart
     const eventCanvas = document.getElementById('eventChart');
@@ -442,6 +411,201 @@
           console.error('Error creating chart:', error);
         }
       }
+    }
+
+    // Errors Chart
+    const errorsCanvas = document.getElementById('errorsChart');
+    console.log('Errors canvas element:', errorsCanvas);
+    
+    if (errorsCanvas) {
+      if (errorsChartInstance) {
+        errorsChartInstance.destroy();
+      }
+      
+      const errorsCtx = errorsCanvas.getContext('2d');
+      
+      // Подготовка данных
+      const errorsLabelsRaw = [
+        {% for day in daily_errors %}
+        '{{ day.day|date:"Y-m-d" }}'{% if not forloop.last %},{% endif %}
+        {% endfor %}
+      ];
+      const errorsDataRaw = [
+        {% for day in daily_errors %}
+        {{ day.actions }}{% if not forloop.last %},{% endif %}
+        {% endfor %}
+      ];
+      
+      console.log('Errors labels (raw):', errorsLabelsRaw);
+      console.log('Errors data (raw):', errorsDataRaw);
+      console.log('Errors data length:', errorsDataRaw.length);
+      
+      if (errorsLabelsRaw.length === 0 || errorsDataRaw.length === 0) {
+        console.warn('No errors data to display');
+        // Показываем сообщение вместо графика
+        errorsCanvas.parentElement.innerHTML = '<p class="text-gray-500 text-center py-8">Нет данных об ошибках за выбранный период</p>';
+      } else {
+        const errorsLabels = errorsLabelsRaw;
+        const errorsData = errorsDataRaw.map(val => Number(val));
+        
+        console.log('Errors labels:', errorsLabels);
+        console.log('Errors data (numeric):', errorsData);
+        
+        try {
+          errorsChartInstance = new Chart(errorsCtx, {
+        type: 'line',
+        data: {
+          labels: errorsLabels,
+          datasets: [{
+            label: 'Ошибки',
+            data: errorsData,
+            borderColor: '#EF4444',
+            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 5,
+            pointHoverRadius: 7
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top'
+            },
+            tooltip: {
+              enabled: true
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1
+              }
+            },
+            x: {
+              display: true
+            }
+          }
+        }
+          });
+          console.log('Errors chart created successfully:', errorsChartInstance);
+        } catch (error) {
+          console.error('Error creating errors chart:', error);
+        }
+      }
+    } else {
+      console.warn('Errors canvas not found');
+    }
+    }
+
+    // Запускаем инициализацию после загрузки DOM
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initCharts);
+    } else {
+      initCharts();
+    }
+  </script>
+
+  <script>
+    // Динамический поиск по ошибкам через AJAX
+    let searchTimeout = null;
+    const searchInput = document.getElementById('error-search-input');
+    const searchLoading = document.getElementById('search-loading');
+    const errorsTbody = document.getElementById('errors-tbody');
+    const errorsContainer = document.getElementById('errors-table-container');
+    const daysParam = document.getElementById('days-param').value;
+
+    function updateErrorsTable(errors) {
+      if (!errorsTbody || !errorsContainer) return;
+
+      if (errors.length === 0) {
+        errorsContainer.innerHTML = '<div class="text-center py-8 text-gray-500"><p>Ошибок не найдено ✅</p></div>';
+        return;
+      }
+
+      const tableHTML = `
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Время</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Пользователь</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Страница</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Сообщение</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Файл</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Строка</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              ${errors.map(error => `
+                <tr class="hover:bg-gray-50">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${error.timestamp}</td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${error.user_name} (${error.username})</td>
+                  <td class="px-6 py-4 text-sm text-gray-900">${error.page}</td>
+                  <td class="px-6 py-4 text-sm text-gray-900">
+                    <span class="font-mono text-red-600">${error.message || 'Нет сообщения'}</span>
+                  </td>
+                  <td class="px-6 py-4 text-sm text-gray-500">
+                    <span class="font-mono">${error.filename ? error.filename.substring(0, 30) : '—'}</span>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    ${error.lineno ? `${error.lineno}:${error.colno || ''}` : '—'}
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+      errorsContainer.innerHTML = tableHTML;
+    }
+
+    function performSearch() {
+      const searchQuery = searchInput.value.trim();
+      const url = `/api/analytics/errors/?days=${daysParam}&search=${encodeURIComponent(searchQuery)}`;
+      
+      searchLoading.classList.remove('hidden');
+      
+      fetch(url)
+        .then(response => response.json())
+        .then(data => {
+          updateErrorsTable(data.errors);
+          // Обновляем счетчик
+          const countElement = document.querySelector('.text-sm.text-gray-600 span');
+          if (countElement) {
+            countElement.textContent = data.count;
+          }
+        })
+        .catch(error => {
+          console.error('Search error:', error);
+        })
+        .finally(() => {
+          searchLoading.classList.add('hidden');
+        });
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        
+        // Debounce: ждем 500ms после последнего ввода
+        searchTimeout = setTimeout(function() {
+          performSearch();
+        }, 500);
+      });
+
+      // Поиск при нажатии Enter
+      searchInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          clearTimeout(searchTimeout);
+          performSearch();
+        }
+      });
     }
   </script>
 </body>
