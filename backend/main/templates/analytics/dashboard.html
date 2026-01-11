@@ -77,14 +77,158 @@
       <!-- Event Distribution -->
       <div class="bg-white p-6 rounded-lg shadow-lg">
         <h2 class="text-2xl font-bold mb-4">📈 Распределение событий</h2>
-        <canvas id="eventChart" height="300"></canvas>
+        <p class="text-sm text-gray-500 mb-4">Показывает соотношение типов взаимодействий пользователей за выбранный период</p>
+        <div style="position: relative; height: 350px;">
+          <canvas id="eventChart"></canvas>
+        </div>
       </div>
     </div>
 
-    <!-- Daily Activity -->
+    <!-- Daily Activity Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+      <div class="bg-white p-6 rounded-lg shadow-lg">
+        <h2 class="text-2xl font-bold mb-4">📊 Завершенные шаги по дням</h2>
+        <div style="position: relative; height: 300px;">
+          <canvas id="completedStepsChart"></canvas>
+        </div>
+      </div>
+      <div class="bg-white p-6 rounded-lg shadow-lg">
+        <h2 class="text-2xl font-bold mb-4">🖱️ Взаимодействия по дням</h2>
+        <div style="position: relative; height: 300px;">
+          <canvas id="interactionsChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Errors Table -->
     <div class="bg-white p-6 rounded-lg shadow-lg mb-8">
-      <h2 class="text-2xl font-bold mb-4">📅 Активность по дням</h2>
-      <canvas id="activityChart" height="100"></canvas>
+      <div class="flex justify-between items-center mb-4">
+        <div>
+          <h2 class="text-2xl font-bold">⚠️ Ошибки JavaScript</h2>
+          <p class="text-sm text-gray-500 mt-1">Последние ошибки, зафиксированные в браузерах пользователей</p>
+        </div>
+        <div class="text-sm text-gray-600">
+          Найдено: <span class="font-semibold">{{ errors|length }}</span>
+        </div>
+      </div>
+
+      <!-- Search Form -->
+      <form method="get" action="{% url 'analytics_dashboard' %}" class="mb-6 p-4 bg-gray-50 rounded-lg">
+        <input type="hidden" name="days" value="{{ days }}">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Пользователь</label>
+            <input 
+              type="text" 
+              name="user_search" 
+              value="{{ user_search }}"
+              placeholder="Имя или username"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Текст ошибки</label>
+            <input 
+              type="text" 
+              name="error_text" 
+              value="{{ error_text_search }}"
+              placeholder="Сообщение или файл"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Дата от</label>
+            <input 
+              type="date" 
+              name="date_from" 
+              value="{{ date_from }}"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Дата до</label>
+            <input 
+              type="date" 
+              name="date_to" 
+              value="{{ date_to }}"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+          </div>
+        </div>
+        <div class="mt-4 flex gap-2">
+          <button 
+            type="submit" 
+            class="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            🔍 Поиск
+          </button>
+          <a 
+            href="{% url 'analytics_dashboard' %}?days={{ days }}"
+            class="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500"
+          >
+            🗑️ Сбросить
+          </a>
+        </div>
+      </form>
+      
+      {% if errors %}
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Время</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Пользователь</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Страница</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Сообщение</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Файл</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Строка</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            {% for error in errors %}
+            <tr class="hover:bg-gray-50">
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                {{ error.timestamp|date:"Y-m-d H:i:s" }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                {{ error.user.first_name }} ({{ error.user.username }})
+              </td>
+              <td class="px-6 py-4 text-sm text-gray-900">
+                {{ error.page }}
+              </td>
+              <td class="px-6 py-4 text-sm text-gray-900">
+                <span class="font-mono text-red-600">
+                  {% if error.event_data.message %}
+                    {{ error.event_data.message|truncatewords:10 }}
+                  {% else %}
+                    Нет сообщения
+                  {% endif %}
+                </span>
+              </td>
+              <td class="px-6 py-4 text-sm text-gray-500">
+                {% if error.event_data.filename %}
+                  <span class="font-mono">{{ error.event_data.filename|truncatechars:30 }}</span>
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                {% if error.event_data.lineno %}
+                  {{ error.event_data.lineno }}:{{ error.event_data.colno|default:"" }}
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-center py-8 text-gray-500">
+        <p>Ошибок за выбранный период не обнаружено ✅</p>
+      </div>
+      {% endif %}
     </div>
   </main>
 
@@ -92,7 +236,8 @@
   <script>
     // Хранилище для экземпляров графиков
     let eventChartInstance = null;
-    let activityChartInstance = null;
+    let completedStepsChartInstance = null;
+    let interactionsChartInstance = null;
 
     // Event Distribution Chart
     const eventCanvas = document.getElementById('eventChart');
@@ -103,15 +248,36 @@
       }
       
       const eventCtx = eventCanvas.getContext('2d');
+      
+      // Подготовка данных
+      const eventLabels = [{% for event in event_distribution %}'{{ event.event_type }}'{% if not forloop.last %},{% endif %}{% endfor %}];
+      const eventData = [{% for event in event_distribution %}{{ event.count }}{% if not forloop.last %},{% endif %}{% endfor %}];
+      
+      // Маппинг типов событий на понятные названия
+      const eventTypeNames = {
+        'CLICK': 'Клики',
+        'FOCUS': 'Фокус',
+        'BLUR': 'Потеря фокуса',
+        'INPUT': 'Ввод текста',
+        'SUBMIT': 'Отправка форм',
+        'PAGE_VIEW': 'Просмотры страниц',
+        'PAGE_LEAVE': 'Уходы со страниц',
+        'SCROLL': 'Прокрутка',
+        'ERROR': 'Ошибки',
+        'HINT_VIEW': 'Просмотр подсказок'
+      };
+      
+      const eventLabelsReadable = eventLabels.map(label => eventTypeNames[label] || label);
+      
       eventChartInstance = new Chart(eventCtx, {
         type: 'doughnut',
         data: {
-          labels: [{% for event in event_distribution %}'{{ event.event_type }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+          labels: eventLabelsReadable,
           datasets: [{
-            data: [{% for event in event_distribution %}{{ event.count }}{% if not forloop.last %},{% endif %}{% endfor %}],
+            data: eventData,
             backgroundColor: [
               '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF',
-              '#FF9F40', '#FF6384', '#C9CBCF', '#4BC0C0', '#FF6384'
+              '#FF9F40', '#8B5CF6', '#C9CBCF', '#EF4444', '#10B981'
             ]
           }]
         },
@@ -121,39 +287,71 @@
           aspectRatio: 1.5,
           plugins: {
             legend: {
-              position: 'right'
+              position: 'right',
+              labels: {
+                padding: 15,
+                usePointStyle: true
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const label = context.label || '';
+                  const value = context.parsed || 0;
+                  const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                  const percentage = ((value / total) * 100).toFixed(1);
+                  return `${label}: ${value} (${percentage}%)`;
+                }
+              }
             }
           }
         }
       });
     }
 
-    // Daily Activity Chart
-    const activityCanvas = document.getElementById('activityChart');
-    if (activityCanvas) {
-      // Уничтожаем старый график, если существует
-      if (activityChartInstance) {
-        activityChartInstance.destroy();
+    // Completed Steps Chart
+    const completedStepsCanvas = document.getElementById('completedStepsChart');
+    if (completedStepsCanvas) {
+      if (completedStepsChartInstance) {
+        completedStepsChartInstance.destroy();
       }
       
-      const activityCtx = activityCanvas.getContext('2d');
-      activityChartInstance = new Chart(activityCtx, {
+      const completedStepsCtx = completedStepsCanvas.getContext('2d');
+      
+      // Подготовка данных
+      const completedStepsLabels = [
+        {% for day in daily_completed_steps %}
+        '{{ day.day|date:"Y-m-d" }}'{% if not forloop.last %},{% endif %}
+        {% endfor %}
+      ];
+      const completedStepsData = [
+        {% for day in daily_completed_steps %}
+        {{ day.actions }}{% if not forloop.last %},{% endif %}
+        {% endfor %}
+      ];
+      
+      completedStepsChartInstance = new Chart(completedStepsCtx, {
         type: 'line',
         data: {
-          labels: [{% for day in daily_activity %}'{{ day.day }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+          labels: completedStepsLabels,
           datasets: [{
-            label: 'Действия',
-            data: [{% for day in daily_activity %}{{ day.actions }}{% if not forloop.last %},{% endif %}{% endfor %}],
-            borderColor: '#36A2EB',
-            backgroundColor: 'rgba(54, 162, 235, 0.1)',
+            label: 'Завершенные шаги',
+            data: completedStepsData,
+            borderColor: '#10B981',
+            backgroundColor: 'rgba(16, 185, 129, 0.1)',
             fill: true,
             tension: 0.4
           }]
         },
         options: {
           responsive: true,
-          maintainAspectRatio: true,
-          aspectRatio: 2.5,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top'
+            }
+          },
           scales: {
             y: {
               beginAtZero: true
@@ -161,6 +359,89 @@
           }
         }
       });
+    }
+
+    // Interactions Chart
+    const interactionsCanvas = document.getElementById('interactionsChart');
+    if (interactionsCanvas) {
+      if (interactionsChartInstance) {
+        interactionsChartInstance.destroy();
+      }
+      
+      const interactionsCtx = interactionsCanvas.getContext('2d');
+      
+      // Подготовка данных
+      const interactionsLabels = [
+        {% for day in daily_interactions %}
+        '{{ day.day|date:"Y-m-d" }}'{% if not forloop.last %},{% endif %}
+        {% endfor %}
+      ];
+      const interactionsDataRaw = [
+        {% for day in daily_interactions %}
+        {{ day.actions }}{% if not forloop.last %},{% endif %}
+        {% endfor %}
+      ];
+      
+      console.log('Interactions labels:', interactionsLabels);
+      console.log('Interactions data (raw):', interactionsDataRaw);
+      console.log('Interactions data length:', interactionsDataRaw.length);
+      
+      // Проверка на пустые данные
+      if (interactionsLabels.length === 0 || interactionsDataRaw.length === 0) {
+        console.warn('No interactions data to display');
+      } else {
+        // Убеждаемся, что данные - это числа
+        const interactionsData = interactionsDataRaw.map(val => Number(val));
+        console.log('Interactions data (numeric):', interactionsData);
+        console.log('Canvas element:', interactionsCanvas);
+        console.log('Canvas width:', interactionsCanvas.width, 'height:', interactionsCanvas.height);
+        
+        try {
+          interactionsChartInstance = new Chart(interactionsCtx, {
+            type: 'line',
+            data: {
+              labels: interactionsLabels,
+              datasets: [{
+                label: 'Взаимодействия',
+                data: interactionsData,
+                borderColor: '#F59E0B',
+                backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                fill: true,
+                tension: 0.4,
+                pointRadius: 5,
+                pointHoverRadius: 7
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  display: true,
+                  position: 'top'
+                },
+                tooltip: {
+                  enabled: true
+                }
+              },
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  ticks: {
+                    stepSize: 100
+                  }
+                },
+                x: {
+                  display: true
+                }
+              }
+            }
+          });
+          console.log('Chart created successfully:', interactionsChartInstance);
+        } catch (error) {
+          console.error('Error creating chart:', error);
+        }
+      }
     }
   </script>
 </body>

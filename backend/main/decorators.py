@@ -1,20 +1,18 @@
 import logging
-import time
+from functools import wraps
 
 from django.core.exceptions import PermissionDenied
 from django.db.models import Max
-from functools import wraps
-
 from django.utils import timezone
 
-from main.models import Factors, ExperimentPlannings, UserActions, Exams, UserInteractionLog
+from main.models import Exams, ExperimentPlannings, Factors, UserActions
 from main.services import (
-    make_experiments_results_matrix,
+    clean_none_vals,
     dict_to_lists,
+    filter_experiments,
     get_planning_matrix_dct,
     make_calculations,
-    filter_experiments,
-    clean_none_vals,
+    make_experiments_results_matrix,
 )
 
 logger = logging.getLogger(__name__)
@@ -24,7 +22,6 @@ def track_user_progress(stage):
     def decorator(view_func):
         @wraps(view_func)
         def _wrapped_view(request, *args, **kwargs):
-
             if not request.user.is_staff:
                 available_step = request.session.get("last_completed_step", 0) + 1
                 if available_step == 4:
@@ -70,17 +67,23 @@ def track_user_progress(stage):
                 if stage == 18:
                     if 0 < request.session["mistakes"] < 1:
                         request.session["mistakes"] = 1
-                    penalty = 0.02 * request.session["score"] * request.session["mistakes"]
+                    penalty = (
+                        0.02 * request.session["score"] * request.session["mistakes"]
+                    )
                     request.session["score"] -= penalty
 
                     if variant_type == "exam":
                         last_attempt = (
-                            UserActions.objects.filter(user_id=request.user.id, exam_id__isnull=False)
+                            UserActions.objects.filter(
+                                user_id=request.user.id, exam_id__isnull=False
+                            )
                             .order_by("-completed_step_at")
                             .first()
                         )
                         attempt_count = (
-                            UserActions.objects.filter(user_id=request.user.id, exam_id=last_attempt.exam_id)
+                            UserActions.objects.filter(
+                                user_id=request.user.id, exam_id=last_attempt.exam_id
+                            )
                             .values("attempt_num")
                             .distinct()
                             .count()
@@ -133,9 +136,13 @@ def get_experiment_data(do_calculations=False, prefix=""):
 
             variant_number = request.session["variant_number"]
             request.factors = Factors.objects.filter(experiment_planning=variant_number)
-            request.experiment_planning = ExperimentPlannings.objects.filter(pk=variant_number).first()
+            request.experiment_planning = ExperimentPlannings.objects.filter(
+                pk=variant_number
+            ).first()
             request.factors_num = request.factors.exclude(delta_value=0).count()
-            request.experiment_results_columns = [f"y{i}" for i in range(1, int(request.experiment_planning.m) + 1)]
+            request.experiment_results_columns = [
+                f"y{i}" for i in range(1, int(request.experiment_planning.m) + 1)
+            ]
 
             if request.factors_num == 3:
                 request.planning_matrix_columns = [
@@ -170,10 +177,14 @@ def get_experiment_data(do_calculations=False, prefix=""):
                 true_exp_results = make_experiments_results_matrix(
                     {}, {}, variant_num=request.session["variant_number"], prefix=prefix
                 )
-                true_exp_results_lists = dict_to_lists(true_exp_results, 2**request.factors_num)
+                true_exp_results_lists = dict_to_lists(
+                    true_exp_results, 2**request.factors_num
+                )
                 planning_matrix_dct = get_planning_matrix_dct(
                     planning_matrix_columns=request.planning_matrix_columns,
-                    optional_component=request.session.get("selected_optional_model_component", "x1x2"),
+                    optional_component=request.session.get(
+                        "selected_optional_model_component", "x1x2"
+                    ),
                     factors_num=request.factors_num,
                 )
                 logger.debug(f"true exp results: {true_exp_results}")
@@ -189,7 +200,9 @@ def get_experiment_data(do_calculations=False, prefix=""):
                 filtered_true_exp_results = filter_experiments(
                     true_exp_results, variant=request.session["variant_number"]
                 )
-                filtered_true_exp_results_lists = dict_to_lists(filtered_true_exp_results, 2**request.factors_num)
+                filtered_true_exp_results_lists = dict_to_lists(
+                    filtered_true_exp_results, 2**request.factors_num
+                )
 
                 request.filtered_true_exp_results = filtered_true_exp_results
                 request.calculations_after_filter = make_calculations(
@@ -197,12 +210,21 @@ def get_experiment_data(do_calculations=False, prefix=""):
                     matrix=filtered_true_exp_results_lists,
                     factors_num=request.factors_num,
                     planning_matrix_dct=clean_none_vals(
-                        filter_experiments(planning_matrix_dct, variant=request.session["variant_number"])
+                        filter_experiments(
+                            planning_matrix_dct,
+                            variant=request.session["variant_number"],
+                        )
                     ),
                 )
-                request.cleaned_true_exp_results = clean_none_vals(filtered_true_exp_results)
-                logger.debug(f"calculations after filter: {request.calculations_after_filter}")
-                logger.debug(f"cleaned true exp results: {request.cleaned_true_exp_results}")
+                request.cleaned_true_exp_results = clean_none_vals(
+                    filtered_true_exp_results
+                )
+                logger.debug(
+                    f"calculations after filter: {request.calculations_after_filter}"
+                )
+                logger.debug(
+                    f"cleaned true exp results: {request.cleaned_true_exp_results}"
+                )
 
             return view_func(request, *args, **kwargs)
 

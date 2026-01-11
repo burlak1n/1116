@@ -154,9 +154,11 @@ class UserActions(models.Model):
     variant_num = models.IntegerField()
     score = models.DecimalField(max_digits=6, decimal_places=2, null=True)
     mistakes = models.IntegerField(null=True)
-    
+
     # Новые поля для аналитики
-    duration = models.IntegerField(null=True, blank=True, help_text="Duration in seconds")
+    duration = models.IntegerField(
+        null=True, blank=True, help_text="Duration in seconds"
+    )
     ip_address = models.GenericIPAddressField(null=True, blank=True)
     user_agent = models.TextField(null=True, blank=True)
 
@@ -200,6 +202,7 @@ class UserInteractionLog(models.Model):
 
     class EventType(models.TextChoices):
         """Event type choices for better categorization."""
+
         CLICK = "CLICK", "Click"
         FOCUS = "FOCUS", "Focus"
         BLUR = "BLUR", "Blur"
@@ -212,28 +215,40 @@ class UserInteractionLog(models.Model):
         HINT_VIEW = "HINT_VIEW", "Hint Viewed"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    user = models.ForeignKey(to=CustomUser, on_delete=models.CASCADE, related_name="interactions")
+    user = models.ForeignKey(
+        to=CustomUser, on_delete=models.CASCADE, related_name="interactions"
+    )
     session_id = models.UUIDField(db_index=True)
-    event_type = models.CharField(max_length=20, choices=EventType.choices, db_index=True)
+    event_type = models.CharField(
+        max_length=20, choices=EventType.choices, db_index=True
+    )
     page = models.CharField(max_length=200, db_index=True)
     element_id = models.CharField(max_length=200, null=True, blank=True)
     element_type = models.CharField(max_length=50, null=True, blank=True)
     event_data = models.JSONField(null=True, blank=True)
     timestamp = models.DateTimeField(auto_now_add=True, db_index=True)
-    duration = models.IntegerField(null=True, blank=True, help_text="Duration in milliseconds")
+    duration = models.IntegerField(
+        null=True, blank=True, help_text="Duration in milliseconds"
+    )
 
     class Meta:
         db_table = "user_interaction_logs"
         indexes = [
             models.Index(fields=["user", "timestamp"], name="idx_user_timestamp"),
-            models.Index(fields=["session_id", "timestamp"], name="idx_session_timestamp"),
-            models.Index(fields=["event_type", "timestamp"], name="idx_event_timestamp"),
+            models.Index(
+                fields=["session_id", "timestamp"], name="idx_session_timestamp"
+            ),
+            models.Index(
+                fields=["event_type", "timestamp"], name="idx_event_timestamp"
+            ),
             models.Index(fields=["page", "timestamp"], name="idx_page_timestamp"),
         ]
         ordering = ["-timestamp"]
 
     def __str__(self):
-        return f"{self.user.username} - {self.event_type} - {self.page} - {self.timestamp}"
+        return (
+            f"{self.user.username} - {self.event_type} - {self.page} - {self.timestamp}"
+        )
 
 
 class UserAnalyticsSummary(models.Model):
@@ -258,7 +273,9 @@ class UserAnalyticsSummary(models.Model):
         db_table (str): The database table name for the model is "user_analytics_summary".
     """
 
-    user = models.ForeignKey(to=CustomUser, on_delete=models.CASCADE, related_name="analytics")
+    user = models.ForeignKey(
+        to=CustomUser, on_delete=models.CASCADE, related_name="analytics"
+    )
     date = models.DateField(db_index=True)
     total_sessions = models.IntegerField(default=0)
     total_interactions = models.IntegerField(default=0)

@@ -1,17 +1,18 @@
 import csv
 import json
 import logging
+import uuid
+from datetime import timedelta
 from http.client import HTTPException
 from urllib.parse import urlunparse
-from datetime import datetime, timedelta
 
 import requests
 from allauth.account.views import logout
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db.models import Max, OuterRef, Subquery, Count, Avg, Q
-from django.http import JsonResponse, HttpResponse
+from django.db.models import Avg, Count, Max, OuterRef, Q, Subquery
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -20,7 +21,13 @@ from django.views.decorators.http import require_http_methods
 
 from backend import settings
 from main.decorators import get_experiment_data, track_user_progress
-from main.models import CustomUser, Exams, ExperimentPlannings, UserActions, UserInteractionLog, UserAnalyticsSummary
+from main.models import (
+    CustomUser,
+    Exams,
+    ExperimentPlannings,
+    UserActions,
+    UserInteractionLog,
+)
 from main.services import (
     clean_none_vals,
     filter_experiments,
@@ -1655,37 +1662,50 @@ def log_analytics_event(request):
     try:
         data = json.loads(request.body)
         events = data.get("events", [])
-        
+
         if not events:
-            return JsonResponse({"status": "error", "message": "No events provided"}, status=400)
-        
+            return JsonResponse(
+                {"status": "error", "message": "No events provided"}, status=400
+            )
+
         # Create log entries
         logs_to_create = []
         for event in events:
             try:
-                logs_to_create.append(UserInteractionLog(
-                    user=request.user,
-                    session_id=event.get("session_id", "unknown"),
-                    event_type=event.get("event_type", "CLICK"),
-                    page=event.get("page", request.path),
-                    element_id=event.get("element_id"),
-                    element_type=event.get("element_type"),
-                    event_data=event.get("event_data"),
-                    duration=event.get("duration"),
-                ))
+                # Преобразуем session_id в UUID
+                session_id_str = event.get("session_id")
+                try:
+                    if session_id_str and session_id_str != "unknown":
+                        session_id = uuid.UUID(session_id_str)
+                    else:
+                        # Генерируем новый UUID для неизвестных сессий
+                        session_id = uuid.uuid4()
+                except (ValueError, TypeError):
+                    # Если невалидный UUID, генерируем новый
+                    session_id = uuid.uuid4()
+
+                logs_to_create.append(
+                    UserInteractionLog(
+                        user=request.user,
+                        session_id=session_id,
+                        event_type=event.get("event_type", "CLICK"),
+                        page=event.get("page", request.path),
+                        element_id=event.get("element_id"),
+                        element_type=event.get("element_type"),
+                        event_data=event.get("event_data"),
+                        duration=event.get("duration"),
+                    )
+                )
             except Exception as e:
-                logger.warning(f"Failed to process event: {e}")
+                logger.warning(f"Failed to process event: {e}", exc_info=True)
                 continue
-        
+
         # Bulk create
         if logs_to_create:
             UserInteractionLog.objects.bulk_create(logs_to_create)
-        
-        return JsonResponse({
-            "status": "success",
-            "logged_count": len(logs_to_create)
-        })
-    
+
+        return JsonResponse({"status": "success", "logged_count": len(logs_to_create)})
+
     except json.JSONDecodeError:
         return JsonResponse({"status": "error", "message": "Invalid JSON"}, status=400)
     except Exception as e:
@@ -1701,49 +1721,105 @@ def analytics_dashboard(request):
     """
     if not request.user.is_staff:
         raise PermissionDenied
-    
+
     # Date range filter
     days = int(request.GET.get("days", 7))
     start_date = timezone.now() - timedelta(days=days)
-    
+
     # Overall statistics
     total_users = CustomUser.objects.filter(is_staff=False).count()
-    active_users = UserActions.objects.filter(
-        completed_step_at__gte=start_date
-    ).values("user").distinct().count()
-    
+    active_users = (
+        UserActions.objects.filter(completed_step_at__gte=start_date)
+        .values("user")
+        .distinct()
+        .count()
+    )
+
     total_interactions = UserInteractionLog.objects.filter(
         timestamp__gte=start_date
     ).count()
-    
+
     total_completions = UserActions.objects.filter(
-        completed_step_num=17,
-        completed_step_at__gte=start_date
+        completed_step_num=17, completed_step_at__gte=start_date
     ).count()
-    
+
     # Top active users
-    top_users = UserInteractionLog.objects.filter(
-        timestamp__gte=start_date
-    ).values("user__username", "user__first_name").annotate(
-        interaction_count=Count("id")
-    ).order_by("-interaction_count")[:10]
-    
+    top_users = (
+        UserInteractionLog.objects.filter(timestamp__gte=start_date)
+        .values("user__username", "user__first_name")
+        .annotate(interaction_count=Count("id"))
+        .order_by("-interaction_count")[:10]
+    )
+
     # Event type distribution
-    event_distribution = UserInteractionLog.objects.filter(
-        timestamp__gte=start_date
-    ).values("event_type").annotate(
-        count=Count("id")
-    ).order_by("-count")
+    event_distribution = (
+        UserInteractionLog.objects.filter(timestamp__gte=start_date)
+        .values("event_type")
+        .annotate(count=Count("id"))
+        .order_by("-count")
+    )
+
+    # Завершенные шаги по дням (отдельный график)
+    daily_completed_steps = list(
+        UserActions.objects.filter(completed_step_at__gte=start_date)
+        .extra(select={"day": "DATE(completed_step_at)"})
+        .values("day")
+        .annotate(actions=Count("id"))
+        .order_by("day")
+    )
+
+    # Взаимодействия по дням (отдельный график)
+    daily_interactions = list(
+        UserInteractionLog.objects.filter(timestamp__gte=start_date)
+        .extra(select={"day": "DATE(timestamp)"})
+        .values("day")
+        .annotate(actions=Count("id"))
+        .order_by("day")
+    )
+
+    # Ошибки для просмотра с поиском
+    errors_query = UserInteractionLog.objects.filter(
+        timestamp__gte=start_date, event_type="ERROR"
+    ).select_related("user")
     
-    # Daily activity
-    daily_activity = UserActions.objects.filter(
-        completed_step_at__gte=start_date
-    ).extra(
-        select={"day": "DATE(completed_step_at)"}
-    ).values("day").annotate(
-        actions=Count("id")
-    ).order_by("day")
+    # Поиск по пользователю
+    user_search = request.GET.get("user_search", "").strip()
+    if user_search:
+        errors_query = errors_query.filter(
+            models.Q(user__username__icontains=user_search)
+            | models.Q(user__first_name__icontains=user_search)
+        )
     
+    # Поиск по тексту ошибки
+    error_text_search = request.GET.get("error_text", "").strip()
+    if error_text_search:
+        errors_query = errors_query.filter(
+            models.Q(event_data__message__icontains=error_text_search)
+            | models.Q(event_data__filename__icontains=error_text_search)
+        )
+    
+    # Поиск по дате
+    date_from = request.GET.get("date_from", "").strip()
+    date_to = request.GET.get("date_to", "").strip()
+    if date_from:
+        try:
+            from datetime import datetime
+            date_from_obj = datetime.strptime(date_from, "%Y-%m-%d")
+            errors_query = errors_query.filter(timestamp__gte=date_from_obj)
+        except ValueError:
+            pass
+    if date_to:
+        try:
+            from datetime import datetime
+            date_to_obj = datetime.strptime(date_to, "%Y-%m-%d")
+            # Добавляем 23:59:59 для включения всего дня
+            date_to_obj = date_to_obj.replace(hour=23, minute=59, second=59)
+            errors_query = errors_query.filter(timestamp__lte=date_to_obj)
+        except ValueError:
+            pass
+    
+    errors = errors_query.order_by("-timestamp")[:100]  # Увеличил до 100 для поиска
+
     context = {
         "total_users": total_users,
         "active_users": active_users,
@@ -1751,10 +1827,16 @@ def analytics_dashboard(request):
         "total_completions": total_completions,
         "top_users": top_users,
         "event_distribution": event_distribution,
-        "daily_activity": daily_activity,
+        "daily_completed_steps": daily_completed_steps,
+        "daily_interactions": daily_interactions,
+        "errors": errors,
         "days": days,
+        "user_search": user_search,
+        "error_text_search": error_text_search,
+        "date_from": date_from,
+        "date_to": date_to,
     }
-    
+
     return render(request, "analytics/dashboard.html", context)
 
 
@@ -1765,40 +1847,56 @@ def export_analytics_csv(request):
     """
     if not request.user.is_staff:
         raise PermissionDenied
-    
+
     # Get filter parameters
     days = int(request.GET.get("days", 30))
     start_date = timezone.now() - timedelta(days=days)
-    
+
     # Query data
-    interactions = UserInteractionLog.objects.filter(
-        timestamp__gte=start_date
-    ).select_related("user").order_by("-timestamp")
-    
+    interactions = (
+        UserInteractionLog.objects.filter(timestamp__gte=start_date)
+        .select_related("user")
+        .order_by("-timestamp")
+    )
+
     # Create CSV response
     response = HttpResponse(content_type="text/csv; charset=utf-8")
-    response["Content-Disposition"] = f'attachment; filename="analytics_{timezone.now().strftime("%Y%m%d")}.csv"'
-    
+    response["Content-Disposition"] = (
+        f'attachment; filename="analytics_{timezone.now().strftime("%Y%m%d")}.csv"'
+    )
+
     writer = csv.writer(response)
-    writer.writerow([
-        "Timestamp", "User", "First Name", "Session ID", "Event Type",
-        "Page", "Element ID", "Element Type", "Duration (ms)", "Event Data"
-    ])
-    
+    writer.writerow(
+        [
+            "Timestamp",
+            "User",
+            "First Name",
+            "Session ID",
+            "Event Type",
+            "Page",
+            "Element ID",
+            "Element Type",
+            "Duration (ms)",
+            "Event Data",
+        ]
+    )
+
     for log in interactions:
-        writer.writerow([
-            log.timestamp.strftime("%Y-%m-%d %H:%M:%S"),
-            log.user.username,
-            log.user.first_name,
-            str(log.session_id),
-            log.event_type,
-            log.page,
-            log.element_id or "",
-            log.element_type or "",
-            log.duration or "",
-            json.dumps(log.event_data) if log.event_data else ""
-        ])
-    
+        writer.writerow(
+            [
+                log.timestamp.strftime("%Y-%m-%d %H:%M:%S"),
+                log.user.username,
+                log.user.first_name,
+                str(log.session_id),
+                log.event_type,
+                log.page,
+                log.element_id or "",
+                log.element_type or "",
+                log.duration or "",
+                json.dumps(log.event_data) if log.event_data else "",
+            ]
+        )
+
     return response
 
 
@@ -1810,67 +1908,88 @@ def export_analytics_excel(request):
     """
     if not request.user.is_staff:
         raise PermissionDenied
-    
+
     try:
         from openpyxl import Workbook
         from openpyxl.styles import Font, PatternFill
     except ImportError:
         return HttpResponse("openpyxl is not installed", status=500)
-    
+
     # Get filter parameters
     days = int(request.GET.get("days", 30))
     start_date = timezone.now() - timedelta(days=days)
-    
+
     # Create workbook
     wb = Workbook()
-    
+
     # Sheet 1: User Interactions
     ws1 = wb.active
     ws1.title = "Interactions"
-    
+
     # Headers
-    headers = ["Timestamp", "User", "First Name", "Event Type", "Page", "Element", "Duration (ms)"]
+    headers = [
+        "Timestamp",
+        "User",
+        "First Name",
+        "Event Type",
+        "Page",
+        "Element",
+        "Duration (ms)",
+    ]
     ws1.append(headers)
-    
+
     # Style headers
     for cell in ws1[1]:
         cell.font = Font(bold=True)
-        cell.fill = PatternFill(start_color="CCE5FF", end_color="CCE5FF", fill_type="solid")
-    
+        cell.fill = PatternFill(
+            start_color="CCE5FF", end_color="CCE5FF", fill_type="solid"
+        )
+
     # Data
-    interactions = UserInteractionLog.objects.filter(
-        timestamp__gte=start_date
-    ).select_related("user").order_by("-timestamp")[:5000]  # Limit for performance
-    
+    interactions = (
+        UserInteractionLog.objects.filter(timestamp__gte=start_date)
+        .select_related("user")
+        .order_by("-timestamp")[:5000]
+    )  # Limit for performance
+
     for log in interactions:
-        ws1.append([
-            log.timestamp.strftime("%Y-%m-%d %H:%M:%S"),
-            log.user.username,
-            log.user.first_name,
-            log.event_type,
-            log.page,
-            log.element_id or "",
-            log.duration or ""
-        ])
-    
+        ws1.append(
+            [
+                log.timestamp.strftime("%Y-%m-%d %H:%M:%S"),
+                log.user.username,
+                log.user.first_name,
+                log.event_type,
+                log.page,
+                log.element_id or "",
+                log.duration or "",
+            ]
+        )
+
     # Sheet 2: Summary Statistics
     ws2 = wb.create_sheet("Summary")
     ws2.append(["Metric", "Value"])
-    
-    total_users = UserActions.objects.filter(completed_step_at__gte=start_date).values("user").distinct().count()
+
+    total_users = (
+        UserActions.objects.filter(completed_step_at__gte=start_date)
+        .values("user")
+        .distinct()
+        .count()
+    )
     total_interactions = interactions.count()
-    
+
     ws2.append(["Period (days)", days])
     ws2.append(["Active Users", total_users])
     ws2.append(["Total Interactions", total_interactions])
-    
+
     # Save to response
     response = HttpResponse(
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
-    response["Content-Disposition"] = f'attachment; filename="analytics_{timezone.now().strftime("%Y%m%d")}.xlsx"'
+    response["Content-Disposition"] = (
+        f'attachment; filename="analytics_{timezone.now().strftime("%Y%m%d")}.xlsx"'
+    )
     wb.save(response)
-    
+
     return response
 
 
@@ -1882,42 +2001,47 @@ def analytics_api_stats(request):
     """
     if not request.user.is_staff:
         return JsonResponse({"error": "Permission denied"}, status=403)
-    
+
     days = int(request.GET.get("days", 7))
     start_date = timezone.now() - timedelta(days=days)
-    
+
     # Event types over time
-    events_by_type = UserInteractionLog.objects.filter(
-        timestamp__gte=start_date
-    ).values("event_type").annotate(count=Count("id"))
-    
+    events_by_type = (
+        UserInteractionLog.objects.filter(timestamp__gte=start_date)
+        .values("event_type")
+        .annotate(count=Count("id"))
+    )
+
     # Most active pages
-    active_pages = UserInteractionLog.objects.filter(
-        timestamp__gte=start_date
-    ).values("page").annotate(
-        visits=Count("id")
-    ).order_by("-visits")[:10]
-    
+    active_pages = (
+        UserInteractionLog.objects.filter(timestamp__gte=start_date)
+        .values("page")
+        .annotate(visits=Count("id"))
+        .order_by("-visits")[:10]
+    )
+
     # User engagement
-    user_engagement = UserInteractionLog.objects.filter(
-        timestamp__gte=start_date
-    ).values("user__username", "user__first_name").annotate(
-        interactions=Count("id"),
-        avg_duration=Avg("duration")
-    ).order_by("-interactions")[:20]
-    
+    user_engagement = (
+        UserInteractionLog.objects.filter(timestamp__gte=start_date)
+        .values("user__username", "user__first_name")
+        .annotate(interactions=Count("id"), avg_duration=Avg("duration"))
+        .order_by("-interactions")[:20]
+    )
+
     # Hourly distribution
-    hourly_dist = UserInteractionLog.objects.filter(
-        timestamp__gte=start_date
-    ).extra(
-        select={"hour": "EXTRACT(hour FROM timestamp)"}
-    ).values("hour").annotate(
-        count=Count("id")
-    ).order_by("hour")
-    
-    return JsonResponse({
-        "events_by_type": list(events_by_type),
-        "active_pages": list(active_pages),
-        "user_engagement": list(user_engagement),
-        "hourly_distribution": list(hourly_dist),
-    })
+    hourly_dist = (
+        UserInteractionLog.objects.filter(timestamp__gte=start_date)
+        .extra(select={"hour": "EXTRACT(hour FROM timestamp)"})
+        .values("hour")
+        .annotate(count=Count("id"))
+        .order_by("hour")
+    )
+
+    return JsonResponse(
+        {
+            "events_by_type": list(events_by_type),
+            "active_pages": list(active_pages),
+            "user_engagement": list(user_engagement),
+            "hourly_distribution": list(hourly_dist),
+        }
+    )
