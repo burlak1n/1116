@@ -1779,9 +1779,7 @@ def analytics_dashboard(request):
 
     # Ошибки по дням (отдельный график)
     daily_errors = list(
-        UserInteractionLog.objects.filter(
-            timestamp__gte=start_date, event_type="ERROR"
-        )
+        UserInteractionLog.objects.filter(timestamp__gte=start_date, event_type="ERROR")
         .extra(select={"day": "DATE(timestamp)"})
         .values("day")
         .annotate(actions=Count("id"))
@@ -2066,7 +2064,9 @@ def analytics_api_errors(request):
             "username": error.user.username,
             "page": error.page,
             "message": error.event_data.get("message", "") if error.event_data else "",
-            "filename": error.event_data.get("filename", "") if error.event_data else "",
+            "filename": error.event_data.get("filename", "")
+            if error.event_data
+            else "",
             "lineno": error.event_data.get("lineno", "") if error.event_data else "",
             "colno": error.event_data.get("colno", "") if error.event_data else "",
         }

@@ -50,6 +50,8 @@ INSTALLED_APPS = [
     "allauth",
     "allauth.account",
     "allauth.socialaccount",
+    "django_dramatiq",
+    "django_apscheduler",
 ]
 
 SITE_ID = 1
@@ -219,3 +221,20 @@ LOGGING = {
         },
     },
 }
+
+# Dramatiq configuration
+# Redis connection settings
+REDIS_HOST = env.str("REDIS_HOST", default="redis")
+REDIS_PORT = env.int("REDIS_PORT", default=6379)
+REDIS_DB = env.int("REDIS_DB", default=0)
+
+DRAMATIQ_BROKER = env.str(
+    "DRAMATIQ_BROKER",
+    default=f"redis://{REDIS_HOST}:{REDIS_PORT}/{REDIS_DB}"
+)
+
+# Dramatiq result backend (optional, for task results)
+DRAMATIQ_RESULT_BACKEND = env.str(
+    "DRAMATIQ_RESULT_BACKEND",
+    default=f"redis://{REDIS_HOST}:{REDIS_PORT}/{REDIS_DB + 1}"
+)

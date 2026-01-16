@@ -12,6 +12,7 @@ services:
       - 8000
     depends_on:
       - db
+      - redis
 
   db:
     image: ${POSTGRES_IMAGE:-postgres:18-alpine}
@@ -19,6 +20,26 @@ services:
     env_file: .env.dependencies
     volumes:
       - db_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+
+  dramatiq-worker:
+    build: ./backend
+    restart: always
+    env_file: .env.dependencies
+    volumes:
+      - ./backend:/app
+    command: uv run python manage.py rundramatiq --threads 8 --processes 1
+    depends_on:
+      - db
+      - redis
 
   # ollama-backend:
   #   image: ollama/ollama
@@ -59,3 +80,4 @@ services:
 volumes:
   static_volume:
   db_data:
+  redis_data:
