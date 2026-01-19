@@ -13,14 +13,18 @@ try:
     from apscheduler.triggers.cron import CronTrigger
     from django_apscheduler.jobstores import DjangoJobStore
     from django_apscheduler.models import DjangoJobExecution
+
     APSCHEDULER_AVAILABLE = True
 except ImportError:
     APSCHEDULER_AVAILABLE = False
-    logger.warning("APScheduler not available. Install with: pip install django-apscheduler")
+    logger.warning(
+        "APScheduler not available. Install with: pip install django-apscheduler"
+    )
 
 # Import tasks
 try:
     from main.tasks import aggregate_analytics, cleanup_old_logs
+
     TASKS_AVAILABLE = True
 except ImportError:
     logger.warning("Dramatiq tasks not available")
@@ -34,20 +38,22 @@ def start_scheduler():
     if not APSCHEDULER_AVAILABLE:
         logger.warning("APScheduler not available, skipping scheduler initialization")
         return None
-    
+
     if not TASKS_AVAILABLE:
         logger.warning("Tasks not available, skipping scheduler initialization")
         return None
-    
+
     # Don't start scheduler in test mode
-    if os.environ.get("DJANGO_SETTINGS_MODULE") == "backend.settings" and os.environ.get("TESTING"):
+    if os.environ.get(
+        "DJANGO_SETTINGS_MODULE"
+    ) == "backend.settings" and os.environ.get("TESTING"):
         logger.info("Skipping scheduler in test mode")
         return None
-    
+
     try:
         scheduler = BackgroundScheduler()
         scheduler.add_jobstore(DjangoJobStore(), "default")
-        
+
         # Daily analytics aggregation at 2:00 AM
         if aggregate_analytics:
             scheduler.add_job(
@@ -59,7 +65,7 @@ def start_scheduler():
                 max_instances=1,
             )
             logger.info("Scheduled daily analytics aggregation at 2:00 AM")
-        
+
         # Weekly cleanup of old logs on Sunday at 3:00 AM
         if cleanup_old_logs:
             scheduler.add_job(
@@ -71,7 +77,7 @@ def start_scheduler():
                 max_instances=1,
             )
             logger.info("Scheduled weekly log cleanup on Sunday at 3:00 AM")
-        
+
         # Cleanup old job executions (keep last 100)
         if APSCHEDULER_AVAILABLE:
             scheduler.add_job(
@@ -81,11 +87,11 @@ def start_scheduler():
                 name="Cleanup old job executions",
                 replace_existing=True,
             )
-        
+
         scheduler.start()
         logger.info("APScheduler started")
         return scheduler
-        
+
     except Exception as e:
         logger.error(f"Error starting APScheduler: {e}", exc_info=True)
         return None

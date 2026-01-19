@@ -29,7 +29,9 @@ class Command(BaseCommand):
         processes = options["processes"]
 
         self.stdout.write(
-            self.style.SUCCESS(f"Starting Dramatiq worker with {processes} process(es) and {threads} thread(s)")
+            self.style.SUCCESS(
+                f"Starting Dramatiq worker with {processes} process(es) and {threads} thread(s)"
+            )
         )
 
         try:
@@ -43,12 +45,12 @@ class Command(BaseCommand):
 
         except ImportError:
             self.stdout.write(
-                self.style.ERROR("Dramatiq is not installed. Please install it with: pip install dramatiq[redis] django-dramatiq")
+                self.style.ERROR(
+                    "Dramatiq is not installed. Please install it with: pip install dramatiq[redis] django-dramatiq"
+                )
             )
         except KeyboardInterrupt:
             self.stdout.write(self.style.WARNING("\nWorker stopped by user"))
         except Exception as e:
-            self.stdout.write(
-                self.style.ERROR(f"Error running Dramatiq worker: {e}")
-            )
+            self.stdout.write(self.style.ERROR(f"Error running Dramatiq worker: {e}"))
             raise
