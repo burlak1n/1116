@@ -11,6 +11,10 @@ dependencies = [
     "django-allauth>=65.13.1",
     "requests>=2.32.5",
     "openpyxl>=3.1.5",
+    "pytest>=9.0.2",
+    "django-dramatiq>=0.15.0",
+    "dramatiq[redis]>=2.0.1",
+    "django-apscheduler>=0.7.0",
 ]
 
 [project.optional-dependencies]
@@ -32,3 +36,8 @@ line-length = 120
 
 [tool.ruff]
 line-length = 120
+
+[dependency-groups]
+dev = [
+    "pytest-django>=4.11.1",
+]

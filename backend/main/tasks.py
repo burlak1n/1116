@@ -15,7 +15,8 @@ logger = logging.getLogger(__name__)
 # Import dramatiq after Django setup
 try:
     import dramatiq
-    from django_dramatiq import actor
+    # Use standard dramatiq.actor for better test compatibility
+    actor = dramatiq.actor
 except ImportError:
     # Fallback for when dramatiq is not installed
     def actor(*args, **kwargs):

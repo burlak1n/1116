@@ -5,6 +5,6 @@ Django project initialization.
 # Initialize Dramatiq
 try:
     import django_dramatiq
-    django_dramatiq.setup()
+    # django-dramatiq auto-configures on import in newer versions
 except ImportError:
     pass

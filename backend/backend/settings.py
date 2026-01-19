@@ -102,8 +102,8 @@ DATABASES = {
         "NAME": env("POSTGRES_DB"),
         "USER": env("POSTGRES_USER"),
         "PASSWORD": env("POSTGRES_PASSWORD"),
-        "HOST": "db",
-        "PORT": "5432",
+        "HOST": env.str("POSTGRES_HOST", default="db"),
+        "PORT": env.str("POSTGRES_PORT", default="5432"),
     }
 }
 # DATABASES = {
@@ -228,12 +228,29 @@ REDIS_HOST = env.str("REDIS_HOST", default="redis")
 REDIS_PORT = env.int("REDIS_PORT", default=6379)
 REDIS_DB = env.int("REDIS_DB", default=0)
 
-DRAMATIQ_BROKER = env.str(
+redis_url = env.str(
     "DRAMATIQ_BROKER", default=f"redis://{REDIS_HOST}:{REDIS_PORT}/{REDIS_DB}"
 )
 
+DRAMATIQ_BROKER = {
+    "BROKER": "dramatiq.brokers.redis.RedisBroker",
+    "OPTIONS": {
+        "url": redis_url,
+    },
+    "MIDDLEWARE": [
+        "dramatiq.middleware.AgeLimit",
+        "dramatiq.middleware.TimeLimit",
+        "dramatiq.middleware.Callbacks",
+        "dramatiq.middleware.Retries",
+        "django_dramatiq.middleware.AdminMiddleware",
+        "django_dramatiq.middleware.DbConnectionsMiddleware",
+    ],
+}
+
 # Dramatiq result backend (optional, for task results)
-DRAMATIQ_RESULT_BACKEND = env.str(
-    "DRAMATIQ_RESULT_BACKEND",
-    default=f"redis://{REDIS_HOST}:{REDIS_PORT}/{REDIS_DB + 1}",
-)
+DRAMATIQ_RESULT_BACKEND = {
+    "BACKEND": "dramatiq.results.backends.RedisBackend",
+    "BACKEND_OPTIONS": {
+        "url": f"redis://{REDIS_HOST}:{REDIS_PORT}/{REDIS_DB + 1}",
+    },
+}
