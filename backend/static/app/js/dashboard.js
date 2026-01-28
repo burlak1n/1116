@@ -1,9 +1,11 @@
 document.addEventListener('DOMContentLoaded', (event) => {
     let activityChartBottom = null;
+    let currentUserLabel = null;
+    let websocket = null;
 
     const createChart = (chartEl, data) => {
         const ctx = chartEl.getContext('2d');
-        const currentUserIndex = data.users.indexOf(data.current_user_label);
+        const currentUserIndex = data.users.indexOf(currentUserLabel);
 
         return new Chart(ctx, {
             type: 'bar',
@@ -51,6 +53,16 @@ document.addEventListener('DOMContentLoaded', (event) => {
         });
     };
 
+    const updateChart = (data) => {
+        const activityChartBottomEl = document.getElementById('activityChartBottom');
+        if (!activityChartBottomEl) return;
+        
+        if (activityChartBottom) {
+            activityChartBottom.destroy();
+        }
+        activityChartBottom = createChart(activityChartBottomEl, data);
+    };
+
     const fetchActivityData = (chartEl, chartInstance) => {
         const apiUrl = '/experiment-planning/activity/';
         if (!chartEl) return;
@@ -58,6 +70,7 @@ document.addEventListener('DOMContentLoaded', (event) => {
         fetch(apiUrl)
             .then(response => response.json())
             .then(data => {
+                currentUserLabel = data.current_user_label;
                 if (chartInstance) {
                     chartInstance.destroy();
                 }
@@ -66,10 +79,42 @@ document.addEventListener('DOMContentLoaded', (event) => {
             .catch(error => console.error('Error fetching activity data:', error));
     };
 
+    const connectWebSocket = () => {
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const wsUrl = `${protocol}//${window.location.host}/ws/activity/`;
+        
+        websocket = new WebSocket(wsUrl);
+        
+        websocket.onopen = function(event) {
+            console.log('WebSocket connected');
+        };
+        
+        websocket.onmessage = function(event) {
+            const data = JSON.parse(event.data);
+            updateChart(data);
+        };
+        
+        websocket.onerror = function(error) {
+            console.error('WebSocket error:', error);
+        };
+        
+        websocket.onclose = function(event) {
+            console.log('WebSocket disconnected, reconnecting...');
+            setTimeout(connectWebSocket, 3000);
+        };
+    };
+
     const activityChartBottomEl = document.getElementById('activityChartBottom');
 
     if (activityChartBottomEl) {
         fetchActivityData(activityChartBottomEl, activityChartBottom);
+        connectWebSocket();
     }
+
+    window.addEventListener('beforeunload', function() {
+        if (websocket) {
+            websocket.close();
+        }
+    });
 
 });

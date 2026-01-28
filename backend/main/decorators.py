@@ -119,6 +119,12 @@ def track_user_progress(stage):
                     user_action.score = request.session["score"]
                     user_action.mistakes = int(request.session["mistakes"])
                 user_action.save()
+                
+                from main.websocket_utils import send_activity_update
+                try:
+                    send_activity_update()
+                except Exception:
+                    pass
 
             return view_func(request, *args, **kwargs)
 

@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "allauth.socialaccount",
     "django_dramatiq",
     "django_apscheduler",
+    "channels",
 ]
 
 SITE_ID = 1
@@ -252,5 +253,15 @@ DRAMATIQ_RESULT_BACKEND = {
     "BACKEND": "dramatiq.results.backends.RedisBackend",
     "BACKEND_OPTIONS": {
         "url": f"redis://{REDIS_HOST}:{REDIS_PORT}/{REDIS_DB + 1}",
+    },
+}
+
+# Channels configuration
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [(REDIS_HOST, REDIS_PORT)],
+        },
     },
 }
