@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+{% include 'head.html' %}
+
+<body class="bg-bg text-text">
+  {% include 'menu.html' %}
+  <main class="flex items-center justify-center w-screen mt-8 px-40">
+    <div {% if use_dynamic_container %}id="dynamic-container"{% endif %} class="flex flex-col bg-white w-full h-[33rem] shadow-[0_0_20px_0px_rgba(0,0,0,0.15)] rounded-xl {% if use_dynamic_container %}py-3{% else %}py-5{% endif %} {% if show_info_button or show_score or use_dynamic_container %}relative{% endif %}">
+      {% if show_info_button %}
+        {% include 'experiment_planning/info_button.html' %}
+      {% endif %}
+      <div class="flex justify-between {% if show_info_button %}items-center{% endif %} px-10">
+        <h1></h1>
+        <h1 class="flex justify-center text-3xl font-semibold">{{ stage_title|default:"Задача" }}</h1>
+        {% include 'feedback_button.html' %}
+      </div>
+      <hr class="mt-4 border-[1.5px] {% if hr_class %}{{ hr_class }}{% else %}border-cell2{% endif %}">
+      
+      {% block content %}{% endblock %}
+      
+      {% if show_score %}
+        <div class="flex items-center absolute bottom-6 left-64">
+          <span class="score-display"><span id="score"></span></span>
+        </div>
+      {% endif %}
+    </div>
+  </main>
+  
+  {% block navigation %}
+    {% if show_navigation %}
+      <div class="flex items-center {% if prev_url %}justify-between{% else %}justify-end{% endif %} w-screen mt-8 px-40">
+        {% if prev_url %}
+          <a href="{% url prev_url %}"
+            class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Назад</a>
+        {% endif %}
+        {% if next_url %}
+          {% if next_enabled %}
+            <a href="{% url next_url %}"
+              class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton next-button">Далее</a>
+          {% else %}
+            <a href="{% url next_url %}"
+              class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton next-button disabled">Далее</a>
+          {% endif %}
+        {% endif %}
+      </div>
+    {% endif %}
+  {% endblock %}
+  
+  {% include 'experiment_planning/activity_block.html' %}
+  
+  {% block scripts %}{% endblock %}
+  
+  {% include 'sidebar.html' %}
+</body>
+</html>

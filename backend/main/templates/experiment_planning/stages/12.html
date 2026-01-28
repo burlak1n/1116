@@ -1,0 +1,70 @@
+{% extends 'experiment_planning/base.html' %}
+{% load static %}
+{% load index %}
+
+{% block content %}
+  <form id="experimentForm" action="{% url 'experiment_planning_12' %}" method="post">
+      {% csrf_token %}
+    <div class="flex justify-center items-end mt-20 relative">
+      <div class="grid font-semibold justify-center text-center gap-y-5 text-lg">
+        <label>Введите Tt</label>
+        <label>m = {{ m }}, α = {{ alpha }}, N = {{ N }}</label>
+        <input class="input2 w-auto" type="number" step="any" name="stage12_coefficient_stat_significance"
+               data-save-group="stage12_coefficient_stat_significance">
+      </div>
+    </div>
+    <div class="flex items-center justify-center absolute bottom-5 w-full">
+      <button
+        class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
+    </div>
+  </form>
+  <div class="grid absolute bottom-5 left-8">
+    <button id="table12Btn"
+      class="bg-button rounded-lg text-white px-8 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Табличные значения критерия Стьюдента</button>
+  </div>
+  <div id="table12" class="hidden absolute bottom-20 left-8">
+    <table class="shadow-[0_0_10px_0px_rgba(0,0,0,0.3)]">
+      <tbody>
+        <tr>
+          <td class="cellHeader border-gray-500" rowspan="2"></td>
+        </tr>
+        <tr>
+          {% for header_cell in student_matrix.keys %}
+          <td class="cellHeader border-gray-500 px-3">{{ header_cell }}</td>
+          {% endfor %}
+        </tr>
+        {% for i in student_rows %}
+        <tr>
+          <td class="cellHeader border-gray-500 px-4">{{ i }}</td>
+          {% for header_cell, lst in student_matrix.items %}
+            <td class="cellHeader px-3 bg-white">{{ lst|index:i }}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'app/js/form_saver.js' %}"></script>
+  <script src="{% static 'app/js/form_validation.js' %}"></script>
+  <script>
+      var fieldsToCheck = ['stage12_coefficient_stat_significance'];
+      setupFormValidation(fieldsToCheck, 'experimentForm', 12, "{% url 'experiment_planning_13' %}");
+  </script>
+  <script>
+    const table12Btn = document.getElementById('table12Btn');
+    const table12 = document.getElementById('table12');
+
+    table12Btn.addEventListener('click', function () {
+      if (table12.classList.contains('hidden')) {
+        table12.classList.remove('hidden');
+        table12.classList.add('grid');
+      } else {
+        table12.classList.remove('grid');
+        table12.classList.add('hidden');
+      }
+    });
+  </script>
+{% endblock %}

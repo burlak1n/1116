@@ -1,0 +1,74 @@
+{% extends 'experiment_planning/base.html' %}
+{% load static %}
+{% load index %}
+
+{% block content %}
+  <form id="experimentForm" action="{% url 'experiment_planning_16' %}" method="post">
+    {% csrf_token %}
+    <div class="justify-center px-40 mt-4">
+      <div class="flex justify-center gap-x-40">
+        <div class="text-lg text-center font-semibold">
+          Заданная модель: <br> {{ selected_model }}
+        </div>
+        <div class="text-lg text-center font-semibold">
+          Уточнённая модель с закодированными факторами: <br> {{ specified_model }}
+        </div>
+      </div>
+      <div class="flex-me items-center justify-center">
+        <table>
+            <thead>
+                <tr>
+                    {% for header_cell in x_cols_dct.keys %}
+                    <td class="cellHeader">{{ header_cell }}</td>
+                    {% endfor %}
+                    {% for header_cell in y_columns %}
+                    <td class="cellHeader">{{ header_cell }}</td>
+                    {% endfor %}
+                    <td class="cellHeader">Ycp</td>
+                    <td class="cellHeader">S2</td>
+                    <td class="cellHeader">S</td>
+                    <td class="cellHeader">Umin</td>
+                    <td class="cellHeader">Umax</td>
+                    <td class="cellHeader">Y^</td>
+                    <td class="cellHeader">S2ад</td>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in 0|to:rows_num_sm %}
+                <tr>
+                    {% for header_cell, lst in x_cols_dct.items %}
+                    <td class="cellInactive">{{ lst|index:i|float_comma }}</td>
+                    {% endfor %}
+                    {% for header_cell, lst in experiments_result_matrix.items %}
+                    <td class="cellInactive">{{ lst|index:i|float_comma }}</td>
+                    {% endfor %}
+                    {% for header_cell, lst in calculated_values.items %}
+                    <td class="cellInactive">{{ lst|index:i|float_comma }}</td>
+                    {% endfor %}
+                    <td class="borderCell"><input class="pl-2 w-15" type="number" step="any"
+                                                name="stage16_y_triangle" data-save-group="stage16_y_triangle"></td>
+                    {% if i == 0 %}
+                    <td class="borderCell" rowspan="16"><input class="pl-2 w-16 h-56" type="number" step="any"
+                                                name="stage16_s2_ad" data-save-group="stage16_s2_ad"></td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="flex items-center justify-center absolute bottom-5 w-full">
+      <button
+        class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
+    </div>
+  </form>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'app/js/form_saver.js' %}"></script>
+  <script src="{% static 'app/js/table_form_validation.js' %}"></script>
+  <script>
+      var fieldsToCheck = ['stage16_y_triangle', 'stage16_s2_ad'];
+      setupFormValidation(fieldsToCheck, 'experimentForm', 16, "{% url 'experiment_planning_17' %}");
+  </script>
+{% endblock %}

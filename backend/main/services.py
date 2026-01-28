@@ -37,6 +37,7 @@ def get_base_context(request, stage: int | float) -> dict[str, Any]:
         "steps": steps,
         "current_step": current_step,
         "opened_step": stage,
+        "variant_type": request.session.get("variant_type", None),
     }
     return base_context
 

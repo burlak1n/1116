@@ -1,0 +1,17 @@
+{% extends 'experiment_planning/base.html' %}
+{% load static %}
+
+{% block content %}
+  <div class="grid justify-center items-center gap-y-5 px-40">
+    <h2 class="flex justify-center font-semibold text-2xl mt-4">{{ user }}, вы успешно провели планирование эксперимента!</h2>
+    <h2 class="flex justify-center font-semibold text-2xl">Итоговый балл: {{ score }}</h2>
+    <img src="{% static 'app/img/never-gonna-give-you-up.jpg' %}" width="500" height="300">
+  </div>
+{% endblock %}
+
+{% block navigation %}
+  <div class="flex items-center justify-end w-screen mt-8 px-40">
+    <a href="{% url 'profile' %}"
+      class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Перейти в профиль</a>
+  </div>
+{% endblock %}

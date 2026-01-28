@@ -1,0 +1,132 @@
+{% extends 'experiment_planning/base.html' %}
+{% load static %}
+
+{% block content %}
+  <h2 class="flex justify-center text-2xl my-5">Внесите матричные данные для проверки</h2>
+  <br><br>
+  <style>
+    td {
+       padding: 0.3rem;
+    }
+  </style>
+  <form id="experimentForm" action="{% url 'experiment_planning_2' %}" method="post">
+    {% csrf_token %}
+    <div class="flex items-center justify-center h-12">
+      <table class="flex justify-center font-semibold">
+        <tbody>
+          <tr>
+            <td></td>
+            <td class="text-center items-center">X1</td>
+            <td class="text-center items-center">X2</td>
+            <td class="text-center items-center">X3</td>
+            {% with factors|last as last %}
+              {% if last.delta_value != 0 %}
+                <td class="text-center items-center">X4</td>
+              {% endif %}
+            {% endwith %}
+          </tr>
+          <tr>
+            <td class="px-2">Центральный</td>
+            <td><input name="central" data-save-group="central" class="input2" type="number" step="any"></td>
+            <td><input name="central" data-save-group="central" class="input2" type="number" step="any"></td>
+            <td><input name="central" data-save-group="central" class="input2" type="number" step="any"></td>
+            {% with factors|last as last %}
+              {% if last.delta_value != 0 %}
+                <td><input name="central" data-save-group="central" class="input2" type="number" step="any"></td>
+              {% endif %}
+            {% endwith %}
+          </tr>
+          <tr>
+            <td class="px-2">Интервал варьирования</td>
+            <td><input name="variation_interval" data-save-group="variation_interval" class="input2" type="number" step="any"></td>
+            <td><input name="variation_interval" data-save-group="variation_interval" class="input2" type="number" step="any"></td>
+            <td><input name="variation_interval" data-save-group="variation_interval" class="input2" type="number" step="any"></td>
+            {% with factors|last as last %}
+              {% if last.delta_value != 0 %}
+                <td><input name="variation_interval" data-save-group="variation_interval" class="input2" type="number" step="any"></td>
+              {% endif %}
+            {% endwith %}
+          </tr>
+          <tr>
+            <td class="px-2">Уровень +1</td>
+            <td><input name="positive_level" data-save-group="positive_level" class="input2" type="number" step="any"></td>
+            <td><input name="positive_level" data-save-group="positive_level" class="input2" type="number" step="any"></td>
+            <td><input name="positive_level" data-save-group="positive_level" class="input2" type="number" step="any"></td>
+            {% with factors|last as last %}
+              {% if last.delta_value != 0 %}
+                <td><input name="positive_level" data-save-group="positive_level" class="input2" type="number" step="any"></td>
+              {% endif %}
+            {% endwith %}
+          </tr>
+          <tr>
+            <td class="px-2">Уровень -1</td>
+            <td><input name="negative_level" data-save-group="negative_level" class="input2" type="number" step="any"></td>
+            <td><input name="negative_level" data-save-group="negative_level" class="input2" type="number" step="any"></td>
+            <td><input name="negative_level" data-save-group="negative_level" class="input2" type="number" step="any"></td>
+            {% with factors|last as last %}
+              {% if last.delta_value != 0 %}
+                <td><input name="negative_level" data-save-group="negative_level" class="input2" type="number" step="any"></td>
+              {% endif %}
+            {% endwith %}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <div class="flex items-center justify-center absolute bottom-5 w-full">
+      <button
+        id="checkButton" class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
+    </div>
+  </form>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'app/js/form_saver.js' %}"></script>
+  <script src="{% static 'app/js/table_form_validation.js' %}"></script>
+  <script>
+      var fieldsToCheck = ['central', 'variation_interval', 'positive_level', 'negative_level'];
+      setupFormValidation(fieldsToCheck, 'experimentForm', 2, "{% url 'experiment_planning_3' %}");
+
+      document.addEventListener('DOMContentLoaded', function() {
+          const inputs = document.querySelectorAll('.input2[type="number"]');
+          inputs.forEach(input => {
+              input.addEventListener('keypress', function(e) {
+                  if (e.key === 'Backspace' || e.key === 'Delete' || e.key === 'Tab' || 
+                      e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown' ||
+                      e.key === 'Home' || e.key === 'End') {
+                      return true;
+                  }
+                  if (!(/[0-9.]/.test(e.key))) {
+                      e.preventDefault();
+                      return false;
+                  }
+                  if (e.key === '.' && this.value.indexOf('.') !== -1) {
+                      e.preventDefault();
+                      return false;
+                  }
+              });
+
+              input.addEventListener('paste', function(e) {
+                  e.preventDefault();
+                  const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+                  const cleaned = pastedText.replace(/[^0-9.]/g, '');
+                  const parts = cleaned.split('.');
+                  const validValue = parts.length > 2 ? parts[0] + '.' + parts.slice(1).join('') : cleaned;
+                  this.value = validValue;
+              });
+
+              input.addEventListener('input', function(e) {
+                  let value = this.value;
+                  value = value.replace(/[^0-9.]/g, '');
+                  const parts = value.split('.');
+                  if (parts.length > 2) {
+                      value = parts[0] + '.' + parts.slice(1).join('');
+                  }
+                  if (this.value !== value) {
+                      this.value = value;
+                  }
+              });
+          });
+      });
+  </script>
+{% endblock %}

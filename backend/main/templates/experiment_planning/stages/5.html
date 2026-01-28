@@ -1,0 +1,71 @@
+{% extends 'experiment_planning/base.html' %}
+{% load static %}
+{% load index %}
+
+{% block content %}
+  <form id="experimentForm" action="{% url 'experiment_planning_5' %}" method="post">
+      {% csrf_token %}
+    <div class="px-40 mt-2">
+      <div class="flex justify-center gap-x-20">
+        <div class="grid items-center justify-center custom-margin-left">
+          <span class="text-center my-4 font-medium">Заполните поля <br> Значения округите до 3-х знаков после запятой</span>
+          <table id="tableLeft" class="ease-in-out duration-500">
+            <thead>
+              <tr>
+                {% for header_cell in y_columns %}
+                <td class="cellHeader">{{ header_cell }}</td>
+                {% endfor %}
+                <td class="cellHeader">Ycp</td>
+                <td class="cellHeader">S2</td>
+                <td class="cellHeader">S</td>
+                <td class="cellHeader">Umin</td>
+                <td class="cellHeader">Umax</td>
+                <td class="cellHeader"></td>
+              </tr>
+            </thead>
+            <tbody>
+              {% for i in 0|to:rows_num_sm %}
+              <tr>
+                {% for header_cell, lst in experiments_result_matrix.items %}
+                  {% if lst|index:i != None %}
+                  <td class="cellInactive">{{ lst|index:i|float_comma }}</td>
+                  {% else %}
+                  <td class="cellInactive pl-2"></td>
+                  {% endif %}
+                {% endfor %}
+                {% for col in calculation_matrix_columns %}
+                <td class="borderCell"><input class="pl-2 w-15" type="number" name="{{ col }}" data-save-group="{{ col }}" step="any"></td>
+                {% endfor %}
+
+                {% if i == 0 %}
+                <td class="borderCell bg-cell narrow-cell no-select" rowspan="16"><button id="pasteButton" class="px-1" onclick="pasteFromClipboard()">
+                  Нажмите, чтобы вставить вычисления из буфера обмена (разделитель — табуляция)</button>
+                {% endif %}
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center justify-center absolute bottom-5 w-full">
+      <button
+        class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
+    </div>
+  </form>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'app/js/paste_from_clipboard.js' %}"></script>
+  <script src="{% static 'app/js/form_saver.js' %}"></script>
+  <script src="{% static 'app/js/table_form_validation.js' %}"></script>
+  <script>
+      var fieldsToCheck = ['stage5_y_avg', 'stage5_s2', 'stage5_s', 'stage5_u_min', 'stage5_u_max'];
+      setupFormValidation(fieldsToCheck, 'experimentForm', 5, "{% url 'experiment_planning_6' %}");
+  </script>
+  <script src="{% static 'app/js/dynamic_container.js' %}"></script>
+  <script>
+      const rowsNumSm = {{ rows_num_sm }};
+      setContainerHeight(rowsNumSm);
+  </script>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'experiment_planning/base.html' %}
+{% load static %}
+
+{% block content %}
+  <form id="experimentForm" action="{% url 'experiment_planning_3' %}" method="post">
+    {% csrf_token %}
+    <div class="flex justify-center items-end mt-8 relative">
+      <div class="grid font-semibold justify-center">
+        <label class="mb-4">Чему равно число эксперементов?</label>
+        <input name="experiments_amt" data-save-group="experiments_amt" class="input2 w-auto" type="number">
+        <label class="mt-8 mb-4">Чему равно число параллельных опытов?</label>
+        <input name="m" data-save-group="m" class="input2 w-auto" type="number">
+        <label class="mt-8 mb-4">Задайте модель так, чтобы число степеней свободы было равно {{ experiment_planning.dof }}:</label>
+        <input name="model" data-save-group="model" class="input2 w-auto" type="text" placeholder="a0 + a2x2 + a3x3">
+      </div>
+    </div>
+    <div class="flex items-center justify-center absolute bottom-5 w-full">
+      <button
+        class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
+    </div>
+  </form>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'app/js/form_saver.js' %}"></script>
+  <script src="{% static 'app/js/form_validation.js' %}"></script>
+  <script>
+    var fieldsToCheck = ['experiments_amt', 'm', 'model'];
+    setupFormValidation(fieldsToCheck, 'experimentForm', 3, "{% url 'experiment_planning_4_1' %}");
+  </script>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'experiment_planning/base.html' %}
+{% load static %}
+
+{% block content %}
+  <form id="experimentForm" action="{% url 'experiment_planning_4_1' %}" method="post">
+      {% csrf_token %}
+    <div class="px-40">
+      <div class="flex justify-center gap-x-20">
+        <div class="grid items-center justify-center">
+          <span class="text-center my-6 font-medium">Выберите необходимые столбцы для матрицы планирования</span>
+            <div class="flex justify-center items-center gap-4">
+              {% if first_chunk %}
+              <table class="flex justify-center">
+                  <tbody>
+                      <tr>
+                          <td class="cellHeader">Столбец</td>
+                          <td class="cellHeader w-24">Матрица планирования</td>
+                      </tr>
+                      {% for coef_name in first_chunk %}
+                      <tr>
+                          <td class="cellInactive px-5">{{ coef_name }}</td>
+                          <td class="borderCell">
+                              <input id="stage4_1_columns" class="pl-2 w-full" type="checkbox" name="stage4_1_columns" data-save-group="stage4_1_columns" value="{{ coef_name }}">
+                          </td>
+                      </tr>
+                      {% endfor %}
+                  </tbody>
+              </table>
+              {% endif %}
+
+              {% if second_chunk %}
+              <table class="flex justify-center">
+                  <tbody>
+                      <tr>
+                          <td class="cellHeader">Столбец</td>
+                          <td class="cellHeader w-24">Матрица планирования</td>
+                      </tr>
+                      {% for coef_name in second_chunk %}
+                      <tr>
+                          <td class="cellInactive px-5">{{ coef_name }}</td>
+                          <td class="borderCell">
+                              <input id="stage4_1_columns" class="pl-2 w-full" type="checkbox" name="stage4_1_columns" data-save-group="stage4_1_columns" value="{{ coef_name }}">
+                          </td>
+                      </tr>
+                      {% endfor %}
+                  </tbody>
+              </table>
+              {% endif %}
+            </div>
+
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center justify-center absolute bottom-5 w-full">
+      <button
+        class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
+    </div>
+  </form>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'app/js/form_saver.js' %}"></script>
+  <script src="{% static 'app/js/table_form_validation.js' %}"></script>
+  <script>
+      var fieldsToCheck = ['stage4_1_columns'];
+      setupFormValidation(fieldsToCheck, 'experimentForm', 4.1, "{% url 'experiment_planning_4_2' %}");
+  </script>
+{% endblock %}

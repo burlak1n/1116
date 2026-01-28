@@ -446,8 +446,12 @@ def experiment_planning_1(request):
         clear_localstorage = True
 
     context = get_base_context(request=request, stage=1)
-    context["clear_localstorage"] = clear_localstorage
-    return render(request, "experiment_planning/1.html", context)
+    context.update({
+        "clear_localstorage": clear_localstorage,
+        "stage_title": "Задача",
+        "show_navigation": False,
+    })
+    return render(request, "experiment_planning/stages/1.html", context)
 
 
 @login_required
@@ -516,7 +520,17 @@ def experiment_planning_2(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=2)
-    return render(request, "experiment_planning/2.html", context)
+    context.update({
+        "stage_title": "Этап 2. Заполнение матрицы кодирования",
+        "show_info_button": True,
+        "show_score": True,
+        "show_navigation": True,
+        "prev_url": "experiment_planning_1",
+        "next_url": "experiment_planning_3",
+        "next_enabled": request.session.get("last_completed_step", 0) >= 2 or request.user.is_staff,
+        "hr_class": "border-cellbg-cell2",
+    })
+    return render(request, "experiment_planning/stages/2.html", context)
 
 
 @login_required
@@ -562,7 +576,16 @@ def experiment_planning_3(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=3)
-    return render(request, "experiment_planning/3.html", context)
+    context.update({
+        "stage_title": "Этап 3. Выбор модели",
+        "show_info_button": True,
+        "show_score": True,
+        "show_navigation": True,
+        "prev_url": "experiment_planning_2",
+        "next_url": "experiment_planning_4_1",
+        "next_enabled": request.session.get("last_completed_step", 0) >= 3 or request.user.is_staff,
+    })
+    return render(request, "experiment_planning/stages/3.html", context)
 
 
 @login_required
@@ -627,14 +650,19 @@ def experiment_planning_4_1(request):
         second_chunk = chunks[1] if len(chunks) > 1 else []
 
     context = get_base_context(request=request, stage=4.1)
-    context.update(
-        {
-            "planning_matrix_columns": request.planning_matrix_columns,
-            "first_chunk": first_chunk,
-            "second_chunk": second_chunk,
-        }
-    )
-    return render(request, "experiment_planning/4.1.html", context)
+    context.update({
+        "stage_title": "Этап 4.1: выбор значений для матрицы планирования",
+        "show_info_button": True,
+        "show_score": True,
+        "show_navigation": True,
+        "prev_url": "experiment_planning_3",
+        "next_url": "experiment_planning_4_2",
+        "next_enabled": request.session.get("last_completed_step", 0) >= 4 or request.user.is_staff,
+        "planning_matrix_columns": request.planning_matrix_columns,
+        "first_chunk": first_chunk,
+        "second_chunk": second_chunk,
+    })
+    return render(request, "experiment_planning/stages/4.1.html", context)
 
 
 @login_required
@@ -695,25 +723,31 @@ def experiment_planning_4_2(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=4.2)
-    context.update(
-        {
-            "selected_model": selected_model,
-            "initial_results_matrix": initial_results_matrix,
-            "planning_matrix_columns": list(true_cols_dct.keys()),
-            "planning_matrix_columns_save_data": [
-                prefix + col for col in list(true_cols_dct.keys())
-            ],
-            "experiment_results_columns": request.experiment_results_columns,
-            "experiment_results_columns_save_data": [
-                prefix + col for col in request.experiment_results_columns
-            ],
-            "cols_to_check": [prefix + col for col in list(true_cols_dct.keys())]
-            + [prefix + col for col in request.experiment_results_columns],
-            "rows_num": 2**request.factors_num,
-            "rows_num_sm": 2**request.factors_num - 1,
-        }
-    )
-    return render(request, "experiment_planning/4.2.html", context)
+    context.update({
+        "stage_title": "Этап 4.2: заполнение матрицы планирования",
+        "show_info_button": False,
+        "show_score": True,
+        "show_navigation": True,
+        "prev_url": "experiment_planning_4_1",
+        "next_url": "experiment_planning_5",
+        "next_enabled": request.session.get("last_completed_step", 0) >= 4 or request.user.is_staff,
+        "selected_model": selected_model,
+        "initial_results_matrix": initial_results_matrix,
+        "planning_matrix_columns": list(true_cols_dct.keys()),
+        "planning_matrix_columns_save_data": [
+            prefix + col for col in list(true_cols_dct.keys())
+        ],
+        "experiment_results_columns": request.experiment_results_columns,
+        "experiment_results_columns_save_data": [
+            prefix + col for col in request.experiment_results_columns
+        ],
+        "cols_to_check": [prefix + col for col in list(true_cols_dct.keys())]
+        + [prefix + col for col in request.experiment_results_columns],
+        "rows_num": 2**request.factors_num,
+        "rows_num_sm": 2**request.factors_num - 1,
+        "use_dynamic_container": True,
+    })
+    return render(request, "experiment_planning/stages/4.2.html", context)
 
 
 @login_required
@@ -779,19 +813,25 @@ def experiment_planning_5(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=5)
-    context.update(
-        {
-            "y_columns": request.experiment_results_columns,
-            "experiments_result_matrix": make_experiments_results_matrix(
-                {}, {}, variant_num=request.session["variant_number"], prefix=prefix
-            ),
-            "calculation_matrix_columns": [
-                prefix + el for el in ["y_avg", "s2", "s", "u_min", "u_max"]
-            ],
-            "rows_num_sm": 2**request.factors_num - 1,
-        }
-    )
-    return render(request, "experiment_planning/5.html", context)
+    context.update({
+        "stage_title": "Этап 5. Вычисления",
+        "show_info_button": True,
+        "show_score": True,
+        "show_navigation": True,
+        "prev_url": "experiment_planning_4_2",
+        "next_url": "experiment_planning_6",
+        "next_enabled": request.session.get("last_completed_step", 0) >= 5 or request.user.is_staff,
+        "use_dynamic_container": True,
+        "y_columns": request.experiment_results_columns,
+        "experiments_result_matrix": make_experiments_results_matrix(
+            {}, {}, variant_num=request.session["variant_number"], prefix=prefix
+        ),
+        "calculation_matrix_columns": [
+            prefix + el for el in ["y_avg", "s2", "s", "u_min", "u_max"]
+        ],
+        "rows_num_sm": 2**request.factors_num - 1,
+    })
+    return render(request, "experiment_planning/stages/5.html", context)
 
 
 @login_required
@@ -832,14 +872,20 @@ def experiment_planning_6(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=6)
-    context.update(
-        {
-            "calculated_values": calculated_values,
-            "grubbs_matrix": get_grubbs_matrix(),
-            "rows_num_sm": 2**request.factors_num - 1,
-        }
-    )
-    return render(request, "experiment_planning/6.html", context)
+    context.update({
+        "stage_title": "Этап 6. Обработка результатов параллельных опытов: U-критерий",
+        "show_info_button": True,
+        "show_score": True,
+        "show_navigation": True,
+        "prev_url": "experiment_planning_5",
+        "next_url": "experiment_planning_7",
+        "next_enabled": request.session.get("last_completed_step", 0) >= 6 or request.user.is_staff,
+        "use_dynamic_container": True,
+        "calculated_values": calculated_values,
+        "grubbs_matrix": get_grubbs_matrix(),
+        "rows_num_sm": 2**request.factors_num - 1,
+    })
+    return render(request, "experiment_planning/stages/6.html", context)
 
 
 @login_required
@@ -875,20 +921,26 @@ def experiment_planning_7(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=7)
-    context.update(
-        {
-            "experiments_result_matrix": make_experiments_results_matrix(
-                {}, {}, variant_num=request.session["variant_number"], prefix=prefix
-            ),
-            "y_columns": request.experiment_results_columns,
-            "calculated_values": calculated_values,
-            "u_table": get_grubbs_criterion(
-                m=request.experiment_planning.m, alpha=request.experiment_planning.alpha
-            ),
-            "rows_num_sm": 2**request.factors_num - 1,
-        }
-    )
-    return render(request, "experiment_planning/7.html", context)
+    context.update({
+        "stage_title": "Этап 7. U-критерий: Поиск резко выделяющихся значений",
+        "show_info_button": True,
+        "show_score": True,
+        "show_navigation": True,
+        "prev_url": "experiment_planning_6",
+        "next_url": "experiment_planning_8",
+        "next_enabled": request.session.get("last_completed_step", 0) >= 7 or request.user.is_staff,
+        "use_dynamic_container": True,
+        "experiments_result_matrix": make_experiments_results_matrix(
+            {}, {}, variant_num=request.session["variant_number"], prefix=prefix
+        ),
+        "y_columns": request.experiment_results_columns,
+        "calculated_values": calculated_values,
+        "u_table": get_grubbs_criterion(
+            m=request.experiment_planning.m, alpha=request.experiment_planning.alpha
+        ),
+        "rows_num_sm": 2**request.factors_num - 1,
+    })
+    return render(request, "experiment_planning/stages/7.html", context)
 
 
 @login_required
@@ -923,16 +975,21 @@ def experiment_planning_8(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=8)
-    context.update(
-        {
-            "fisher_matrix_0": get_fisher_matrix_stage_8(alpha=0.05),
-            "fisher_matrix_1": get_fisher_matrix_stage_8(alpha=0.1),
-            "fisher_matrix_keys": list(range(1, 11)),
-            "m": request.experiment_planning.m,
-            "alpha": request.experiment_planning.alpha,
-        }
-    )
-    return render(request, "experiment_planning/8.html", context)
+    context.update({
+        "stage_title": "Этап 8. Обработка результатов параллельных опытов: F-критерий",
+        "show_info_button": False,
+        "show_score": True,
+        "show_navigation": True,
+        "prev_url": "experiment_planning_7",
+        "next_url": "experiment_planning_9",
+        "next_enabled": request.session.get("last_completed_step", 0) >= 8 or request.user.is_staff,
+        "fisher_matrix_0": get_fisher_matrix_stage_8(alpha=0.05),
+        "fisher_matrix_1": get_fisher_matrix_stage_8(alpha=0.1),
+        "fisher_matrix_keys": list(range(1, 11)),
+        "m": request.experiment_planning.m,
+        "alpha": request.experiment_planning.alpha,
+    })
+    return render(request, "experiment_planning/stages/8.html", context)
 
 
 @login_required
@@ -1032,20 +1089,26 @@ def experiment_planning_9(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=9)
-    context.update(
-        {
-            "experiments_result_matrix": experiments_results_matrix,
-            "y_columns": request.experiment_results_columns,
-            "calculated_values": calculated_values,
-            "u_table": get_grubbs_criterion(
-                m=request.experiment_planning.m, alpha=request.experiment_planning.alpha
-            ),
-            "f_table": true_fisher_table_value,
-            "rows_num_sm": 2**request.factors_num - 1,
-            "variant_num": request.session["variant_number"],
-        }
-    )
-    return render(request, "experiment_planning/9.html", context)
+    context.update({
+        "stage_title": "Этап 9. Проверка однородности дисперсии",
+        "show_info_button": False,
+        "show_score": True,
+        "show_navigation": True,
+        "prev_url": "experiment_planning_8",
+        "next_url": "experiment_planning_10",
+        "next_enabled": request.session.get("last_completed_step", 0) >= 9 or request.user.is_staff,
+        "use_dynamic_container": True,
+        "experiments_result_matrix": experiments_results_matrix,
+        "y_columns": request.experiment_results_columns,
+        "calculated_values": calculated_values,
+        "u_table": get_grubbs_criterion(
+            m=request.experiment_planning.m, alpha=request.experiment_planning.alpha
+        ),
+        "f_table": true_fisher_table_value,
+        "rows_num_sm": 2**request.factors_num - 1,
+        "variant_num": request.session["variant_number"],
+    })
+    return render(request, "experiment_planning/stages/9.html", context)
 
 
 @login_required
@@ -1094,21 +1157,27 @@ def experiment_planning_10(request):
         split_component(comp)[0] for comp in split_model(selected_model)
     ]
     context = get_base_context(request=request, stage=10)
-    context.update(
-        {
-            "coefficient_names": coefficient_names,
-            "experiments_result_matrix": request.cleaned_true_exp_results,
-            "y_columns": request.experiment_results_columns,
-            "calculated_values": calculated_values,
-            "x_cols_dct": clean_none_vals(
-                filter_experiments(
-                    x_cols_dct, variant=request.session["variant_number"]
-                )
-            ),
-            "rows_num_sm": len(list(request.cleaned_true_exp_results.values())[0]) - 1,
-        }
-    )
-    return render(request, "experiment_planning/10.html", context)
+    context.update({
+        "stage_title": "Этап 10. Определение коэффициентов модели",
+        "show_info_button": False,
+        "show_score": True,
+        "show_navigation": True,
+        "prev_url": "experiment_planning_9",
+        "next_url": "experiment_planning_11",
+        "next_enabled": request.session.get("last_completed_step", 0) >= 10 or request.user.is_staff,
+        "use_dynamic_container": True,
+        "coefficient_names": coefficient_names,
+        "experiments_result_matrix": request.cleaned_true_exp_results,
+        "y_columns": request.experiment_results_columns,
+        "calculated_values": calculated_values,
+        "x_cols_dct": clean_none_vals(
+            filter_experiments(
+                x_cols_dct, variant=request.session["variant_number"]
+            )
+        ),
+        "rows_num_sm": len(list(request.cleaned_true_exp_results.values())[0]) - 1,
+    })
+    return render(request, "experiment_planning/stages/10.html", context)
 
 
 @login_required
@@ -1167,19 +1236,24 @@ def experiment_planning_11(request):
     ]
 
     context = get_base_context(request=request, stage=11)
-    context.update(
-        {
-            "calculated_values": calculated_values,
-            "coefficients": list(
-                zip(
-                    coefficient_names,
-                    request.calculations_after_filter["model_coefficients"],
-                )
-            ),
-            "rows_num_sm": len(list(request.cleaned_true_exp_results.values())[0]) - 1,
-        }
-    )
-    return render(request, "experiment_planning/11.html", context)
+    context.update({
+        "stage_title": "Этап 11. Статистическая значимость коэффициентов",
+        "show_info_button": True,
+        "show_score": True,
+        "show_navigation": True,
+        "prev_url": "experiment_planning_10",
+        "next_url": "experiment_planning_12",
+        "next_enabled": request.session.get("last_completed_step", 0) >= 11 or request.user.is_staff,
+        "calculated_values": calculated_values,
+        "coefficients": list(
+            zip(
+                coefficient_names,
+                request.calculations_after_filter["model_coefficients"],
+            )
+        ),
+        "rows_num_sm": len(list(request.cleaned_true_exp_results.values())[0]) - 1,
+    })
+    return render(request, "experiment_planning/stages/11.html", context)
 
 
 @login_required
@@ -1218,16 +1292,21 @@ def experiment_planning_12(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=12)
-    context.update(
-        {
+    context.update({
+        "stage_title": "Этап 12. Статистическая значимость коэффициентов (табличный критерий)",
+        "show_info_button": True,
+        "show_score": True,
+        "show_navigation": True,
+        "prev_url": "experiment_planning_11",
+        "next_url": "experiment_planning_13",
+        "next_enabled": request.session.get("last_completed_step", 0) >= 12 or request.user.is_staff,
             "m": request.experiment_planning.m,
             "alpha": request.experiment_planning.alpha,
             "N": N,
             "student_matrix": get_student_matrix(),
             "student_rows": [9, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28],
-        }
-    )
-    return render(request, "experiment_planning/12.html", context)
+    })
+    return render(request, "experiment_planning/stages/12.html", context)
 
 
 @login_required
@@ -1298,19 +1377,24 @@ def experiment_planning_13(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=13)
-    context.update(
-        {
-            "coefficients_and_t": list(
-                zip(
-                    coefficient_names,
-                    request.calculations_after_filter["model_coefficients"],
-                    request.calculations_after_filter["t_criterion"],
-                )
-            ),
-            "student_coef": student_coef,
-        }
-    )
-    return render(request, "experiment_planning/13.html", context)
+    context.update({
+        "stage_title": "Этап 13. Определение коэффициентов модели",
+        "show_info_button": True,
+        "show_score": True,
+        "show_navigation": True,
+        "prev_url": "experiment_planning_12",
+        "next_url": "experiment_planning_14",
+        "next_enabled": request.session.get("last_completed_step", 0) >= 13 or request.user.is_staff,
+        "coefficients_and_t": list(
+            zip(
+                coefficient_names,
+                request.calculations_after_filter["model_coefficients"],
+                request.calculations_after_filter["t_criterion"],
+            )
+        ),
+        "student_coef": student_coef,
+    })
+    return render(request, "experiment_planning/stages/13.html", context)
 
 
 @login_required
@@ -1354,13 +1438,18 @@ def experiment_planning_14(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=14)
-    context.update(
-        {
-            "selected_model": selected_model,
-            "coefficients": coefficients,
-        }
-    )
-    return render(request, "experiment_planning/14.html", context)
+    context.update({
+        "stage_title": "Этап 14. Уточнённая модель с закодированными факторами",
+        "show_info_button": True,
+        "show_score": True,
+        "show_navigation": True,
+        "prev_url": "experiment_planning_13",
+        "next_url": "experiment_planning_15",
+        "next_enabled": request.session.get("last_completed_step", 0) >= 14 or request.user.is_staff,
+        "selected_model": selected_model,
+        "coefficients": coefficients,
+    })
+    return render(request, "experiment_planning/stages/14.html", context)
 
 
 @login_required
@@ -1490,22 +1579,27 @@ def experiment_planning_16(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=16)
-    context.update(
-        {
-            "selected_model": selected_model,
-            "specified_model": specified_model_str,
-            "experiments_result_matrix": request.cleaned_true_exp_results,
-            "y_columns": request.experiment_results_columns,
-            "calculated_values": calculated_values,
-            "x_cols_dct": clean_none_vals(
-                filter_experiments(
-                    x_cols_dct, variant=request.session["variant_number"]
-                )
-            ),
-            "rows_num_sm": len(list(request.cleaned_true_exp_results.values())[0]) - 1,
-        }
-    )
-    return render(request, "experiment_planning/16.html", context)
+    context.update({
+        "stage_title": "Этап 16. Дисперсия адекватности",
+        "show_info_button": False,
+        "show_score": True,
+        "show_navigation": True,
+        "prev_url": "experiment_planning_15",
+        "next_url": "experiment_planning_17",
+        "next_enabled": request.session.get("last_completed_step", 0) >= 16 or request.user.is_staff,
+        "selected_model": selected_model,
+        "specified_model": specified_model_str,
+        "experiments_result_matrix": request.cleaned_true_exp_results,
+        "y_columns": request.experiment_results_columns,
+        "calculated_values": calculated_values,
+        "x_cols_dct": clean_none_vals(
+            filter_experiments(
+                x_cols_dct, variant=request.session["variant_number"]
+            )
+        ),
+        "rows_num_sm": len(list(request.cleaned_true_exp_results.values())[0]) - 1,
+    })
+    return render(request, "experiment_planning/stages/16.html", context)
 
 
 @login_required
@@ -1558,18 +1652,23 @@ def experiment_planning_17(request):
         return JsonResponse(response)
 
     context = get_base_context(request=request, stage=17)
-    context.update(
-        {
-            "m": request.experiment_planning.m,
-            "alpha": request.experiment_planning.alpha,
-            "s2_y": request.calculations_after_filter["s2_y"],
-            "s2_ad": request.calculations_after_filter["s2_ad"],
-            "fisher_matrix_0": get_fisher_matrix_stage_17(alpha=0.05),
-            "fisher_matrix_1": get_fisher_matrix_stage_17(alpha=0.1),
-            "fisher_matrix_keys": list(range(12, 26, 2)) + [28, 32, 64],
-        }
-    )
-    return render(request, "experiment_planning/17.html", context)
+    context.update({
+        "stage_title": "Этап 17. Проверка адекватности модели",
+        "show_info_button": False,
+        "show_score": True,
+        "show_navigation": True,
+        "prev_url": "experiment_planning_16",
+        "next_url": None,
+        "next_enabled": False,
+        "m": request.experiment_planning.m,
+        "alpha": request.experiment_planning.alpha,
+        "s2_y": request.calculations_after_filter["s2_y"],
+        "s2_ad": request.calculations_after_filter["s2_ad"],
+        "fisher_matrix_0": get_fisher_matrix_stage_17(alpha=0.05),
+        "fisher_matrix_1": get_fisher_matrix_stage_17(alpha=0.1),
+        "fisher_matrix_keys": list(range(12, 26, 2)) + [28, 32, 64],
+    })
+    return render(request, "experiment_planning/stages/17.html", context)
 
 
 @login_required
@@ -1586,8 +1685,12 @@ def experiment_planning_completed(request):
         "user": request.user,
         "last_completed_step": 0,
         "score": request.session["score"],
+        "stage_title": "Завершено",
+        "show_info_button": False,
+        "show_score": False,
+        "show_navigation": True,
     }
-    return render(request, "experiment_planning/completed.html", context)
+    return render(request, "experiment_planning/stages/completed.html", context)
 
 
 @login_required

@@ -1,0 +1,100 @@
+{% extends 'experiment_planning/base.html' %}
+{% load static %}
+{% load index %}
+
+{% block content %}
+  <form id="experimentForm" action="{% url 'experiment_planning_6' %}" method="post">
+      {% csrf_token %}
+    <div class="px-40 mt-2">
+      <div class="flex justify-center gap-x-20">
+        <div class="grid items-center justify-center custom-margin-left">
+          <span class="text-center my-4 font-medium">Заполните поле <br> Значение округлите до 3-х знаков после запятой</span>
+          <table>
+            <thead>
+              <tr>
+                <td class="cellHeader">Ycp</td>
+                <td class="cellHeader">S2</td>
+                <td class="cellHeader">S</td>
+                <td class="cellHeader">Umin</td>
+                <td class="cellHeader">Umax</td>
+                <td class="cellHeader">Uтабл</td>
+              </tr>
+            </thead>
+            <tbody>
+              {% for i in 0|to:rows_num_sm %}
+              <tr>
+                {% for header_cell, lst in calculated_values.items %}
+                  <td class="cellInactive">{{ lst|index:i|float_comma }}</td>
+                {% endfor %}
+                {% if i == 0 %}
+                <td class="borderCell w-12" rowspan="16"><input
+                        class="w-full h-56 pl-2" type="number" step="any" name="stage6_u_table_value" data-save-group="stage6_u_table_value"></td>
+                {% endif %}
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>  
+    <div class="flex items-center justify-center absolute bottom-5 w-full">
+      <button
+        class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Проверить</button>
+    </div>
+  </form>
+  <div class="flex absolute bottom-5 left-8">
+    <button id="table6Btn"
+      class="bg-button rounded-lg text-white px-8 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Значения критерия Граббса</button>
+  </div>
+  <div id="table6" class="hidden absolute bottom-20 left-8">
+    <table class="table-narrow shadow-[0_0_10px_0px_rgba(0,0,0,0.3)]">
+      <tbody>
+        <tr>
+          <td class="cellHeader border-gray-500" rowspan="2">m</td>
+          <td class="cellHeader border-gray-500" colspan="5">Уровень значимости</td>
+        </tr>
+        <tr>
+          {% for header_cell in grubbs_matrix.keys %}
+          <td class="cellHeader border-gray-500 px-3">{{ header_cell }}</td>
+          {% endfor %}
+        </tr>
+        {% for i in '01234567'|make_list %}
+        <tr>
+          <td class="cellHeader border-gray-500 px-4">{{ i|add:"3" }}</td>
+          {% for header_cell, lst in grubbs_matrix.items %}
+            <td class="cellHeader px-3 bg-white">{{ lst|index:i }}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'app/js/form_saver.js' %}"></script>
+  <script src="{% static 'app/js/table_form_validation.js' %}"></script>
+  <script>
+      var fieldsToCheck = ['stage6_u_table_value'];
+      setupFormValidation(fieldsToCheck, 'experimentForm', 6, "{% url 'experiment_planning_7' %}");
+  </script>
+  <script src="{% static 'app/js/dynamic_container.js' %}"></script>
+  <script>
+      const rowsNumSm = {{ rows_num_sm }};
+      setContainerHeight(rowsNumSm);
+  </script>
+  <script>
+    const table6Btn = document.getElementById('table6Btn');
+    const table6 = document.getElementById('table6');
+
+    table6Btn.addEventListener('click', function () {
+      if (table6.classList.contains('hidden')) {
+        table6.classList.remove('hidden');
+        table6.classList.add('grid');
+      } else {
+        table6.classList.remove('grid');
+        table6.classList.add('hidden');
+      }
+    });
+  </script>
+{% endblock %}

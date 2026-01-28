@@ -1,0 +1,133 @@
+{% extends 'experiment_planning/base.html' %}
+{% load static %}
+{% load index %}
+
+{% block content %}
+
+{% block content %}
+  <form id="experimentForm" action="{% url 'experiment_planning_4_2' %}" method="post">
+    {% csrf_token %}
+    <div class="mt-4 px-10 text-center">
+      <span class="text-center text-lg">Заданная вами модель: {{ selected_model }} <br></span>
+      <span class="text-center font-medium">Заполните необходимые поля результатов опытов. В значениях параметров сначала указывайте -1, затем 1.</span>
+      <div class="flex justify-center items-center tracking-tighter gap-3 text-[16px] mt-8">
+        <style>
+          input.success {
+              border-color: green;
+              box-shadow: 0 0 2px green;
+          }
+
+          input.error {
+              border-color: red;
+              box-shadow: 0 0 2px red;
+          }
+          .cellHeader {
+            padding-left: 0rem;
+            padding-right: 0rem;
+          }
+        </style>
+        <table style="border-spacing: 1px;">
+          <thead>
+            <tr>
+              <td class="cellHeader">№</td>
+              {% for header_cell in planning_matrix_columns %}
+              <td class="cellHeader">{{ header_cell }}</td>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for i in 1|to:rows_num %}
+            <tr>
+              <td class="cellInactive w-4">{{ i }}</td>
+              {% for col in planning_matrix_columns_save_data %}
+              <td class="borderCell"><input class="pl-2 w-13" type="number" name="{{ col }}" data-save-group="{{ col }}"></td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <table style="border-spacing: 1px;">
+          <thead>
+            <tr>
+              <td class="cellHeader">№</td>
+              {% for col in experiment_results_columns %}
+                <td class="cellHeader">{{ col }}</td>
+              {% endfor %}
+              <td class="cellHeader"></td>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in 1|to:rows_num %}
+            <tr>
+              <td class="cellInactive w-4">{{ row }}</td>
+              {% for col in experiment_results_columns_save_data %}
+                <td class="borderCell"><input class="pl-2 w-13" type="number" step="any" name="{{ col }}" data-save-group="{{ col }}"></td>
+              {% endfor %}
+              <td class="borderCell bg-cell"><button type="button" class="px-1" onclick="pasteRow(this)">Вставить</button></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <table style="border-spacing: 1px;">
+          <thead>
+            <tr>
+              {% for header_cell in initial_results_matrix.keys %}
+              <td class="cellHeader">{{ header_cell }}</td>
+              {% endfor %}
+              <td class="cellHeader"></td>
+            </tr>
+            {% for i in 0|to:rows_num_sm %}
+            <tr>
+              {% for header_cell, lst in initial_results_matrix.items %}
+              <td class="borderCell text-center bg-white px-3">{{ lst|index:i|float_comma }}</td>
+              {% endfor %}
+              <td class="borderCell bg-cell"><button type="button" class="px-1" onclick="copyRow(this)">Копировать</button></td>
+            </tr>
+            {% endfor %}
+          </thead>
+        </table>
+      </div>
+    </div>
+    <div class="absolute bottom-5 flex w-full items-center justify-center">
+      <button class="rounded-lg bg-button px-14 py-3 font-semibold text-white shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">
+        Проверить
+      </button>
+    </div>
+  </form>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'app/js/copy_paste_table_rows.js' %}"></script>
+  <script src="{% static 'app/js/form_saver.js' %}"></script>
+  <script src="{% static 'app/js/table_form_validation.js' %}"></script>
+  <script>
+    var fieldsToCheck = {{ cols_to_check|safe }};
+    setupFormValidation(fieldsToCheck, 'experimentForm', 4.2, "{% url 'experiment_planning_5' %}");
+  </script>
+  <script src="{% static 'app/js/dynamic_container.js' %}"></script>
+  <script>
+      const rowsNum = {{ rows_num }};
+      setContainerHeight(rowsNum);
+  </script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const tables = document.querySelectorAll("table");
+
+        tables.forEach(function(table) {
+            const rows = table.querySelectorAll("tbody tr");
+
+            if (rows.length > 8) {
+                table.querySelectorAll("td.borderCell input").forEach(function(input) {
+                    input.classList.remove('w-14');
+                    input.classList.add('w-13');
+                });
+            } else {
+                table.querySelectorAll("td.borderCell input").forEach(function(input) {
+                    input.classList.remove('w-13');
+                    input.classList.add('w-14');
+                });
+            }
+        });
+    });
+  </script>
+{% endblock %}
