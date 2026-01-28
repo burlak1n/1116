@@ -1,7 +1,8 @@
-from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
-from main.models import UserActions, Exams
+from channels.layers import get_channel_layer
 from django.db.models import Max, OuterRef, Subquery
+
+from main.models import Exams, UserActions
 
 
 def send_activity_update():
@@ -11,7 +12,7 @@ def send_activity_update():
     channel_layer = get_channel_layer()
     if channel_layer is None:
         return
-    
+
     try:
         last_exam_id = Exams.objects.latest("id").id
         recent_actions = UserActions.objects.filter(
@@ -28,36 +29,37 @@ def send_activity_update():
                 .values("max_attempt_num")[:1]
             ),
         )
-        
+
         user_and_max_step = {}
         for action in user_actions:
             if action.user_id not in user_and_max_step:
                 user_and_max_step[action.user_id] = action.completed_step_num
             elif action.completed_step_num > user_and_max_step[action.user_id]:
                 user_and_max_step[action.user_id] = action.completed_step_num
-        
+
         anon_and_max_step = {}
         for i, (key, value) in enumerate(user_and_max_step.items()):
             anon_user = f"Участник {i + 1}"
             anon_and_max_step[anon_user] = value
-        
+
         anon_and_max_step = dict(
-            sorted(anon_and_max_step.items(), key=lambda item: item[1])
+            sorted(anon_and_max_step.items(), key=lambda item: item[1], reverse=True)
         )
-        
+
         data = {
             "users": list(anon_and_max_step.keys()),
             "completed_steps": list(anon_and_max_step.values()),
         }
-        
+
         async_to_sync(channel_layer.group_send)(
             "activity_updates",
             {
                 "type": "activity_update",
                 "data": data,
-            }
+            },
         )
     except Exception as e:
         import logging
+
         logger = logging.getLogger(__name__)
         logger.error(f"Error sending activity update: {e}")

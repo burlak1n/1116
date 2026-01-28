@@ -48,17 +48,28 @@ def track_user_progress(stage):
             ).aggregate(Max("attempt_num"))["attempt_num__max"]
             variant_number = request.session.get("variant_number")
 
+            prev_step_value = (
+                stage - 1 if isinstance(stage, (int, float)) and stage >= 1 else 0
+            )
+            if isinstance(stage, float):
+                prev_step_value = (
+                    stage - 0.1
+                    if stage == 4.1
+                    else (stage - 0.9 if stage == 4.2 else stage - 1)
+                )
+
             prev_step_already_tracked = UserActions.objects.filter(
                 attempt_num=user_last_attempt_num,
-                completed_step_num=int(stage - 1),
+                completed_step_num=prev_step_value,
                 regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
                 user_id=request.user.id,
             ).exists()
 
             if not prev_step_already_tracked:
+                current_step_value = stage if isinstance(stage, (int, float)) else 0
                 user_action = UserActions(
                     attempt_num=user_last_attempt_num,
-                    completed_step_num=stage - 1,
+                    completed_step_num=current_step_value,
                     regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
                     user_id=request.user.id,
                     variant_num=variant_number,
@@ -119,8 +130,9 @@ def track_user_progress(stage):
                     user_action.score = request.session["score"]
                     user_action.mistakes = int(request.session["mistakes"])
                 user_action.save()
-                
+
                 from main.websocket_utils import send_activity_update
+
                 try:
                     send_activity_update()
                 except Exception:

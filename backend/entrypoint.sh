@@ -1,7 +1,15 @@
 #!/bin/sh
 
-# Wait for a short period to ensure that the database is ready
-sleep 5
+# Wait for database to be ready
+echo "Waiting for database to be ready..."
+for i in 1 2 3 4 5 6 7 8 9 10; do
+  if uv run python -c "import psycopg2; psycopg2.connect(host='${POSTGRES_HOST:-db}', user='${POSTGRES_USER}', password='${POSTGRES_PASSWORD}', dbname='${POSTGRES_DB}')" 2>/dev/null; then
+    echo "Database is ready!"
+    break
+  fi
+  echo "Attempt $i/10: Database not ready, waiting..."
+  sleep 2
+done
 
 # Create and run migrations
 uv run python manage.py makemigrations

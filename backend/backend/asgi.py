@@ -22,9 +22,7 @@ from backend import routing
 
 application = ProtocolTypeRouter({
     "http": django_asgi_app,
-    "websocket": AllowedHostsOriginValidator(
-        AuthMiddlewareStack(
-            URLRouter(routing.websocket_urlpatterns)
-        )
+    "websocket": AuthMiddlewareStack(
+        URLRouter(routing.websocket_urlpatterns)
     ),
 })

@@ -10,6 +10,11 @@ handler403 = "main.views.error_403"
 handler404 = "main.views.error_404"
 urlpatterns = [
     path("", main_views.main, name="main"),
+    path(
+        "admin/get-correct-values/",
+        main_views.get_correct_values,
+        name="get_correct_values",
+    ),
     path("admin/", admin.site.urls),
     path("api/ollama/", main_views.request_to_ollama, name="request_to_ollama"),
     path("accounts/", include("allauth.urls")),

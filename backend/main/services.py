@@ -46,13 +46,28 @@ def is_model_appropriate(
     model: str, experiments_amt: int, degrees_of_freedom: int, factors_num: int
 ) -> bool:
     """Check whether user's given model is good or not."""
+    import logging
+    logger = logging.getLogger(__name__)
+    
+    if not model or not model.strip():
+        logger.debug(f"is_model_appropriate: empty model")
+        return False
+    
     given_components_lst = split_model(model)
+    logger.debug(f"is_model_appropriate: model='{model}', parsed={given_components_lst}")
+    if not given_components_lst:
+        logger.debug(f"is_model_appropriate: no components after parsing")
+        return False
+    
     given_components = set(given_components_lst)
     if len(given_components) != len(given_components_lst):
+        logger.debug(f"is_model_appropriate: duplicate components found")
         return False
 
     true_summands_amt = experiments_amt - degrees_of_freedom
+    logger.debug(f"is_model_appropriate: experiments_amt={experiments_amt}, dof={degrees_of_freedom}, true_summands_amt={true_summands_amt}, given_count={len(given_components)}")
     if len(given_components) != true_summands_amt:
+        logger.debug(f"is_model_appropriate: component count mismatch: expected {true_summands_amt}, got {len(given_components)}")
         return False
 
     required_components = set(["a0", "a1x1", "a2x2", "a3x3", "a4x4"][: factors_num + 1])
@@ -74,9 +89,12 @@ def is_model_appropriate(
                 "a1234x1x2x3x4",
             }
         )
+    
+    logger.debug(f"is_model_appropriate: required={required_components}, optional={optional_components}, given={given_components}")
 
     for req_component in required_components:
         if req_component not in given_components:
+            logger.debug(f"is_model_appropriate: missing required component: {req_component}")
             return False
 
     for component in given_components:
@@ -84,19 +102,21 @@ def is_model_appropriate(
             component not in required_components
             and component not in optional_components
         ):
+            logger.debug(f"is_model_appropriate: invalid component: {component}")
             return False
 
+    logger.debug(f"is_model_appropriate: model is valid")
     return True
 
 
 def get_selected_model(optional_component: str | None, factors_num: int) -> str:
-    base = "a0 + a1x1 + a2x2 + a3x3 "
+    base = "a0 + a1x1 + a2x2 + a3x3"
     if factors_num == 4:
-        base += "+ a4x4 "
+        base += " + a4x4"
     if optional_component:
         nums = "".join(c for c in optional_component if c.isdigit())
-        return base + "+ a" + nums + optional_component
-    return base
+        return base + " + a" + nums + optional_component
+    return base.strip()
 
 
 def get_specified_model(coefficients: dict[str, str], selected_model: str) -> list[str]:
@@ -211,14 +231,27 @@ def split_component(component: str) -> tuple[str, str]:
 
 def split_model(model: str) -> list[str]:
     """Split model string into list of components."""
-    model = model.replace(" ", "")
+    if not model:
+        return []
+    model = model.strip().replace(" ", "")
+    if not model:
+        return []
+    
     components = []
-    prev_idx = 0
-    for idx, el in enumerate(model):
-        if el == "+" or el == "-":
-            components.append(model[prev_idx:idx].strip("+"))
-            prev_idx = idx
-    components.append(model[prev_idx:].strip("+"))
+    i = 0
+    while i < len(model):
+        if model[i] in "+-":
+            i += 1
+            continue
+        
+        start = i
+        while i < len(model) and model[i] not in "+-":
+            i += 1
+        
+        component = model[start:i].strip()
+        if component:
+            components.append(component)
+    
     return components
 
 

@@ -257,11 +257,15 @@ DRAMATIQ_RESULT_BACKEND = {
 }
 
 # Channels configuration
+ASGI_APPLICATION = "backend.asgi.application"
+
 CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
             "hosts": [(REDIS_HOST, REDIS_PORT)],
+            "capacity": 1500,
+            "expiry": 10,
         },
     },
 }

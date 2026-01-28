@@ -9,10 +9,12 @@
       {% if show_info_button %}
         {% include 'experiment_planning/info_button.html' %}
       {% endif %}
-      <div class="flex justify-between {% if show_info_button %}items-center{% endif %} px-10">
+      <div class="flex justify-between {% if show_info_button %}items-center{% endif %} px-10 relative">
         <h1></h1>
         <h1 class="flex justify-center text-3xl font-semibold">{{ stage_title|default:"Задача" }}</h1>
-        {% include 'feedback_button.html' %}
+        <div class="flex gap-x-4 items-center">
+          {% include 'feedback_button.html' %}
+        </div>
       </div>
       <hr class="mt-4 border-[1.5px] {% if hr_class %}{{ hr_class }}{% else %}border-cell2{% endif %}">
       
@@ -28,10 +30,15 @@
   
   {% block navigation %}
     {% if show_navigation %}
-      <div class="flex items-center {% if prev_url %}justify-between{% else %}justify-end{% endif %} w-screen mt-8 px-40">
+      <div class="flex items-center {% if prev_url %}justify-between{% else %}justify-end{% endif %} w-screen mt-8 px-40 gap-x-4">
         {% if prev_url %}
           <a href="{% url prev_url %}"
             class="bg-button rounded-lg text-white px-14 py-3 font-semibold shadow-[0_2px_6px_0px_rgba(58,129,235,0.7)] hover:bg-hoverButton">Назад</a>
+        {% endif %}
+        {% if user.is_staff %}
+        <button id="adminFillBtn" class="rounded-lg px-5 py-2.5 text-sm font-semibold border-2">
+          Заполнить
+        </button>
         {% endif %}
         {% if next_url %}
           {% if next_enabled %}
@@ -49,6 +56,14 @@
   {% include 'experiment_planning/activity_block.html' %}
   
   {% block scripts %}{% endblock %}
+  
+  {% if user.is_staff %}
+  {% load static %}
+  <script src="{% static 'app/js/admin_fill.js' %}"></script>
+  <script>
+    window.currentStage = {{ opened_step|default:0 }};
+  </script>
+  {% endif %}
   
   {% include 'sidebar.html' %}
 </body>

@@ -2,10 +2,11 @@
 services:
   web:
     build: ./backend
-    command: uv run python manage.py runserver 0.0.0.0:8000
+    command: uv run uvicorn backend.asgi:application --host 0.0.0.0 --port 8000 --reload --reload-dir /app
     env_file: .env.dependencies
     environment:
       - DEBUG=True
+      - POSTGRES_HOST=db
     volumes:
       - ./README.md:/app/docs/README.md
       - ./backend:/app
@@ -16,6 +17,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    networks:
+      - app-network
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://localhost:8000" ]
       interval: 30s
@@ -30,8 +33,10 @@ services:
       - db_data:/var/lib/postgresql/data
     ports:
       - "5432:5432"
+    networks:
+      - app-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -d $${POSTGRES_DB} || exit 1"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB} || exit 1"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -49,20 +54,22 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+    networks:
+      - app-network
 
-  dramatiq-worker:
-    build: ./backend
-    command: uv run python manage.py rundramatiq --threads 4 --processes 1
-    env_file: .env.dependencies
-    environment:
-      - DEBUG=True
-    volumes:
-      - ./backend:/app
-    depends_on:
-      db:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
+  # dramatiq-worker:
+  #   build: ./backend
+  #   command: uv run python manage.py rundramatiq --threads 4 --processes 1
+  #   env_file: .env.dependencies
+  #   environment:
+  #     - DEBUG=True
+  #   volumes:
+  #     - ./backend:/app
+  #   depends_on:
+  #     db:
+  #       condition: service_healthy
+  #     redis:
+  #       condition: service_healthy
 
   # ollama-backend:
   #   image: ollama/ollama
@@ -72,6 +79,10 @@ services:
   #     - ./ollama:/root/.ollama
   #   restart: always
   #   container_name: ollama-backend
+
+networks:
+  app-network:
+    driver: bridge
 
 volumes:
   db_data:

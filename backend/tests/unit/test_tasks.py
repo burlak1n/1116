@@ -591,6 +591,7 @@ class TestTaskErrorHandling:
         # Delete user to simulate error condition
         test_user.delete()
 
+
         # Task should handle error gracefully
         result = aggregate_analytics(target_date=target_date)
 

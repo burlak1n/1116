@@ -5,22 +5,27 @@ document.addEventListener('DOMContentLoaded', (event) => {
 
     const createChart = (chartEl, data) => {
         const ctx = chartEl.getContext('2d');
-        const currentUserIndex = data.users.indexOf(currentUserLabel);
+        const userLabel = data.current_user_label || currentUserLabel;
+        const currentUserIndex = data.users.indexOf(userLabel);
+
+        const labels = data.users.map((user, index) => 
+            index === currentUserIndex ? `${user} (Вы)` : user
+        );
 
         return new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: data.users,
+                labels: labels,
                 datasets: [{
                     label: 'Количество пройденных этапов',
                     data: data.completed_steps,
                     backgroundColor: data.users.map((user, index) =>
-                        index === currentUserIndex ? 'rgba(54, 162, 235, 0.4)' : 'rgba(143, 213, 149, 0.4)'
+                        index === currentUserIndex ? 'rgba(58, 129, 235, 0.6)' : 'rgba(143, 213, 149, 0.4)'
                     ),
                     borderColor: data.users.map((user, index) =>
-                        index === currentUserIndex ? 'rgba(54, 162, 235, 1)' : 'rgba(143, 213, 149, 1)'
+                        index === currentUserIndex ? 'rgba(58, 129, 235, 1)' : 'rgba(143, 213, 149, 1)'
                     ),
-                    borderWidth: 1
+                    borderWidth: index => index === currentUserIndex ? 2 : 1
                 }]
             },
             options: {
@@ -79,9 +84,33 @@ document.addEventListener('DOMContentLoaded', (event) => {
             .catch(error => console.error('Error fetching activity data:', error));
     };
 
+    const updateChartWithUserLabel = (data) => {
+        const apiUrl = '/experiment-planning/activity/';
+        fetch(apiUrl)
+            .then(response => response.json())
+            .then(fullData => {
+                currentUserLabel = fullData.current_user_label;
+                const chartData = {
+                    users: data.users,
+                    completed_steps: data.completed_steps,
+                    current_user_label: currentUserLabel
+                };
+                updateChart(chartData);
+            })
+            .catch(error => {
+                const chartData = {
+                    users: data.users,
+                    completed_steps: data.completed_steps,
+                    current_user_label: currentUserLabel
+                };
+                updateChart(chartData);
+            });
+    };
+
     const connectWebSocket = () => {
         const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-        const wsUrl = `${protocol}//${window.location.host}/ws/activity/`;
+        const host = window.location.host;
+        const wsUrl = `${protocol}//${host}/ws/activity/`;
         
         websocket = new WebSocket(wsUrl);
         
@@ -91,7 +120,7 @@ document.addEventListener('DOMContentLoaded', (event) => {
         
         websocket.onmessage = function(event) {
             const data = JSON.parse(event.data);
-            updateChart(data);
+            updateChartWithUserLabel(data);
         };
         
         websocket.onerror = function(error) {

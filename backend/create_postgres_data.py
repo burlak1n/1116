@@ -74,6 +74,7 @@ test_users = [
     {"username": "admin", "password": "dcPx6()X#v", "email": "admin@admin.ru", "first_name": "Варнавский Александр Николаевич"},
 ]
 
+
 test_data = [
     # user_id, ra_type, exam_id, completed_step_at, attempt, completed_step, variant, mistakes, score
     (2, "EXPERIMENT_PLANNING", 1, datetime.now() - timedelta(minutes=1200, seconds=30), 1, 0, 1, None, None),

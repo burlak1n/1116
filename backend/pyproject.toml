@@ -6,9 +6,9 @@ requires-python = ">=3.13"
 dependencies = [
     "django>=6.0.1",
     "psycopg2-binary>=2.9.11",
-    "gunicorn>=23.0.0",
+    "gunicorn>=24.1.1",
     "django-environ>=0.12.0",
-    "django-allauth>=65.13.1",
+    "django-allauth>=65.14.0",
     "requests>=2.32.5",
     "openpyxl>=3.1.5",
     "pytest>=9.0.2",
@@ -16,7 +16,8 @@ dependencies = [
     "dramatiq[redis]>=2.0.1",
     "django-apscheduler>=0.7.0",
     "channels>=4.3.2",
-    "channels-redis>=4.2.0",
+    "channels-redis>=4.3.0",
+    "uvicorn[standard]>=0.40.0",
 ]
 
 [project.optional-dependencies]
