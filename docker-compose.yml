@@ -1,18 +1,27 @@
 
 services:
   web:
-    build: ./backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
     restart: always
     env_file: .env.dependencies
-    volumes:
-      - ./README.md:/app/docs/README.md
-      - ./backend:/app
-    command: uv run gunicorn backend.wsgi:application --bind 0.0.0.0:8000
+    command: uv run gunicorn backend.wsgi:application --bind 0.0.0.0:8000 --workers 4 --threads 2
     expose:
       - 8000
     depends_on:
-      - db
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
   db:
     image: ${POSTGRES_IMAGE:-postgres:18-alpine}
@@ -20,38 +29,49 @@ services:
     env_file: .env.dependencies
     volumes:
       - db_data:/var/lib/postgresql/data
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   redis:
     image: redis:8-alpine
     restart: unless-stopped
-    ports:
-      - "6379:6379"
     volumes:
       - redis_data:/data
     command: redis-server --appendonly yes
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
 
   dramatiq-worker:
-    build: ./backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
     restart: always
     env_file: .env.dependencies
-    volumes:
-      - ./backend:/app
     command: uv run python manage.py rundramatiq --threads 8 --processes 1
     depends_on:
-      - db
-      - redis
-
-  # ollama-backend:
-  #   image: ollama/ollama
-  #   ports:
-  #     - "11434:11434"
-  #   volumes:
-  #     - ./ollama:/root/.ollama
-  #   restart: always
-  #   container_name: ollama-backend
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - app-network
 
   nginx:
-    build: ./nginx
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
     restart: unless-stopped
     volumes:
       - ./backend:/app
@@ -63,7 +83,15 @@ services:
       - "443:443"
       - "80:80"
     depends_on:
-      - web
+      web:
+        condition: service_healthy
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
   # certbot:
   #   image: certbot/certbot
@@ -78,6 +106,5 @@ services:
 
 
 volumes:
-  static_volume:
   db_data:
   redis_data:

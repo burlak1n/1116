@@ -4,33 +4,32 @@ version = "1.0.0"
 description = "Веб-приложение для отработки навыков построения эмпирических моделей"
 requires-python = ">=3.13"
 dependencies = [
-    "django>=6.0.1",
-    "psycopg2-binary>=2.9.11",
-    "gunicorn>=24.1.1",
-    "django-environ>=0.12.0",
-    "django-allauth>=65.14.0",
-    "requests>=2.32.5",
-    "openpyxl>=3.1.5",
-    "pytest>=9.0.2",
-    "django-dramatiq>=0.15.0",
-    "dramatiq[redis]>=2.0.1",
-    "django-apscheduler>=0.7.0",
     "channels>=4.3.2",
     "channels-redis>=4.3.0",
+    "django>=6.0.2",
+    "django-allauth>=65.14.1",
+    "django-apscheduler>=0.7.0",
+    "django-dramatiq>=0.15.0",
+    "django-environ>=0.12.0",
+    "dramatiq[redis]>=2.0.1",
+    "gunicorn>=25.0.3",
+    "openpyxl>=3.1.5",
+    "psycopg2-binary>=2.9.11",
+    "requests>=2.32.5",
     "uvicorn[standard]>=0.40.0",
 ]
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=8.4.1",
-    "pytest-django>=4.9.0",
-    "ruff>=0.12.4",
-    "black>=24.12.0",
+    "black>=26.1.0",
+    "pytest>=9.0.2",
+    "pytest-django>=4.11.1",
+    "ruff>=0.15.0",
 ]
 docs = [
     "sphinx>=8.2.3",
     "sphinx-markdown-tables>=0.0.17",
-    "sphinxcontrib-httpdomain>=1.8.1",
+    "sphinxcontrib-httpdomain>=2.0.0",
     "recommonmark>=0.7.1",
 ]
 
@@ -39,8 +38,3 @@ line-length = 120
 
 [tool.ruff]
 line-length = 120
-
-[dependency-groups]
-dev = [
-    "pytest-django>=4.11.1",
-]
