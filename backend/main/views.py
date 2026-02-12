@@ -29,6 +29,7 @@ from main.models import (
     UserInteractionLog,
 )
 from main.stages import index_to_stage, STAGE_INDEX_COMPLETED
+from main.websocket_utils import get_stage_durations_per_user, get_time_remaining_per_user
 from main.services import (
     clean_none_vals,
     filter_experiments,
@@ -343,10 +344,15 @@ def experiment_planning_users_activity(request):
     anon_and_max_step = dict(
         sorted(anon_and_max_step.items(), key=lambda item: item[1], reverse=True)
     )
+    sorted_user_ids = [uid for uid, _ in sorted(user_and_max_step.items(), key=lambda x: x[1], reverse=True)]
+    time_remaining = get_time_remaining_per_user(user_actions)
+    stage_durations = get_stage_durations_per_user(user_actions)
     response = {
         "users": list(anon_and_max_step.keys()),
         "completed_steps": list(anon_and_max_step.values()),
         "current_user_label": current_user_label,
+        "time_remaining_minutes": [time_remaining.get(uid) for uid in sorted_user_ids],
+        "stage_durations_seconds": [stage_durations.get(uid) for uid in sorted_user_ids],
     }
 
     return JsonResponse(response)

@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', (event) => {
         const stepTicks = [0, 1, 2, 3, 4, 4.1, 4.2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
         const maxStep = Math.max(18, ...(data.completed_steps || [0]).map(v => Number(v)));
 
-        return new Chart(ctx, {
+        const chart = new Chart(ctx, {
             type: 'bar',
             data: {
                 labels: labels,
@@ -59,13 +59,30 @@ document.addEventListener('DOMContentLoaded', (event) => {
                     tooltip: {
                         callbacks: {
                             label: function(context) {
-                                return `${context.label}: ${context.parsed.x} этапов`;
+                                const steps = `${context.label}: ${context.parsed.x} этапов`;
+                                const mins = context.chart.time_remaining_minutes;
+                                const v = mins && mins[context.dataIndex];
+                                const lines = [v != null ? `${steps}. Осталось ~${v} мин` : steps];
+                                const secs = context.chart.stage_durations_seconds && context.chart.stage_durations_seconds[context.dataIndex];
+                                if (secs && secs.length) {
+                                    lines.push('По этапам: ' + secs.map(formatSec).join(', '));
+                                }
+                                return lines;
                             }
                         }
                     }
                 }
             }
         });
+        chart.time_remaining_minutes = data.time_remaining_minutes || [];
+        chart.stage_durations_seconds = data.stage_durations_seconds || [];
+        return chart;
+    };
+
+    const formatSec = (s) => {
+        const m = Math.floor(s / 60);
+        const sec = s % 60;
+        return `${m}:${String(sec).padStart(2, '0')}`;
     };
 
     const updateChart = (data) => {
@@ -90,6 +107,8 @@ document.addEventListener('DOMContentLoaded', (event) => {
             );
             activityChartBottom.data.datasets[0].borderWidth = data.users.map((_, index) => index === currentUserIndex ? 2 : 1);
             activityChartBottom.options.scales.x.max = maxStep;
+            activityChartBottom.time_remaining_minutes = data.time_remaining_minutes || [];
+            activityChartBottom.stage_durations_seconds = data.stage_durations_seconds || [];
             activityChartBottom.update('active');
             return;
         }
@@ -119,9 +138,11 @@ document.addEventListener('DOMContentLoaded', (event) => {
             .then(fullData => {
                 currentUserLabel = fullData.current_user_label;
                 const chartData = {
-                    users: data.users,
-                    completed_steps: data.completed_steps,
-                    current_user_label: currentUserLabel
+                    users: fullData.users,
+                    completed_steps: fullData.completed_steps,
+                    current_user_label: currentUserLabel,
+                    time_remaining_minutes: fullData.time_remaining_minutes,
+                    stage_durations_seconds: fullData.stage_durations_seconds
                 };
                 updateChart(chartData);
             })
@@ -129,7 +150,9 @@ document.addEventListener('DOMContentLoaded', (event) => {
                 const chartData = {
                     users: data.users,
                     completed_steps: data.completed_steps,
-                    current_user_label: currentUserLabel
+                    current_user_label: currentUserLabel,
+                    time_remaining_minutes: data.time_remaining_minutes,
+                    stage_durations_seconds: data.stage_durations_seconds
                 };
                 updateChart(chartData);
             });

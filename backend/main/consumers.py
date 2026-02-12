@@ -7,6 +7,7 @@ from django.db.models import Max, OuterRef, Q, Subquery
 
 from main.models import Exams, UserActions
 from main.stages import index_to_stage
+from main.websocket_utils import get_stage_durations_per_user, get_time_remaining_per_user
 
 User = get_user_model()
 
@@ -66,13 +67,15 @@ class ActivityConsumer(AsyncWebsocketConsumer):
             if action.user_id not in user_and_max_step or idx > user_and_max_step[action.user_id]:
                 user_and_max_step[action.user_id] = idx
 
-        anon_and_max_step = {
-            f"Участник {i + 1}": index_to_stage(idx)
-            for i, (_, idx) in enumerate(
-                sorted(user_and_max_step.items(), key=lambda x: x[1], reverse=True)
-            )
-        }
+        time_remaining = get_time_remaining_per_user(user_actions)
+        stage_durations = get_stage_durations_per_user(user_actions)
+        sorted_users = sorted(user_and_max_step.items(), key=lambda x: x[1], reverse=True)
+        anon_and_max_step = {f"Участник {i + 1}": index_to_stage(idx) for i, (_, idx) in enumerate(sorted_users)}
+        time_remaining_minutes = [time_remaining.get(uid) for uid, _ in sorted_users]
+        stage_durations_seconds = [stage_durations.get(uid) for uid, _ in sorted_users]
         return {
             "users": list(anon_and_max_step.keys()),
             "completed_steps": list(anon_and_max_step.values()),
+            "time_remaining_minutes": time_remaining_minutes,
+            "stage_durations_seconds": stage_durations_seconds,
         }
