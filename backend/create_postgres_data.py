@@ -7,6 +7,8 @@ from datetime import datetime, timedelta
 from django.contrib.auth.hashers import make_password
 from psycopg2 import sql
 
+from main.stages import old_step_number_to_index
+
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "backend.settings")
 django.setup()
 
@@ -222,4 +224,6 @@ with psycopg2.connect(**db_config) as conn:
         )
 
         for record in test_data:
-            cursor.execute(insert_query, record)
+            row = list(record)
+            row[5] = old_step_number_to_index(row[5])  # completed_step_num = index
+            cursor.execute(insert_query, tuple(row))

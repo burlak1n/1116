@@ -3,9 +3,10 @@ import json
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncWebsocketConsumer
 from django.contrib.auth import get_user_model
-from django.db.models import Max, OuterRef, Subquery
+from django.db.models import Max, OuterRef, Q, Subquery
 
 from main.models import Exams, UserActions
+from main.stages import index_to_stage
 
 User = get_user_model()
 
@@ -42,45 +43,36 @@ class ActivityConsumer(AsyncWebsocketConsumer):
     def get_activity_data(self):
         try:
             last_exam_id = Exams.objects.latest("id").id
-            recent_actions = UserActions.objects.filter(
-                regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
-                exam_id=last_exam_id,
-            )
-            user_actions = UserActions.objects.filter(
-                regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
-                exam_id=last_exam_id,
-                attempt_num=Subquery(
-                    recent_actions.filter(user_id=OuterRef("user_id"))
-                    .values("user_id")
-                    .annotate(max_attempt_num=Max("attempt_num"))
-                    .values("max_attempt_num")[:1]
-                ),
-            )
-
-            user_and_max_step = {}
-            for action in user_actions:
-                if action.user_id not in user_and_max_step:
-                    user_and_max_step[action.user_id] = action.completed_step_num
-                elif action.completed_step_num > user_and_max_step[action.user_id]:
-                    user_and_max_step[action.user_id] = action.completed_step_num
-
-            anon_and_max_step = {}
-            for i, (key, value) in enumerate(user_and_max_step.items()):
-                anon_user = f"Участник {i + 1}"
-                anon_and_max_step[anon_user] = value
-
-            anon_and_max_step = dict(
-                sorted(
-                    anon_and_max_step.items(), key=lambda item: item[1], reverse=True
-                )
-            )
-
-            return {
-                "users": list(anon_and_max_step.keys()),
-                "completed_steps": list(anon_and_max_step.values()),
-            }
+            exam_filter = Q(exam_id=last_exam_id) | Q(exam_id__isnull=True)
         except Exams.DoesNotExist:
-            return {
-                "users": [],
-                "completed_steps": [],
-            }
+            exam_filter = Q(exam_id__isnull=True)
+
+        base = UserActions.objects.filter(
+            regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING
+        ).filter(exam_filter)
+        recent_actions = base
+        user_actions = base.filter(
+            attempt_num=Subquery(
+                recent_actions.filter(user_id=OuterRef("user_id"))
+                .values("user_id")
+                .annotate(max_attempt_num=Max("attempt_num"))
+                .values("max_attempt_num")[:1]
+            ),
+        )
+
+        user_and_max_step = {}
+        for action in user_actions:
+            idx = action.completed_step_num
+            if action.user_id not in user_and_max_step or idx > user_and_max_step[action.user_id]:
+                user_and_max_step[action.user_id] = idx
+
+        anon_and_max_step = {
+            f"Участник {i + 1}": index_to_stage(idx)
+            for i, (_, idx) in enumerate(
+                sorted(user_and_max_step.items(), key=lambda x: x[1], reverse=True)
+            )
+        }
+        return {
+            "users": list(anon_and_max_step.keys()),
+            "completed_steps": list(anon_and_max_step.values()),
+        }

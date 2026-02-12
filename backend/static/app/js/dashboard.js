@@ -12,44 +12,54 @@ document.addEventListener('DOMContentLoaded', (event) => {
             index === currentUserIndex ? `${user} (Вы)` : user
         );
 
+        const stepTicks = [0, 1, 2, 3, 4, 4.1, 4.2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
+        const maxStep = Math.max(18, ...(data.completed_steps || [0]).map(v => Number(v)));
+
         return new Chart(ctx, {
             type: 'bar',
             data: {
                 labels: labels,
                 datasets: [{
-                    label: 'Количество пройденных этапов',
+                    label: 'Этапов',
                     data: data.completed_steps,
-                    backgroundColor: data.users.map((user, index) =>
+                    backgroundColor: data.users.map((_, index) =>
                         index === currentUserIndex ? 'rgba(58, 129, 235, 0.6)' : 'rgba(143, 213, 149, 0.4)'
                     ),
-                    borderColor: data.users.map((user, index) =>
+                    borderColor: data.users.map((_, index) =>
                         index === currentUserIndex ? 'rgba(58, 129, 235, 1)' : 'rgba(143, 213, 149, 1)'
                     ),
-                    borderWidth: index => index === currentUserIndex ? 2 : 1
+                    borderWidth: data.users.map((_, index) => index === currentUserIndex ? 2 : 1)
                 }]
             },
             options: {
+                indexAxis: 'y',
                 maintainAspectRatio: false,
+                animation: { duration: 600 },
+                animations: {
+                    x: { duration: 600 },
+                    y: { duration: 600 }
+                },
                 scales: {
-                    y: {
+                    x: {
+                        min: 0,
+                        max: maxStep,
                         beginAtZero: true,
                         ticks: {
-                            stepSize: 1,
+                            stepSize: 0.1,
+                            maxTicksLimit: 22,
                             callback: function(value) {
-                                if (Number.isInteger(value)) {
-                                    return value;
-                                }
+                                const v = stepTicks.find(t => Math.abs(t - value) < 0.05);
+                                return v !== undefined ? v : null;
                             }
                         }
-                    }
+                    },
+                    y: { reverse: false }
                 },
                 plugins: {
                     tooltip: {
                         callbacks: {
                             label: function(context) {
-                                const label = context.dataset.label || '';
-                                const value = Math.round(context.parsed.y);
-                                return `${label}: ${value}`;
+                                return `${context.label}: ${context.parsed.x} этапов`;
                             }
                         }
                     }
@@ -61,9 +71,27 @@ document.addEventListener('DOMContentLoaded', (event) => {
     const updateChart = (data) => {
         const activityChartBottomEl = document.getElementById('activityChartBottom');
         if (!activityChartBottomEl) return;
-        
+
+        const userLabel = data.current_user_label || currentUserLabel;
+        const currentUserIndex = data.users.indexOf(userLabel);
+        const labels = data.users.map((user, index) =>
+            index === currentUserIndex ? `${user} (Вы)` : user
+        );
+        const maxStep = Math.max(18, ...(data.completed_steps || [0]).map(v => Number(v)));
+
         if (activityChartBottom) {
-            activityChartBottom.destroy();
+            activityChartBottom.data.labels = labels;
+            activityChartBottom.data.datasets[0].data = data.completed_steps;
+            activityChartBottom.data.datasets[0].backgroundColor = data.users.map((_, index) =>
+                index === currentUserIndex ? 'rgba(58, 129, 235, 0.6)' : 'rgba(143, 213, 149, 0.4)'
+            );
+            activityChartBottom.data.datasets[0].borderColor = data.users.map((_, index) =>
+                index === currentUserIndex ? 'rgba(58, 129, 235, 1)' : 'rgba(143, 213, 149, 1)'
+            );
+            activityChartBottom.data.datasets[0].borderWidth = data.users.map((_, index) => index === currentUserIndex ? 2 : 1);
+            activityChartBottom.options.scales.x.max = maxStep;
+            activityChartBottom.update('active');
+            return;
         }
         activityChartBottom = createChart(activityChartBottomEl, data);
     };
@@ -120,7 +148,7 @@ document.addEventListener('DOMContentLoaded', (event) => {
         
         websocket.onmessage = function(event) {
             const data = JSON.parse(event.data);
-            updateChartWithUserLabel(data);
+            updateChart({ ...data, current_user_label: data.current_user_label || currentUserLabel });
         };
         
         websocket.onerror = function(error) {

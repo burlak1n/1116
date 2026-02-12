@@ -20,7 +20,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
 from backend import settings
-from main.decorators import get_experiment_data, track_user_progress
+from main.decorators import get_experiment_data, record_stage_completion, track_user_progress
 from main.models import (
     CustomUser,
     Exams,
@@ -28,6 +28,7 @@ from main.models import (
     UserActions,
     UserInteractionLog,
 )
+from main.stages import index_to_stage, STAGE_INDEX_COMPLETED
 from main.services import (
     clean_none_vals,
     filter_experiments,
@@ -302,16 +303,19 @@ def experiment_planning_users_activity(request):
     """
     Сначала фильтровать из таблицы UserActions по regression_analysis_type="EXPERIMENT_PLANNING",
     затем брать максимальные completed_step_num из максимальных (последних) попыток каждого польз-ля.
+    Учитываются участники последнего экзамена и тренировки (exam_id=null).
     """
+    try:
+        last_exam_id = Exams.objects.latest("id").id
+        exam_filter = Q(exam_id=last_exam_id) | Q(exam_id__isnull=True)
+    except Exams.DoesNotExist:
+        exam_filter = Q(exam_id__isnull=True)
 
-    last_exam_id = Exams.objects.latest("id").id
-    recent_actions = UserActions.objects.filter(
-        regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
-        exam_id=last_exam_id,
-    )
-    user_actions = UserActions.objects.filter(
-        regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
-        exam_id=last_exam_id,
+    base = UserActions.objects.filter(
+        regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING
+    ).filter(exam_filter)
+    recent_actions = base
+    user_actions = base.filter(
         attempt_num=Subquery(
             recent_actions.filter(user_id=OuterRef("user_id"))
             .values("user_id")
@@ -330,9 +334,9 @@ def experiment_planning_users_activity(request):
 
     current_user_label = None
     anon_and_max_step = {}
-    for i, (key, value) in enumerate(user_and_max_step.items()):
+    for i, (key, idx) in enumerate(user_and_max_step.items()):
         anon_user = f"Участник {i + 1}"
-        anon_and_max_step[anon_user] = value
+        anon_and_max_step[anon_user] = index_to_stage(idx)
         if key == request.user.id:
             current_user_label = anon_user
 
@@ -523,6 +527,7 @@ def experiment_planning_2(request):
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
                 request.session["last_completed_step"] = 2
+                record_stage_completion(request, 2)
             else:
                 request.session["mistakes"] += 1
 
@@ -582,6 +587,7 @@ def experiment_planning_3(request):
             if all(valid_ans):
                 request.session["score"] += len(valid_ans)
                 request.session["last_completed_step"] = 3
+                record_stage_completion(request, 3)
             else:
                 request.session["mistakes"] += 1
 
@@ -644,6 +650,7 @@ def experiment_planning_4_1(request):
             if all(valid_ans):
                 request.session["score"] += len(valid_ans)
                 request.session["last_completed_step"] = 4.1
+                record_stage_completion(request, 4.1)
             else:
                 request.session["mistakes"] += 1
 
@@ -735,6 +742,7 @@ def experiment_planning_4_2(request):
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
                 request.session["last_completed_step"] = 4.2
+                record_stage_completion(request, 4.2)
             else:
                 request.session["mistakes"] += 0.3  # soft penalty
 
@@ -828,6 +836,7 @@ def experiment_planning_5(request):
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
                 request.session["last_completed_step"] = 5
+                record_stage_completion(request, 5)
             else:
                 request.session["mistakes"] += 0.5
 
@@ -890,6 +899,7 @@ def experiment_planning_6(request):
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
                 request.session["last_completed_step"] = 6
+                record_stage_completion(request, 6)
             else:
                 request.session["mistakes"] += 1
 
@@ -942,6 +952,7 @@ def experiment_planning_7(request):
             if all(valid_ans):
                 request.session["score"] += len(valid_ans)
                 request.session["last_completed_step"] = 7
+                record_stage_completion(request, 7)
             else:
                 request.session["mistakes"] += 1
 
@@ -999,6 +1010,7 @@ def experiment_planning_8(request):
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
                 request.session["last_completed_step"] = 8
+                record_stage_completion(request, 8)
             else:
                 request.session["mistakes"] += 1
 
@@ -1116,6 +1128,7 @@ def experiment_planning_9(request):
             if all(valid_ans):
                 request.session["score"] += len(valid_ans)
                 request.session["last_completed_step"] = 9
+                record_stage_completion(request, 9)
             else:
                 request.session["mistakes"] += 1
 
@@ -1180,6 +1193,7 @@ def experiment_planning_10(request):
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
                 request.session["last_completed_step"] = 10
+                record_stage_completion(request, 10)
             else:
                 request.session["mistakes"] += 1
 
@@ -1261,6 +1275,7 @@ def experiment_planning_11(request):
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
                 request.session["last_completed_step"] = 11
+                record_stage_completion(request, 11)
             else:
                 request.session["mistakes"] += 1
 
@@ -1328,6 +1343,7 @@ def experiment_planning_12(request):
             if all(valid_ans):
                 request.session["score"] += len(valid_ans)
                 request.session["last_completed_step"] = 12
+                record_stage_completion(request, 12)
             else:
                 request.session["mistakes"] += 1
 
@@ -1416,6 +1432,7 @@ def experiment_planning_13(request):
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
                 request.session["last_completed_step"] = 13
+                record_stage_completion(request, 13)
             else:
                 request.session["mistakes"] += 1
 
@@ -1480,6 +1497,7 @@ def experiment_planning_14(request):
             if all(valid_ans):
                 request.session["score"] += len(valid_ans)
                 request.session["last_completed_step"] = 14
+                record_stage_completion(request, 14)
             else:
                 request.session["mistakes"] += 1
 
@@ -1558,6 +1576,7 @@ def experiment_planning_15(request):
             if all(valid_ans):
                 request.session["score"] += len(valid_ans)
                 request.session["last_completed_step"] = 15
+                record_stage_completion(request, 15)
             else:
                 request.session["mistakes"] += 1
 
@@ -1624,8 +1643,9 @@ def experiment_planning_16(request):
             if all(valid_ans):
                 request.session["score"] += sum(len(lst) for lst in response.values())
                 request.session["last_completed_step"] = 16
-        else:
-            request.session["mistakes"] += 1
+                record_stage_completion(request, 16)
+            else:
+                request.session["mistakes"] += 1
 
         return JsonResponse(response)
 
@@ -1700,6 +1720,7 @@ def experiment_planning_17(request):
             if all(valid_ans):
                 request.session["score"] += len(valid_ans)
                 request.session["last_completed_step"] = 17
+                record_stage_completion(request, 17)
             else:
                 request.session["mistakes"] += 1
 
@@ -1928,7 +1949,7 @@ def analytics_dashboard(request):
     ).count()
 
     total_completions = UserActions.objects.filter(
-        completed_step_num=17, completed_step_at__gte=start_date
+        completed_step_num=STAGE_INDEX_COMPLETED, completed_step_at__gte=start_date
     ).count()
 
     # Top active users

@@ -6,6 +6,7 @@ from django.db.models import Max
 from django.utils import timezone
 
 from main.models import Exams, ExperimentPlannings, Factors, UserActions
+from main.stages import index_to_stage, stage_to_index
 from main.services import (
     clean_none_vals,
     dict_to_lists,
@@ -16,6 +17,55 @@ from main.services import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def record_stage_completion(request, stage):
+    """Записать завершение этапа при успешной проверке (вызывать из view после all(valid_ans))."""
+    if not isinstance(stage, (int, float)) or stage < 1:
+        return
+    variant_number = request.session.get("variant_number")
+    user_last_attempt_num = UserActions.objects.filter(
+        user_id=request.user.id,
+        regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
+    ).aggregate(Max("attempt_num"))["attempt_num__max"]
+    if user_last_attempt_num is None:
+        return
+    user_last_exam = None
+    if request.session.get("variant_type") == "exam":
+        user_last_exam_id = (
+            UserActions.objects.filter(user_id=request.user.id)
+            .exclude(exam_id=None)
+            .aggregate(last_exam=Max("exam_id"))["last_exam"]
+        )
+        if user_last_exam_id:
+            user_last_exam = Exams.objects.get(id=user_last_exam_id)
+    completed_index = stage_to_index(stage)
+    if UserActions.objects.filter(
+        user_id=request.user.id,
+        attempt_num=user_last_attempt_num,
+        completed_step_num=completed_index,
+        regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
+    ).exists():
+        return
+    UserActions.objects.create(
+        attempt_num=user_last_attempt_num,
+        completed_step_num=completed_index,
+        regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
+        user_id=request.user.id,
+        variant_num=variant_number,
+        exam=user_last_exam,
+    )
+    logger.info(
+        "Этап завершён (успешная проверка): user_id=%s, attempt=%s, этап=%s",
+        request.user.id,
+        user_last_attempt_num,
+        index_to_stage(completed_index),
+    )
+    try:
+        from main.websocket_utils import send_activity_update
+        send_activity_update()
+    except Exception:
+        pass
 
 
 def track_user_progress(stage):
@@ -48,34 +98,15 @@ def track_user_progress(stage):
             ).aggregate(Max("attempt_num"))["attempt_num__max"]
             variant_number = request.session.get("variant_number")
 
-            prev_step_value = (
-                stage - 1 if isinstance(stage, (int, float)) and stage >= 1 else 0
-            )
-            if isinstance(stage, float):
-                prev_step_value = (
-                    stage - 0.1
-                    if stage == 4.1
-                    else (stage - 0.9 if stage == 4.2 else stage - 1)
-                )
-
-            prev_step_already_tracked = UserActions.objects.filter(
-                attempt_num=user_last_attempt_num,
-                completed_step_num=prev_step_value,
-                regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
-                user_id=request.user.id,
-            ).exists()
-
-            if not prev_step_already_tracked:
-                current_step_value = stage if isinstance(stage, (int, float)) else 0
-                user_action = UserActions(
-                    attempt_num=user_last_attempt_num,
-                    completed_step_num=current_step_value,
-                    regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
+            # Запись в БД только для этапа 18 (страница «Завершено» — заход = завершение)
+            if stage == 18:
+                completed_step_index = stage_to_index(18)
+                if not UserActions.objects.filter(
                     user_id=request.user.id,
-                    variant_num=variant_number,
-                    exam=user_last_exam,
-                )
-                if stage == 18:
+                    attempt_num=user_last_attempt_num,
+                    completed_step_num=completed_step_index,
+                    regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
+                ).exists():
                     if 0 < request.session["mistakes"] < 1:
                         request.session["mistakes"] = 1
                     penalty = (
@@ -109,7 +140,7 @@ def track_user_progress(stage):
                             UserActions.objects.filter(
                                 user_id=request.user.id,
                                 attempt_num=user_last_attempt_num,
-                                completed_step_num=0,
+                                completed_step_num=stage_to_index(0),
                                 exam_id=last_attempt.exam_id,
                             )
                             .order_by("completed_step_at")
@@ -127,16 +158,28 @@ def track_user_progress(stage):
                         request.session["score"] += bonus
                         request.session["score"] = round(request.session["score"], 2)
 
-                    user_action.score = request.session["score"]
-                    user_action.mistakes = int(request.session["mistakes"])
-                user_action.save()
-
-                from main.websocket_utils import send_activity_update
-
-                try:
-                    send_activity_update()
-                except Exception:
-                    pass
+                    user_action = UserActions(
+                        attempt_num=user_last_attempt_num,
+                        completed_step_num=completed_step_index,
+                        regression_analysis_type=UserActions.RegressionAnalysisType.EXPERIMENT_PLANNING,
+                        user_id=request.user.id,
+                        variant_num=variant_number,
+                        exam=user_last_exam,
+                        score=request.session["score"],
+                        mistakes=int(request.session["mistakes"]),
+                    )
+                    user_action.save()
+                    logger.info(
+                        "Этап завершён: user_id=%s, attempt=%s, этап=%s",
+                        request.user.id,
+                        user_last_attempt_num,
+                        index_to_stage(completed_step_index),
+                    )
+                    try:
+                        from main.websocket_utils import send_activity_update
+                        send_activity_update()
+                    except Exception:
+                        pass
 
             return view_func(request, *args, **kwargs)
 

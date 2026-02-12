@@ -33,49 +33,32 @@ document.addEventListener('DOMContentLoaded', function() {
 
 function fillFormWithValues(correctValues) {
     for (const [fieldName, values] of Object.entries(correctValues)) {
-        if (Array.isArray(values)) {
-            if (values.length === 1) {
-                const singleValue = values[0];
-                const input = document.querySelector(`[name="${fieldName}"], [data-save-group="${fieldName}"]`);
-                if (input) {
-                    if (input.type === 'text' || input.type === 'number') {
-                        input.value = singleValue;
-                        input.dispatchEvent(new Event('input', { bubbles: true }));
-                        input.dispatchEvent(new Event('change', { bubbles: true }));
-                    } else if (input.type === 'radio') {
-                        const radio = document.querySelector(`[name="${fieldName}"][value="${singleValue}"]`);
-                        if (radio) radio.checked = true;
-                    }
-                }
-            } else {
-                const inputs = document.querySelectorAll(`[name="${fieldName}"], [data-save-group="${fieldName}"]`);
-                inputs.forEach((input, index) => {
-                    if (index < values.length && values[index] !== null && values[index] !== undefined) {
-                        if (input.type === 'checkbox') {
-                            const valueToCheck = String(values[index]);
-                            if (input.value === valueToCheck || input.value === values[index]) {
-                                input.checked = true;
-                            }
-                        } else {
-                            input.value = values[index];
-                            input.dispatchEvent(new Event('input', { bubbles: true }));
-                            input.dispatchEvent(new Event('change', { bubbles: true }));
-                        }
-                    }
-                });
-            }
-        } else {
-            const input = document.querySelector(`[name="${fieldName}"], [data-save-group="${fieldName}"]`);
-            if (input) {
-                if (input.type === 'radio') {
-                    const radio = document.querySelector(`[name="${fieldName}"][value="${values}"]`);
-                    if (radio) radio.checked = true;
-                } else {
-                    input.value = values;
-                    input.dispatchEvent(new Event('input', { bubbles: true }));
-                    input.dispatchEvent(new Event('change', { bubbles: true }));
-                }
-            }
+        const valList = Array.isArray(values) ? values : [values];
+        const inputs = document.querySelectorAll(`[name="${fieldName}"], [data-save-group="${fieldName}"]`);
+        if (inputs.length === 0) continue;
+
+        if (inputs[0].type === 'radio') {
+            const valueToSelect = valList[0] != null ? String(valList[0]) : '';
+            inputs.forEach((el) => {
+                el.checked = el.value === valueToSelect;
+                el.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+            continue;
         }
+        if (inputs[0].type === 'checkbox') {
+            const setValues = new Set(valList.map((v) => String(v)));
+            inputs.forEach((el) => {
+                el.checked = setValues.has(el.value) || setValues.has(String(el.value));
+                el.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+            continue;
+        }
+
+        inputs.forEach((input, index) => {
+            const val = index < valList.length ? valList[index] : '';
+            input.value = val != null && val !== undefined ? val : '';
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        });
     }
 }

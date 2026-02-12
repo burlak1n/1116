@@ -113,7 +113,7 @@ class UserActions(models.Model):
     Attributes:
         user (CustomUser): A foreign key linking to the custom user.
         attempt_num (int): The number of the user's attempt.
-        completed_step_num (int): The number of steps completed in the analysis.
+        completed_step_num (int): Индекс этапа в main.stages.STAGES (0=старт, 19=этап 18).
         completed_step_at (datetime): The timestamp when the step was completed.
         regression_analysis_type (str): The type of regression analysis. Choices are:
             - "EXPERIMENT_PLANNING"

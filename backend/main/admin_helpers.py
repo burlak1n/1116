@@ -155,8 +155,8 @@ def get_correct_values_for_stage(request, stage):
         if hasattr(request, "filtered_true_exp_results"):
             correct_values = {}
             for key, values in request.filtered_true_exp_results.items():
-                if key.startswith(prefix):
-                    correct_values[key] = values
+                out_key = (prefix + key) if not key.startswith(prefix) else key
+                correct_values[out_key] = values
             if hasattr(request, "calculations_after_filter"):
                 correct_values[prefix + "fisher_value"] = [
                     request.calculations_after_filter["fisher"]

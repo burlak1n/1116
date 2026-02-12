@@ -947,14 +947,16 @@ def clean_none_vals(vals: dict[str, list]) -> dict[str, list]:
 def get_user_results(
     sort_column: str = "completed_step_at_utc3", order: str = "asc"
 ) -> list[dict]:
+    from main.stages import STAGE_INDEX_COMPLETED, STAGE_INDEX_START
+
     step_0_completion_time = UserActions.objects.filter(
         attempt_num=OuterRef("attempt_num"),
         user_id=OuterRef("user_id"),
-        completed_step_num=0,
+        completed_step_num=STAGE_INDEX_START,
     ).values("completed_step_at")[:1]
 
     user_results = (
-        UserActions.objects.filter(completed_step_num=17)
+        UserActions.objects.filter(completed_step_num=STAGE_INDEX_COMPLETED)
         .select_related("user", "exam")
         .annotate(
             variant_description=Case(
